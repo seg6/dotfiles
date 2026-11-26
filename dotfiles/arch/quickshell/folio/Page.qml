@@ -1,7 +1,6 @@
 pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
-import Quickshell.Io
 import Quickshell.Wayland
 import "Logic.js" as Logic
 
@@ -32,7 +31,6 @@ PanelWindow {
         else if (link === "missed")
             ShellState.showMissed(screen);
     }
-    property int stamp: 0
     readonly property string view: wind.GraphicsInfo.api === GraphicsInfo.Software ? "words" : ShellState.view
     readonly property bool worded: bare && view === "words"
     readonly property bool sung: Lyrics.lines.length > 0 && Media.player !== null
@@ -50,92 +48,20 @@ PanelWindow {
         id: clock
         precision: SystemClock.Minutes
     }
-    FileView {
-        path: Theme.configHome + "/quickshell/folio/page.png"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: page.stamp++
-    }
-    Image {
-        id: picture
+    readonly property date pictured: Quickshell.env("FOLIO_NOW") ? new Date(Quickshell.env("FOLIO_NOW")) : clock.date
+    Picture {
+        id: wind
         anchors.bottom: parent.bottom
         width: parent.width
-        height: Math.round(width * 360 / 640)
-        source: "file://" + Theme.configHome + "/quickshell/folio/page.png?" + page.stamp
-        smooth: false
-        cache: false
-        fillMode: Image.Stretch
+        now: page.pictured
+        reach: pointer.containsMouse ? 1 : 0
+        pointerX: pointer.mouseX / Math.max(1, width) * size.width
+        pointerY: (pointer.mouseY - y) / Math.max(1, height) * size.height
         opacity: page.worded ? 1 : 0
-        visible: !wind.visible
         Behavior on opacity {
             NumberAnimation {
                 duration: 320
                 easing.type: Easing.OutCubic
-            }
-        }
-    }
-    readonly property date pictured: Quickshell.env("FOLIO_NOW") ? new Date(Quickshell.env("FOLIO_NOW")) : clock.date
-    ShaderEffect {
-        id: wind
-        property real time: 0
-        property real clock: 0
-        property real light: Logic.sky(page.pictured, Theme.who.latitude).light
-        property real gale: Media.playing ? 1 : 0
-        property real reach: pointer.containsMouse ? 1 : 0
-        property real stir: 0
-        property real pointerX: pointer.mouseX / Math.max(1, picture.width) * size.width
-        property real pointerY: (pointer.mouseY - picture.y) / Math.max(1, picture.height) * size.height
-        property point pointer: Qt.point(pointerX, pointerY)
-        property size size: Qt.size(640, 360)
-        property color ink: Theme.fg
-        property color paper: Theme.bg
-        anchors.fill: picture
-        opacity: picture.opacity
-        visible: GraphicsInfo.api !== GraphicsInfo.Software
-        fragmentShader: Qt.resolvedUrl("Picture.frag.qsb")
-        Behavior on light {
-            NumberAnimation {
-                duration: 4000
-            }
-        }
-        Behavior on gale {
-            NumberAnimation {
-                duration: 2500
-                easing.type: Easing.InOutSine
-            }
-        }
-        Behavior on reach {
-            NumberAnimation {
-                duration: 500
-                easing.type: Easing.OutCubic
-            }
-        }
-        Behavior on pointerX {
-            SmoothedAnimation {
-                velocity: 520
-            }
-        }
-        Behavior on pointerY {
-            SmoothedAnimation {
-                velocity: 520
-            }
-        }
-        NumberAnimation {
-            id: settle
-            target: wind
-            property: "stir"
-            from: 1
-            to: 0
-            duration: 1600
-            easing.type: Easing.OutQuad
-        }
-        Timer {
-            interval: 80
-            running: wind.visible && wind.opacity > 0
-            repeat: true
-            onTriggered: {
-                wind.time += 0.08 * (1 + 1.4 * wind.gale);
-                wind.clock += 0.08;
             }
         }
     }
@@ -144,7 +70,7 @@ PanelWindow {
         anchors.fill: parent
         enabled: page.worded
         hoverEnabled: true
-        onPositionChanged: settle.restart()
+        onPositionChanged: wind.disturb()
         onClicked: ShellState.ask("anything")
     }
     Column {
@@ -313,7 +239,7 @@ PanelWindow {
     }
     Item {
         id: views
-        anchors.fill: picture
+        anchors.fill: wind
         opacity: page.bare && page.view !== "words" ? 1 : 0
         visible: opacity > 0
         Behavior on opacity {

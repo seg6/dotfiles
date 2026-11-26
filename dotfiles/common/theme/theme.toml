@@ -1,7 +1,6 @@
 name = "folio"
 display = "Folio"
 mode = "dark"
-wallpaper = "wallpaper.jpg"
 
 [colors]
 bg = "#0d0d0e"

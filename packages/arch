@@ -24,6 +24,7 @@ fx
 fzf
 github-cli
 git
+git-lfs
 go
 go-yq
 gopls
@@ -68,7 +69,6 @@ scrcpy
 shellcheck
 slurp
 swayfx
-swaybg
 swayidle
 swaylock
 teams-for-linux

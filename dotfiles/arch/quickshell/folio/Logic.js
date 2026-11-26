@@ -317,7 +317,13 @@ function rest(query, name) {
 }
 
 function sky(now, latitude) {
-    var lat = (typeof latitude === "number" ? latitude : 50) * Math.PI / 180;
+    // who.json carries the latitude as text, e.g. "52.52" or "33.9S".
+    var degrees = parseFloat(latitude);
+    if (!isFinite(degrees))
+        degrees = 50;
+    else if (/s\s*$/i.test(String(latitude)))
+        degrees = -Math.abs(degrees);
+    var lat = degrees * Math.PI / 180;
     var start = new Date(now.getFullYear(), 0, 0);
     var day = Math.floor((now - start) / 86400000);
     var tilt = -23.44 * Math.cos(2 * Math.PI * (day + 10) / 365) * Math.PI / 180;

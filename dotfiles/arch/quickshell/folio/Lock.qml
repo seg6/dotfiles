@@ -48,13 +48,10 @@ Scope {
                 id: clock
                 precision: SystemClock.Seconds
             }
-            Image {
+            Picture {
                 anchors.bottom: parent.bottom
                 width: parent.width
-                height: Math.round(width * 360 / 640)
-                source: "file://" + Theme.configHome + "/quickshell/folio/page.png"
-                smooth: false
-                cache: false
+                now: clock.date
             }
             Small {
                 anchors {

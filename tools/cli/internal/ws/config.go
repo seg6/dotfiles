@@ -152,7 +152,7 @@ func defaultSessionConfig() SessionConfig {
 	return SessionConfig{
 		Windows: []WindowConfig{
 			{Index: 1, Name: "editor", Command: `fish -C "hx ."`},
-			{Index: 9, Name: "files", Command: "felix"},
+			{Index: 9, Name: "files", Command: "file-manager"},
 		},
 	}
 }

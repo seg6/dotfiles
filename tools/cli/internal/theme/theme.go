@@ -17,13 +17,12 @@ import (
 )
 
 type Theme struct {
-	ID        string            `toml:"-"`
-	Name      string            `toml:"name"`
-	Display   string            `toml:"display"`
-	Mode      string            `toml:"mode"`
-	Wallpaper string            `toml:"wallpaper,omitempty"`
-	Colors    map[string]string `toml:"colors"`
-	ANSI      map[string]string `toml:"ansi"`
+	ID      string            `toml:"-"`
+	Name    string            `toml:"name"`
+	Display string            `toml:"display"`
+	Mode    string            `toml:"mode"`
+	Colors  map[string]string `toml:"colors"`
+	ANSI    map[string]string `toml:"ansi"`
 }
 
 func Run(args []string) {
@@ -122,9 +121,6 @@ func readTheme(root, name string) (Theme, error) {
 	if theme.ANSI == nil {
 		theme.ANSI = make(map[string]string)
 	}
-	if theme.Wallpaper != "" && !filepath.IsAbs(theme.Wallpaper) {
-		theme.Wallpaper = filepath.Join(filepath.Dir(path), theme.Wallpaper)
-	}
 	if err := validateTheme(theme); err != nil {
 		return Theme{}, err
 	}
@@ -176,13 +172,11 @@ func applyTheme(root, config string, shouldReload bool) {
 
 func generateTheme(root, config string, theme Theme) {
 	if runtime.GOOS == "linux" {
-		generateSway(root, config, theme)
+		generateSway(config, theme)
 		generateGTK(config, theme)
-		generateShell(root, config, theme)
+		generateShell(config, theme)
 	}
 	generateKitty(config, theme, runtime.GOOS == "linux")
-	// Sway reads the wallpaper from its generated theme; macOS is told on reload.
-	write(filepath.Join(config, "dotfiles/wallpaper"), wallpaperPath(root, theme))
 	generateHelix(config, theme)
 	generateTmux(config, theme)
 	generateWS(config, theme)
@@ -219,22 +213,17 @@ func ansi(theme Theme, key, fallback string) string {
 	return c(theme, key)
 }
 
-func generateShell(root, config string, theme Theme) {
+func generateShell(config string, theme Theme) {
 	palette, err := json.MarshalIndent(theme.Colors, "", "  ")
 	if err != nil {
 		die(err.Error())
 	}
 	write(filepath.Join(config, "quickshell/folio/colors.json"), string(palette))
 	write(filepath.Join(config, "quickshell/folio/who.json"), whoAndWhere(config))
-	if wallpaper := wallpaperPath(root, theme); wallpaper != "" {
-		if err := writePage(wallpaper, filepath.Join(config, "quickshell/folio/page.png"), c(theme, "bg"), c(theme, "fg")); err != nil {
-			fmt.Fprintln(os.Stderr, "theme: page picture: "+err.Error())
-		}
-	}
 	writeMode(filepath.Join(config, "dotfiles/lock"), "#!/bin/sh\nexec "+lockCommand(theme)+"\n", 0o755)
 }
 
-func generateSway(root, config string, theme Theme) {
+func generateSway(config string, theme Theme) {
 	line := c(theme, "fg")
 	if ink, err := colorful.Hex(c(theme, "fg")); err == nil {
 		if paper, err := colorful.Hex(c(theme, "bg")); err == nil {
@@ -253,15 +242,6 @@ set $urgent %s
 set $lock %s
 set $nagstyle "background=%s; border=%s; border-bottom=%s; button-background=%s; text=%s; button-text=%s; message-padding=12; button-padding=8"
 `, c(theme, "bg"), c(theme, "fg"), c(theme, "surface"), c(theme, "surface_alt"), line, c(theme, "accent"), c(theme, "dim"), c(theme, "red"), lockCommand(theme), c(theme, "surface"), c(theme, "red"), c(theme, "surface_alt"), c(theme, "bg"), c(theme, "fg"), c(theme, "fg")))
-}
-
-// wallpaperPath is the theme's wallpaper, or "" when it has none on disk.
-func wallpaperPath(root string, theme Theme) string {
-	wallpaper := theme.Wallpaper
-	if wallpaper == "" || !exists(wallpaper) {
-		return ""
-	}
-	return wallpaper
 }
 
 func lockCommand(theme Theme) string {
@@ -508,11 +488,6 @@ func reloadLive() {
 			}
 		}
 	}
-	if runtime.GOOS == "darwin" {
-		if wallpaper := strings.TrimSpace(readString(filepath.Join(configHome(), "dotfiles/wallpaper"))); wallpaper != "" {
-			commands = append(commands, []string{"osascript", "-e", "tell application \"System Events\" to tell every desktop to set picture to " + strconv.Quote(wallpaper)})
-		}
-	}
 	commands = append(commands, []string{"tmux", "source-file", filepath.Join(configHome(), "tmux", "tmux.conf")})
 	commands = append(commands, []string{"pkill", "-USR1", "-u", strconv.Itoa(os.Getuid()), "-x", "kitty"})
 	commands = append(commands, []string{"pkill", "-USR1", "-u", strconv.Itoa(os.Getuid()), "-x", "hx"})
@@ -559,13 +534,6 @@ func spotifyUsesFolio(config string) bool {
 		}
 	}
 	return false
-}
-
-func enable(value bool) string {
-	if value {
-		return "enable"
-	}
-	return "disable"
 }
 
 func readString(path string) string {

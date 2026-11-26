@@ -62,7 +62,7 @@ func generateIcons(config string, theme Theme) {
 	dir := filepath.Join(config, "dotfiles/icons/Folio")
 	write(filepath.Join(dir, "index.theme"), `[Icon Theme]
 Name=Folio
-Comment=Amber folders and Papirus desktop icons
+Comment=Folio folders and Papirus desktop icons
 Inherits=Papirus-Dark,Papirus,Adwaita,hicolor
 Directories=scalable/places
 [scalable/places]
