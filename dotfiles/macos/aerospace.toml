@@ -19,14 +19,16 @@ on-focused-monitor-changed = ['move-mouse monitor-lazy-center']
 #                 Monitor pattern is the same as for 'workspace-to-monitor-force-assignment'.
 #                 See: https://nikitabobko.github.io/AeroSpace/guide#assign-workspaces-to-monitors
 [gaps]
-inner.horizontal = 10
-inner.vertical   = 10
-outer.left       = 10
-outer.top        = [{ monitor.'built-in' = 10 }, { monitor.main = 5 }, 5]
-# outer.top        = [{ monitor.'built-in' = 20 }, { monitor.main = 55 }, 55]
-outer.bottom     = 10
-# outer.bottom     = [{ monitor.'built-in' = 35 }, { monitor.main = 30}, 10]
-outer.right      = 10
+inner.horizontal = 16
+inner.vertical   = 16
+outer.left       = 16
+# The shell's top and bottom lines sit below windows. macOS cannot reserve
+# screen space for them, so the gaps do: the height of a line plus the inner gap.
+# The built-in display already keeps windows out of the strip beside the camera,
+# which covers most of the top line, so less is needed there.
+outer.top        = [{ monitor.'built-in' = 24 }, 76]
+outer.bottom     = [{ monitor.'built-in' = 56 }, 76]
+outer.right      = 16
 
 [mode.main.binding]
 alt-enter = 'exec-and-forget open -na kitty --args --single-instance --directory="$HOME"'

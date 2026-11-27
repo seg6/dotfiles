@@ -174,8 +174,8 @@ func generateTheme(root, config string, theme Theme) {
 	if runtime.GOOS == "linux" {
 		generateSway(config, theme)
 		generateGTK(config, theme)
-		generateShell(config, theme)
 	}
+	generateShell(config, theme)
 	generateKitty(config, theme, runtime.GOOS == "linux")
 	generateHelix(config, theme)
 	generateTmux(config, theme)
@@ -220,7 +220,10 @@ func generateShell(config string, theme Theme) {
 	}
 	write(filepath.Join(config, "quickshell/folio/colors.json"), string(palette))
 	write(filepath.Join(config, "quickshell/folio/who.json"), whoAndWhere(config))
-	writeMode(filepath.Join(config, "dotfiles/lock"), "#!/bin/sh\nexec "+lockCommand(theme)+"\n", 0o755)
+	if runtime.GOOS == "linux" {
+		// Fallback for when the shell is not running. macOS has its own lock screen.
+		writeMode(filepath.Join(config, "dotfiles/lock"), "#!/bin/sh\nexec "+lockCommand(theme)+"\n", 0o755)
+	}
 }
 
 func generateSway(config string, theme Theme) {

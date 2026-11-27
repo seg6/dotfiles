@@ -110,11 +110,23 @@ dotfiles:
     src: arch/systemd/user/desktop-shell.service
     dst: ~/.config/systemd/user/desktop-shell.service
   d_folio:
-    src: arch/quickshell/folio
+    src: common/quickshell/folio
     dst: ~/.config/quickshell/folio
+  d_folio_platform:
+    src: arch/quickshell/folio-platform
+    dst: ~/.config/quickshell/folio/platform
+  d_folio_platform_macos:
+    src: macos/quickshell/folio-platform
+    dst: ~/.config/quickshell/folio/platform
   d_fonts:
-    src: arch/fonts
+    src: common/fonts
     dst: ~/.local/share/fonts/dotfiles
+  d_fonts_macos:
+    src: common/fonts
+    dst: ~/Library/Fonts/dotfiles
+  f_launchd_folio:
+    src: macos/launchd/space.seg6.folio.plist
+    dst: ~/Library/LaunchAgents/space.seg6.folio.plist
   f_bin_desktop_menu:
     src: arch/bin/desktop-menu
     dst: ~/.local/bin/desktop-menu
@@ -180,6 +192,7 @@ profiles:
       - f_systemd_sway_session_target
       - f_systemd_desktop_shell
       - d_folio
+      - d_folio_platform
       - d_fonts
       - f_kitty_desktop
       - f_bin_desktop_menu
@@ -191,6 +204,10 @@ profiles:
     dotfiles:
       - f_aerospace_config
       - f_karabiner_config
+      - d_folio
+      - d_folio_platform_macos
+      - d_fonts_macos
+      - f_launchd_folio
   workstation:
     include:
       - arch

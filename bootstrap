@@ -105,6 +105,101 @@ install_go_tools() {
     done
 }
 
+# macOS remembers the permissions it was given for an application by the
+# application's code signature. Unsigned, a rebuild is a different application
+# and has to be allowed everything again. A certificate made here, kept in a
+# keychain of its own, gives every build the same signature. The keychain's
+# password sits next to it: it guards nothing but the ability to sign as this.
+QUICKSHELL_SIGNER="Quickshell Local Signing"
+
+quickshell_signing_keychain() {
+    local dir=${XDG_CONFIG_HOME:-$TARGET_HOME/.config}/dotfiles/signing
+    local keychain=$dir/quickshell.keychain-db
+    local password=$dir/password
+    local scratch
+
+    if [[ ! -f $keychain || ! -f $password ]]; then
+        install -d -m 700 "$dir"
+        rm -f -- "$keychain" "$password"
+        (umask 077 && /usr/bin/openssl rand -hex 24 >"$password")
+        scratch=$(mktemp -d)
+        printf '%s\n' \
+            '[req]' 'distinguished_name = subject' 'x509_extensions = extensions' 'prompt = no' \
+            '[subject]' "CN = $QUICKSHELL_SIGNER" \
+            '[extensions]' 'basicConstraints = critical,CA:false' \
+            'keyUsage = critical,digitalSignature' 'extendedKeyUsage = critical,codeSigning' \
+            >"$scratch/certificate.conf"
+        /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 \
+            -config "$scratch/certificate.conf" \
+            -keyout "$scratch/key.pem" -out "$scratch/certificate.pem" 2>/dev/null
+        /usr/bin/openssl pkcs12 -export -name "$QUICKSHELL_SIGNER" \
+            -inkey "$scratch/key.pem" -in "$scratch/certificate.pem" \
+            -out "$scratch/identity.p12" -passout pass:transfer
+        security create-keychain -p "$(<"$password")" "$keychain"
+        # No timeout: it only ever unlocks to sign a build.
+        security set-keychain-settings "$keychain"
+        security unlock-keychain -p "$(<"$password")" "$keychain"
+        security import "$scratch/identity.p12" -k "$keychain" -P transfer -T /usr/bin/codesign >/dev/null
+        # Lets codesign use the key without a prompt nobody is there to answer.
+        security set-key-partition-list -S apple-tool:,apple: -s -k "$(<"$password")" "$keychain" >/dev/null
+        rm -rf -- "$scratch"
+    fi
+
+    security unlock-keychain -p "$(<"$password")" "$keychain"
+    printf '%s\n' "$keychain"
+}
+
+# Folio runs on a private fork of Quickshell that adds macOS support. It is
+# rebuilt when the fork or Homebrew's Qt changes, as Quickshell uses private Qt
+# APIs and has to match the installed Qt exactly.
+install_quickshell() {
+    local data_home=${XDG_DATA_HOME:-$TARGET_HOME/.local/share}
+    local source_dir=$data_home/dotfiles/quickshell
+    local prefix=$TARGET_HOME/.local
+    # In the user's own Applications folder, where Finder and System Settings find it.
+    local app=$TARGET_HOME/Applications/Quickshell.app
+    local stamp=$source_dir/.built
+    local built
+
+    if [[ ! -d $source_dir/.git ]]; then
+        install -d -m 755 "$(dirname "$source_dir")"
+        if ! git clone --branch macos git@seg6:seg6/quickshell.git "$source_dir"; then
+            printf '%s\n' 'bootstrap: could not clone the Quickshell fork; the desktop shell was not installed' >&2
+            return 0
+        fi
+    else
+        git -C "$source_dir" pull --ff-only ||
+            printf '%s\n' 'bootstrap: could not update the Quickshell fork; building what is there' >&2
+    fi
+
+    built="$(git -C "$source_dir" rev-parse HEAD) $(brew list --versions qtbase)"
+    if [[ -x $app/Contents/MacOS/Quickshell && -f $stamp && $(<"$stamp") == "$built" ]]; then
+        return 0
+    fi
+
+    cmake -GNinja -S "$source_dir" -B "$source_dir/build" \
+        -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_PREFIX_PATH="$(brew --prefix)" \
+        -DCMAKE_INSTALL_PREFIX="$prefix" \
+        -DMACOS_BUNDLE_DIR="$TARGET_HOME/Applications" \
+        -DDISTRIBUTOR="dotfiles"
+    cmake --build "$source_dir/build"
+    cmake --install "$source_dir/build" >/dev/null
+    codesign --force --keychain "$(quickshell_signing_keychain)" --sign "$QUICKSHELL_SIGNER" "$app"
+    printf '%s\n' "$built" >"$stamp"
+}
+
+start_desktop_shell() {
+    local agent=$TARGET_HOME/Library/LaunchAgents/space.seg6.folio.plist
+    local domain
+    domain=gui/$(id -u)
+
+    [[ -f $agent && -x $TARGET_HOME/Applications/Quickshell.app/Contents/MacOS/Quickshell ]] || return 0
+    launchctl bootout "$domain/space.seg6.folio" 2>/dev/null || true
+    launchctl bootstrap "$domain" "$agent" ||
+        printf '%s\n' 'bootstrap: could not start the desktop shell; it will start at the next login' >&2
+}
+
 configure_login_shell() {
     [[ ${DOTFILES_KEEP_LOGIN_SHELL:-0} == 1 ]] && return 0
 
@@ -185,6 +280,10 @@ dotdrop --cfg="$DOTFILES_DIR/dotfiles/config.yaml" --profile="$profile" install 
 install_go_tools
 chmod 700 "$TARGET_HOME/.ssh"
 
+if [[ $(uname -s) == Darwin ]]; then
+    install_quickshell
+fi
+
 if [[ $(uname -s) == Linux ]]; then
     systemctl --user daemon-reload
     fc-cache -f "${XDG_DATA_HOME:-$TARGET_HOME/.local/share}/fonts" >/dev/null 2>&1 || true
@@ -209,3 +308,7 @@ fish -lc 'set -q nvm_default_version; or set -U nvm_default_version 26; nvm inst
     printf '%s\n' 'bootstrap: could not install the default Node version; run "nvm install" later' >&2
 
 DOTFILES_DIR="$DOTFILES_DIR" "$TARGET_HOME/.local/bin/theme" apply --no-reload
+
+if [[ $(uname -s) == Darwin ]]; then
+    start_desktop_shell
+fi
