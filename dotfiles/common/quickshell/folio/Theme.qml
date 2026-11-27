@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "platform"
 
 QtObject {
     id: root
@@ -16,6 +17,10 @@ QtObject {
     readonly property string serif: "Newsreader"
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
+    // How often things on the page move on, in milliseconds, and how far that is
+    // in seconds. Half as often while a battery is being spent.
+    readonly property int tick: Machine.saving ? 160 : 80
+    readonly property real step: tick / 1000
     function unit(screen): real {
         return screen ? Math.min(1, screen.height / 1440) : 1;
     }

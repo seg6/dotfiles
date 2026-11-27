@@ -80,12 +80,12 @@ DotView {
             easing.type: Easing.OutCubic
         }
         Timer {
-            interval: 80
+            interval: Theme.tick
             running: numeral.live && numeral.visible
             repeat: true
             onTriggered: {
-                weather.time += 0.08 * (Media.playing ? 2.4 : 1);
-                weather.clock += 0.08;
+                weather.time += Theme.step * (Media.playing ? 2.4 : 1);
+                weather.clock += Theme.step;
             }
         }
     }

@@ -53,12 +53,12 @@ DotView {
     }
     onDesksChanged: place()
     Timer {
-        interval: 80
+        interval: Theme.tick
         running: orbit.live && orbit.visible
         repeat: true
         onTriggered: {
             if (orbit.hovered === -1 && orbit.dragging === -1)
-                orbit.time += 0.08;
+                orbit.time += Theme.step;
             orbit.place();
         }
     }

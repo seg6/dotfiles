@@ -60,12 +60,12 @@ ShaderEffect {
         easing.type: Easing.OutQuad
     }
     Timer {
-        interval: 80
+        interval: Theme.tick
         running: picture.visible && picture.opacity > 0
         repeat: true
         onTriggered: {
-            picture.time += 0.08 * (1 + 1.4 * picture.gale);
-            picture.clock += 0.08;
+            picture.time += Theme.step * (1 + 1.4 * picture.gale);
+            picture.clock += Theme.step;
         }
     }
 }

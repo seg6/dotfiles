@@ -165,10 +165,10 @@ Surface {
         opacity: 0.4 * ask.shown
         fragmentShader: Qt.resolvedUrl("Picture.frag.qsb")
         Timer {
-            interval: 80
+            interval: Theme.tick
             running: weather.visible
             repeat: true
-            onTriggered: weather.time += 0.08
+            onTriggered: weather.time += Theme.step
         }
     }
     MouseArea {

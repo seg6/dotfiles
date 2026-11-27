@@ -44,11 +44,11 @@ DotView {
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("Plate.frag.qsb")
         Timer {
-            interval: 80
+            interval: Theme.tick
             running: plate.live && plate.visible
             repeat: true
             onTriggered: {
-                rings.time += 0.08 * (Media.playing ? 2.2 : 1);
+                rings.time += Theme.step * (Media.playing ? 2.2 : 1);
                 if (new Date().getDate() !== plate.today.getDate())
                     plate.today = new Date();
             }

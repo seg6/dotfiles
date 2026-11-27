@@ -8,6 +8,8 @@ QtObject {
     readonly property var network: null
     readonly property var vpn: null
     readonly property var bluetooth: null
+    // Whether to go easy on power.
+    readonly property bool saving: false
     function open(what: string): void {
     }
 }

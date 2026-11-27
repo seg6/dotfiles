@@ -181,10 +181,10 @@ QtObject {
     }
     // The light flows at the page's own slow tick, and smoothly while the ring is on the move.
     property Timer slowly: Timer {
-        interval: 80
+        interval: Theme.tick
         running: ring.lit && !ring.smoothly.running
         repeat: true
-        onTriggered: ring.time += 0.08
+        onTriggered: ring.time += Theme.step
     }
     property FrameAnimation smoothly: FrameAnimation {
         running: ring.journey.running || ring.arrive.running
