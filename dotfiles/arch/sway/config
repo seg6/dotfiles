@@ -191,4 +191,7 @@ for_window [app_id="scrcpy"] floating enable, move position right
 for_window [class=".*"] inhibit_idle fullscreen
 for_window [app_id=".*"] inhibit_idle fullscreen
 
+# What the shell's face in use asks of the frames and gaps; empty for Folio.
+include ~/.config/sway/face
+
 include ~/.config/sway/conf.d/*.conf

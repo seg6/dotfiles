@@ -44,6 +44,27 @@ QtObject {
                 root.view = kept;
         }
     }
+    // Which face the shell wears. A face is a whole look over the same workings:
+    // to add one, name it here and load it in shell.qml.
+    readonly property var faces: ["folio"]
+    property string face: "folio"
+    function wear(name: string): void {
+        const next = name === "next" ? faces[(faces.indexOf(face) + 1) % faces.length] : name;
+        if (!faces.includes(next) || next === face)
+            return;
+        face = next;
+        faceFile.setText(face);
+    }
+    property FileView faceFile: FileView {
+        path: Quickshell.statePath("face")
+        printErrors: false
+        atomicWrites: true
+        onLoaded: {
+            const kept = text().trim();
+            if (root.faces.includes(kept))
+                root.face = kept;
+        }
+    }
     readonly property var focusedScreen: Quickshell.screens.find(s => s.name === Desktop.focusedOutput) || Quickshell.screens[0]
     function ask(what: string): void {
         if (asking && about === what) {
@@ -86,6 +107,9 @@ QtObject {
         }
         function view(name: string): void {
             root.show(name);
+        }
+        function face(name: string): void {
+            root.wear(name);
         }
         function keys(): void {
             root.asking = false;

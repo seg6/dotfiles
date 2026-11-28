@@ -10,3 +10,4 @@ TrayMenu 1.0 TrayMenu.qml
 Lock 1.0 Lock.qml
 Hotkeys 1.0 Hotkeys.qml
 Grants 1.0 Grants.qml
+singleton Dress 1.0 Dress.qml

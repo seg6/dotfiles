@@ -239,11 +239,11 @@ var commands = [
     { id: "logout", verb: "Log", name: "out", words: "logout log out exit", confirm: true },
     { id: "restart", verb: "Restart", name: "the machine", words: "restart reboot", confirm: true },
     { id: "shutdown", verb: "Shut", name: "the machine down", words: "shutdown shut down power off", confirm: true },
-    { id: "view-orbit", verb: "Show", name: "the orbit", words: "view orbit desks bodies" },
-    { id: "view-dial", verb: "Show", name: "the dial", words: "view dial day hours" },
-    { id: "view-numeral", verb: "Show", name: "the numeral", words: "view numeral number" },
-    { id: "view-plate", verb: "Show", name: "the plate", words: "view plate rings" },
-    { id: "view-words", verb: "Show", name: "the words", words: "view words lyrics sentence" }
+    { id: "view-orbit", verb: "Show", name: "the orbit", words: "view orbit desks bodies", face: "folio" },
+    { id: "view-dial", verb: "Show", name: "the dial", words: "view dial day hours", face: "folio" },
+    { id: "view-numeral", verb: "Show", name: "the numeral", words: "view numeral number", face: "folio" },
+    { id: "view-plate", verb: "Show", name: "the plate", words: "view plate rings", face: "folio" },
+    { id: "view-words", verb: "Show", name: "the words", words: "view words lyrics sentence", face: "folio" }
 ];
 
 function sum(query) {
@@ -323,6 +323,7 @@ function ask(query, sources, now, limit) {
             score: score([a.name, detail + " " + (a.keywords || []).join(" ")]) + 6 - (sources.used && sources.used[a.id] ? 3 : 0) });
     });
     commands.forEach(function(c) {
+        if (c.face && sources.face && c.face !== sources.face) return;
         rows.push({ kind: "command", verb: c.verb, name: c.name, detail: "", command: c.id, confirm: !!c.confirm, score: score([c.words]) + 8 });
     });
     var found = rows.filter(function(r) { return isFinite(r.score); })

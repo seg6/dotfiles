@@ -5,9 +5,10 @@ action=${1:-launcher}
 case $action in
     launcher | clipboard | close | keys | lock | unlock) ;;
     view) exec qs ipc -c folio call shell view "${2:-next}" ;;
+    face) exec qs ipc -c folio call shell face "${2:-next}" ;;
     serve) exec qs -c folio --no-duplicate ;;
     *)
-        printf '%s\n' 'usage: desktop-menu [launcher|clipboard|keys|lock|unlock|close|view [next|prev|NAME]|serve]' >&2
+        printf '%s\n' 'usage: desktop-menu [launcher|clipboard|keys|lock|unlock|close|view [next|prev|NAME]|face [next|NAME]|serve]' >&2
         exit 2
         ;;
 esac

@@ -18,8 +18,6 @@ QtObject {
             detail: MacPower.onBattery ? (cell.timeToEmpty > 0 ? Logic.lasting(cell.timeToEmpty * 1000) + " left" : "on battery") : (cell.state === MacPowerDeviceState.Charging ? (cell.timeToFull > 0 ? "full in " + Logic.lasting(cell.timeToFull * 1000) : "charging") : (cell.state === MacPowerDeviceState.FullyCharged ? "charged" : "plugged in, not charging"))
         }) : null
 
-    // Whether to go easy on power: while the battery is what is being spent.
-    readonly property bool saving: cell.isPresent && MacPower.onBattery
     readonly property var devices: Networking.devices.values
     readonly property var wired: devices.find(d => d.type === DeviceType.Wired && d.connected) ?? null
     readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi) ?? null
