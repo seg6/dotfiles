@@ -10,12 +10,6 @@ exec blueman-applet
 exec pasystray
 exec polkit-agent
 
-# exec swayidle -w \
-#     timeout 300 '$lock' \
-#     timeout 600 'swaymsg "output * power off"' \
-#     resume 'swaymsg "output * power on"' \
-#     before-sleep '$lock'
-
 include ~/.config/sway/theme
 
 default_border pixel 1
@@ -120,12 +114,6 @@ bindsym $mod+Shift+space floating toggle
 bindsym $mod+c move position center
 bindsym $mod+q kill
 
-# bindsym $mod+s layout stacking
-# bindsym $mod+w layout tabbed
-# bindsym $mod+e layout toggle split
-# bindsym $mod+space focus mode_toggle
-# bindsym $mod+Shift+s sticky toggle
-
 mode "resize" {
     bindsym h resize shrink width 10px
     bindsym j resize grow height 10px
@@ -179,7 +167,6 @@ bindsym XF86AudioStop exec playerctl stop
 bindsym XF86MonBrightnessUp exec brightnessctl set 5%+
 bindsym XF86MonBrightnessDown exec brightnessctl set 5%-
 
-
 for_window [app_id="pavucontrol"] floating enable
 for_window [app_id="blueman-manager"] floating enable
 for_window [app_id="thunar" title="File Operation Progress"] floating enable
@@ -191,7 +178,6 @@ for_window [app_id="scrcpy"] floating enable, move position right
 for_window [class=".*"] inhibit_idle fullscreen
 for_window [app_id=".*"] inhibit_idle fullscreen
 
-# What the shell's face in use asks of the frames and gaps; empty for Folio.
 include ~/.config/sway/face
 
 include ~/.config/sway/conf.d/*.conf

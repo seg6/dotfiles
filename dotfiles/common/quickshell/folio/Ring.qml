@@ -3,12 +3,9 @@ import QtQuick
 import Quickshell
 import "platform"
 
-// The part of the focus ring that falls on one screen. The ring itself sits
-// below the windows, in the gaps between them; see RingState for what it does.
 Surface {
     id: ring
     layer: "line"
-    // The ring is drawn on the page's grid of dots.
     readonly property int cols: 640
     readonly property int rows: Math.max(1, Math.round(cols * height / Math.max(1, width)))
     readonly property real dot: width / cols
@@ -21,10 +18,8 @@ Surface {
         top: true
         bottom: true
     }
-    // It covers the whole screen, whatever the lines keep for themselves.
     exclusionMode: ExclusionMode.Ignore
     color: "transparent"
-    // Nothing here can be clicked.
     mask: Region {}
     ShaderEffect {
         property real time: RingState.time
@@ -54,7 +49,6 @@ Surface {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
-        // One pixel each, on a canvas as coarse as the grid.
         Canvas {
             id: flock
             width: ring.cols
@@ -82,11 +76,9 @@ Surface {
                 for (const bird of RingState.birds) {
                     const f = RingState.ramp(bird.delay, bird.delay + bird.span, k);
                     if (f <= 0) {
-                        // Before it leaves, a dot is one of the few lit in the band it belongs to.
                         if (!bird.waits || bird.seed > RingState.ease(RingState.ramp(0, 0.3, k)) * 0.55)
                             continue;
                     } else if (f >= 1 && bird.seed > 1 - RingState.ease(RingState.ramp(settling, 1, k))) {
-                        // Once landed it gives way to the band that lights up under it.
                         continue;
                     }
                     const e = RingState.ease(f);

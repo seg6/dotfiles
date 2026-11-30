@@ -21,7 +21,6 @@ float outside(vec2 p, vec2 halfSize, float r) {
     return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
 }
 
-// How far round the edge of a rect the nearest point is, clockwise from its top left.
 float along(vec2 q, vec2 extent) {
     float l = q.x, r = extent.x - q.x, u = q.y, d = extent.y - q.y;
     float m = min(min(l, r), min(u, d));
@@ -32,7 +31,6 @@ float along(vec2 q, vec2 extent) {
     return 2.0 * extent.x + extent.y + extent.y - c.y;
 }
 
-// A band of light around a rect that flows along its edge and thins out away from it.
 float shimmer(vec2 c, vec4 rect) {
     if (rect.z <= 0.0) return 0.0;
     float d = outside(c - rect.xy - rect.zw * 0.5, rect.zw * 0.5, corner);

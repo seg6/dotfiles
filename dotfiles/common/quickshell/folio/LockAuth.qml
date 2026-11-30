@@ -2,10 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pam
 
-// Checks the password typed at the locked screen.
 Scope {
     id: auth
-    // The PAM service that decides.
     required property string config
     property string typed: ""
     property string verdict: ""

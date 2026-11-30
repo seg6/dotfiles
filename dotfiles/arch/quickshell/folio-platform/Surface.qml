@@ -6,9 +6,7 @@ import Quickshell.Wayland
 // "line" (below windows), "above" (over windows) or "overlay" (above everything).
 PanelWindow {
     property string layer: "line"
-    // Whether it takes the keyboard while it is up.
     property bool keyboard: false
-    // No screen here has a camera housing cut into it.
     readonly property real notchLeft: 0
     readonly property real notchRight: 0
     WlrLayershell.namespace: layer === "page" ? "folio-page" : "folio"

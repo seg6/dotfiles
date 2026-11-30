@@ -28,7 +28,6 @@ function isoWeek(date) {
     return Math.ceil(((day - Date.UTC(day.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
 }
 
-// The weeks that show a month, padded with its neighbours' days.
 // firstDay is 0 for Sunday through 6 for Saturday.
 function monthWeeks(year, month, firstDay, today) {
     var start = new Date(year, month, 1);
@@ -45,7 +44,6 @@ function monthWeeks(year, month, firstDay, today) {
             });
         }
         if (weeks.length >= 4 && !days[0].inMonth) break;
-        // The week number belongs to the week's Thursday, wherever the week starts.
         var thursday = new Date(start.getFullYear(), start.getMonth(), start.getDate() + weeks.length * 7 + (4 - firstDay + 7) % 7);
         weeks.push({ week: isoWeek(thursday), days: days });
     }

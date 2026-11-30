@@ -6,11 +6,8 @@ import "Search.js" as Search
 import "Logic.js" as Logic
 import "platform"
 
-// What the launcher knows and does, whichever face draws it: the answers to
-// what was typed, which is chosen, and what happens on Enter.
 Scope {
     id: ask
-    // What has been typed.
     property string query: ""
     readonly property bool clipboard: ShellState.about === "clipboard"
     property var used: ({})
@@ -80,7 +77,6 @@ Scope {
                 player?.next();
                 break;
             default:
-                // sleep, logout, restart, shutdown
                 System.power(result.command);
                 break;
             }

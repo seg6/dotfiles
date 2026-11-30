@@ -3,11 +3,9 @@ import QtQuick
 import Quickshell
 import "Logic.js" as Logic
 
-// What the locked screen shows. The platform decides how the screen is held.
 Item {
     id: face
     required property var screen
-    // A LockAuth: what was typed, how it went, and how to try it.
     required property var auth
     readonly property real u: Theme.unit(screen)
     SystemClock {

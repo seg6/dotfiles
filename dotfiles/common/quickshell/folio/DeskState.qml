@@ -3,19 +3,14 @@ import Quickshell
 import Quickshell.Io
 import "Logic.js" as Logic
 
-// What is open and where, and how the day was spent. The platform's Desktop
-// fills in windows and showing, and says how to move between desks.
 QtObject {
     id: desktop
     // The window the keyboard goes to, as { id, x, y, width, height, desk } in
     // the coordinates screens are placed in, or null where there is none. One
     // value, so that which window it is and where it is never disagree.
     property var inFocus: null
-    // How round the corners of a window are here.
     property real windowCorner: 0
-    // Each window has an id, app, title, workspace, and whether it is focused or urgent.
     property var windows: []
-    // The desk each screen is showing, by screen name.
     property var showing: ({})
     readonly property var occupied: Array.from(new Set(windows.map(w => w.workspace)))
     property var recent: ({})
@@ -106,7 +101,6 @@ QtObject {
             return "file://" + name;
         return Quickshell.hasThemeIcon(name) ? Quickshell.iconPath(name) : "";
     }
-    // Notes the time again if the desk in view, or whether it is in use, changed.
     function settle(): void {
         const shown = showing[Object.keys(showing)[0]] ?? "";
         if (shown !== notedDesk || windows.some(w => w.workspace === shown) !== notedBusy)

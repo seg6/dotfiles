@@ -3,9 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// What the rest of the desktop wears to match the shell's face: Sway's frames
-// and gaps, and the terminal's colours. Sway reads its share from a file its
-// config includes, so it holds through a reload or a new session.
 QtObject {
     id: dress
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
@@ -27,7 +24,6 @@ QtObject {
             return;
         const kitty = config + "/kitty/current-theme.conf";
         const kept = config + "/kitty/current-theme.own.conf";
-        // The terminal's own colours are kept beside the file the first time they are replaced.
         const term = ask.terminal ? '[ -f "$2" ] || cp "$1" "$2"; printf %s "$3" > "$1"' : '[ -f "$2" ] && mv "$2" "$1"';
         const sway = 'printf "%s" "$5" > "$4"; swaymsg -q reload; sleep 0.4; printf "%s\\n" "$6" | while IFS= read -r line; do swaymsg -q "$line"; done';
         run.command = ["sh", "-c", term + "; pkill -USR1 -x kitty; " + sway, "dress", kitty, kept, ask.terminal, config + "/sway/face", ask.sway.length ? ask.sway.join("\n") + "\n" : "", ask.after.join("\n")];

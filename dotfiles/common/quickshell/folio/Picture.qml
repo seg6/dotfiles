@@ -14,7 +14,6 @@ ShaderEffect {
     property real pointerX: 0
     property real pointerY: 0
     property point pointer: Qt.point(pointerX, pointerY)
-    // 640 dots across, and as many down as the shape of the picture gives.
     property size size: Qt.size(640, Math.max(1, Math.round(640 * height / Math.max(1, width))))
     property color ink: Theme.fg
     property color paper: Theme.bg

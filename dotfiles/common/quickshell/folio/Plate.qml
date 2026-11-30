@@ -16,7 +16,6 @@ DotView {
         return v - Math.floor(v);
     }
     function make(): void {
-        // Placed as fractions of the page's height. The third may sit below it.
         sources = [
             [140 + chance(1) * 150, (0.31 + chance(2) * 0.28) * rows],
             [350 + chance(3) * 150, (0.29 + chance(4) * 0.29) * rows],

@@ -6,10 +6,8 @@ import Quickshell.Io
 import ".."
 import "../Logic.js" as Logic
 
-// The desktop as Sway reports it.
 DeskState {
     id: desktop
-    // Each has a name, the monitor it is on, and whether it is active or urgent.
     readonly property var workspaces: I3.workspaces.values
     readonly property string focusedOutput: I3.focusedMonitor?.name ?? ""
     function goTo(desk: string): void {
@@ -18,54 +16,123 @@ DeskState {
     function focus(window): void {
         I3.dispatch("[con_id=" + window.id + "] focus");
     }
-    // Moves every window of one desk onto another.
     function merge(from: string, onto: string): void {
         I3.dispatch('[workspace="^' + from + '$"] move container to workspace ' + onto);
     }
+    property bool asking: false
     property bool pending: false
     function refresh(): void {
-        pending = true;
-        debounce.restart();
+        if (!ipc.connected)
+            return;
+        if (asking) {
+            pending = true;
+            return;
+        }
+        asking = true;
+        pending = false;
+        // A reply only reaches the parser once the next one starts, so the tree
+        // is followed by a version request whose reply is thrown away.
+        ipc.write("i3-ipc\0\0\0\0\u0004\0\0\0i3-ipc\0\0\0\0\u0007\0\0\0");
+        ipc.flush();
     }
-    property Timer debounce: Timer {
-        interval: 40
-        onTriggered: {
-            if (!query.running) {
-                desktop.pending = false;
-                query.running = true;
+    function kind(message: string): int {
+        for (const type of [4, 7]) {
+            const at = message.indexOf(String.fromCharCode(type) + "\0\0\0");
+            if (at >= 0 && at <= 4)
+                return type;
+        }
+        return 0;
+    }
+    property string message: ""
+    function heard(data: string): void {
+        // A window title can contain "i3-ipc"; then the tree continues.
+        if (kind(data) === 0) {
+            if (!message)
+                return;
+            message += "i3-ipc" + data;
+        } else {
+            if (message)
+                answered(null);
+            message = kind(data) === 4 ? data : "";
+        }
+        if (!message)
+            return;
+        let tree;
+        try {
+            tree = JSON.parse(message.slice(message.indexOf("\u0004\0\0\0") + 4));
+        } catch (_) {
+            return;
+        }
+        message = "";
+        answered(tree);
+    }
+    function answered(tree): void {
+        if (tree) {
+            try {
+                read(tree);
+            } catch (error) {
+                console.warn("Folio window list:", error);
             }
         }
+        asking = false;
+        if (pending)
+            refresh();
     }
-    property Process query: Process {
-        command: ["swaymsg", "-r", "-t", "get_tree"]
-        stdout: StdioCollector {
-            onStreamFinished: {
-                try {
-                    const tree = JSON.parse(text);
-                    desktop.windows = Logic.windows(tree);
-                    desktop.showing = Logic.showing(tree);
-                    desktop.inFocus = Logic.focusedWindow(tree);
-                    desktop.settle();
-                    const frames = Logic.frameUpdates(tree);
-                    if (frames.length > 0 && !framer.running) {
-                        framer.command = ["swaymsg", frames.join("; ")];
-                        framer.running = true;
-                    }
-                } catch (error) {
-                    console.warn("Folio window list:", error);
-                }
-            }
+    function read(tree): void {
+        const windows = Logic.windows(tree), showing = Logic.showing(tree), inFocus = Logic.focusedWindow(tree);
+        if (!same(windows, desktop.windows))
+            desktop.windows = windows;
+        if (!same(showing, desktop.showing))
+            desktop.showing = showing;
+        if (!same(inFocus, desktop.inFocus)) {
+            desktop.inFocus = inFocus;
+            calm.restart();
         }
-        onExited: {
-            if (desktop.pending)
-                desktop.debounce.restart();
+        settle();
+        const frames = Logic.frameUpdates(tree);
+        if (frames.length > 0 && !framer.running) {
+            framer.command = ["swaymsg", frames.join("; ")];
+            framer.running = true;
         }
+    }
+    property Socket ipc: Socket {
+        path: Quickshell.env("SWAYSOCK")
+        connected: true
+        onConnectedChanged: {
+            desktop.asking = false;
+            desktop.message = "";
+            if (connected)
+                desktop.refresh();
+        }
+        parser: SplitParser {
+            splitMarker: "i3-ipc"
+            onRead: data => desktop.heard(data)
+        }
+    }
+    property Timer redial: Timer {
+        interval: 1000
+        running: !desktop.ipc.connected
+        repeat: true
+        onTriggered: desktop.ipc.connected = true
     }
     property Process framer: Process {
         stdout: StdioCollector {}
     }
+    function same(a, b): bool {
+        return JSON.stringify(a) === JSON.stringify(b);
+    }
+    // Sway sends no event when a window is resized, dragged or re-split, so the tree is polled.
+    property Timer calm: Timer {
+        interval: 1000
+    }
+    property Timer watch: Timer {
+        interval: desktop.calm.running ? 16 : 100
+        running: desktop.inFocus !== null && !ShellState.locked
+        repeat: true
+        onTriggered: desktop.refresh()
+    }
     property Process events: Process {
-        command: ["swaymsg", "-m", "-r", "-t", "subscribe", '["window","workspace","output"]']
+        command: ["swaymsg", "-m", "-r", "-t", "subscribe", '["window","workspace","output","binding"]']
         running: true
         stdout: SplitParser {
             onRead: desktop.refresh()

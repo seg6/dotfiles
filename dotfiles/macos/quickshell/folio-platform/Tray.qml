@@ -15,7 +15,6 @@ Rectangle {
     property var screen
     readonly property real u: Theme.unit(screen)
     readonly property var items: MacSystemTray.items.values.filter(item => !item.appId.startsWith("com.apple."))
-    // A word about the icon under the pointer, and where to show it. Empty to hide.
     signal tipped(string text, real x)
     visible: items.length > 0
     width: icons.width + 20 * strip.u
@@ -58,7 +57,6 @@ Rectangle {
                     onExited: strip.tipped("", 0)
                     onClicked: {
                         strip.tipped("", 0);
-                        // Opens the item's own menu, up where the menu bar is.
                         tray.modelData.activate();
                     }
                 }

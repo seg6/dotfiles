@@ -57,7 +57,6 @@ if command -q zoxide
     zoxide init fish | source
 end
 
-# ZVM
 set -gx ZVM_INSTALL "$HOME/.zvm/self"
 if test -d "$ZVM_INSTALL"
     set -gx PATH $PATH "$HOME/.zvm/bin"

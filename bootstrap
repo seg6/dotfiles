@@ -156,7 +156,6 @@ install_quickshell() {
     local data_home=${XDG_DATA_HOME:-$TARGET_HOME/.local/share}
     local source_dir=$data_home/dotfiles/quickshell
     local prefix=$TARGET_HOME/.local
-    # In the user's own Applications folder, where Finder and System Settings find it.
     local app=$TARGET_HOME/Applications/Quickshell.app
     local stamp=$source_dir/.built
     local built
@@ -261,7 +260,6 @@ case $(uname -s) in
             install_system_profile "$profile"
         fi
         set_default_browser helium.desktop
-        # The theme tool generates this icon theme below ~/.config; GTK and Qt look here.
         icon_dir=${XDG_DATA_HOME:-$TARGET_HOME/.local/share}/icons
         install -d "$icon_dir"
         if [[ ! -e $icon_dir/Folio && ! -L $icon_dir/Folio ]]; then

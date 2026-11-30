@@ -7,12 +7,10 @@ import Quickshell.Services.SystemTray
 import ".."
 import "../RailLogic.js" as RailLogic
 
-// The applications that keep an icon in the tray.
 Rectangle {
     id: strip
     property var screen
     readonly property real u: Theme.unit(screen)
-    // A word about the icon under the pointer, and where to show it. Empty to hide.
     signal tipped(string text, real x)
     visible: SystemTray.items.values.length > 0
     width: icons.width + 20 * strip.u

@@ -2,7 +2,6 @@ pragma Singleton
 import QtQuick
 import Quickshell
 
-// What the shell asks of the system: start things, copy things, turn it off.
 QtObject {
     id: system
     readonly property string home: Quickshell.env("HOME")
@@ -12,7 +11,6 @@ QtObject {
     function openProject(project: string): void {
         Quickshell.execDetached(["/usr/bin/env", "PATH=" + path, "/Applications/kitty.app/Contents/MacOS/kitty", "ws", "open", project]);
     }
-    // False if there was nothing to start.
     function launch(app): bool {
         const command = Array.from(app.command || []);
         if (command.length === 0)
@@ -35,7 +33,6 @@ QtObject {
             Quickshell.execDetached(["/usr/bin/osascript", "-e", 'tell application "System Events" to ' + events[what]]);
     }
 
-    // What was copied lately, newest first. Each has an id and a name.
     // Kept in memory only, and what a password manager marks as private never arrives.
     property var copied: []
     readonly property var clips: copied.map((text, index) => ({

@@ -7,10 +7,7 @@ import Quickshell.Macos
 PanelWindow {
     id: surface
     property string layer: "line"
-    // Whether it takes the keyboard while it is up.
     property bool keyboard: false
-    // The camera housing at the top of the built-in display, as the stretch of the
-    // top edge it takes up. Both are 0 on a screen without one.
     readonly property real notchLeft: housing.hasNotch ? housing.notchLeftArea.x + housing.notchLeftArea.width : 0
     readonly property real notchRight: housing.hasNotch ? housing.notchRightArea.x : 0
     MacScreen {
@@ -29,7 +26,6 @@ PanelWindow {
     }
     Timer {
         id: lingering
-        // Long enough for the overlay to fade out.
         interval: 400
     }
 }

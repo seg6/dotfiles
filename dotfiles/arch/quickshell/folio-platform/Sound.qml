@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// The default output: how loud it is and whether it is muted.
 QtObject {
     readonly property var audio: Pipewire.defaultAudioSink?.audio ?? null
     readonly property bool available: audio !== null

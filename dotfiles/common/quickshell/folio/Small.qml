@@ -5,7 +5,6 @@ Text {
     property var screen
     property bool link: false
     property bool lit: true
-    // Whether the pointer is over it. Only words that are links notice.
     readonly property bool hovered: hover.containsMouse
     signal pressed(var event)
     signal wheeled(var event)

@@ -29,7 +29,6 @@ function windows(tree) {
     return found;
 }
 
-// The window the keyboard goes to, with where it is and which desk it is on.
 function focusedWindow(tree) {
     var found = null;
     function visit(node, workspace) {

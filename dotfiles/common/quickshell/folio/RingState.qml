@@ -3,19 +3,13 @@ import QtQuick
 import Quickshell
 import "platform"
 
-// The ring of light around the window the keyboard goes to, as one thing for
-// the whole desktop. Each screen draws the part of it that falls there, so the
-// ring and the dots it turns into can cross from one screen to the next.
 QtObject {
     id: ring
     readonly property var seen: Desktop.inFocus
     property int shown: 0
     property string desk: ""
-    // Where the ring is and where it was, in the coordinates screens are placed in.
     property rect now: Qt.rect(0, 0, 0, 0)
     property rect was: Qt.rect(0, 0, 0, 0)
-    // What it is doing: at "rest", fading "out", its dots in a "flock" from one
-    // window to the next, or a "gather" of dots from around a window onto it.
     property string doing: "rest"
     property real travel: 1
     property real bloom: 1
@@ -34,7 +28,6 @@ QtObject {
     function clamp(v: real, lo: real, hi: real): real {
         return Math.max(lo, Math.min(hi, v));
     }
-    // A point on the edge of a rect, a distance clockwise from its top left, pushed outward.
     function edge(s: real, r: rect, off: real): var {
         const round = 2 * (r.width + r.height);
         s = ((s % round) + round) % round;
@@ -60,8 +53,6 @@ QtObject {
             return 2 * r.width + r.height - cx;
         return 2 * r.width + 2 * r.height - cy;
     }
-    // The dots of the old ring, each with where it lands on the new one. Those
-    // nearest the new window leave first.
     function flockTo(a: rect, b: rect): void {
         const bx = clamp(a.x + a.width / 2, b.x, b.x + b.width), by = clamp(a.y + a.height / 2, b.y, b.y + b.height);
         const ax = clamp(bx, a.x, a.x + a.width), ay = clamp(by, a.y, a.y + a.height);
@@ -89,7 +80,6 @@ QtObject {
             bird.delay = 0.5 * bird.dist / far + bird.seed * 0.06;
         birds = list;
     }
-    // Dots from the air around a window, each with where it lands on its edge.
     function gatherOn(b: rect): void {
         const round = 2 * (b.width + b.height), count = 520, list = [];
         for (let i = 0; i < count; i++) {
@@ -122,7 +112,6 @@ QtObject {
         const w = seen && onScreen(seen) > 0.3 ? seen : null, id = w ? w.id : 0;
         const target = w ? Qt.rect(w.x, w.y, w.width, w.height) : Qt.rect(0, 0, 0, 0);
         if (id === shown) {
-            // The same window, moved or resized: the ring stays on it.
             if (w)
                 now = target;
             return;
@@ -137,7 +126,6 @@ QtObject {
             now = Qt.rect(0, 0, 0, 0);
             go("out", 300);
         } else if (from.width <= 0 || !sameDesk) {
-            // Nothing to come from, or the old window went away with its desk.
             was = Qt.rect(0, 0, 0, 0);
             now = target;
             gatherOn(now);
@@ -170,7 +158,6 @@ QtObject {
                 ring.arrive.restart();
         }
     }
-    // A little extra light as it lands.
     property NumberAnimation arrive: NumberAnimation {
         target: ring
         property: "bloom"
@@ -179,7 +166,6 @@ QtObject {
         duration: 520
         easing.type: Easing.OutCubic
     }
-    // The light flows at the page's own slow tick, and smoothly while the ring is on the move.
     property Timer slowly: Timer {
         interval: Theme.tick
         running: ring.lit && !ring.smoothly.running

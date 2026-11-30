@@ -11,7 +11,6 @@ QtObject {
     property var history: []
     property int missed: 0
     readonly property var live: server.trackedNotifications
-    // macOS does not say how urgent a notification is.
     function critical(note): bool {
         return false;
     }

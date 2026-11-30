@@ -4,7 +4,6 @@ import Quickshell
 import Quickshell.Io
 import "../Search.js" as Search
 
-// What the shell asks of the system: start things, copy things, turn it off.
 QtObject {
     id: system
     readonly property string home: Quickshell.env("HOME")
@@ -20,7 +19,6 @@ QtObject {
             command: scoped.concat(["kitty", "ws", "open", project])
         });
     }
-    // False if there was nothing to start.
     function launch(app): bool {
         // DesktopEntry.execute() does not honor Terminal=true. Use its
         // parsed argument list, keeping quoted arguments and Path intact.
@@ -49,7 +47,6 @@ QtObject {
             Quickshell.execDetached(commands[what]);
     }
 
-    // What was copied lately, newest first. Each has an id and a name.
     property var clips: []
     function readClips(): void {
         clipReader.running = true;

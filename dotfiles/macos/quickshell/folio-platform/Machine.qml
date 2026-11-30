@@ -5,8 +5,6 @@ import Quickshell.Macos
 import Quickshell.Networking
 import "../Logic.js" as Logic
 
-// What a portable machine has that a desk does not: a battery, and a network that
-// comes and goes. Each is null when there is nothing to say.
 QtObject {
     id: machine
     readonly property var cell: MacPower.displayDevice
@@ -42,7 +40,6 @@ QtObject {
             detail: tunnels.length === 1 ? "tunnel up on " + tunnels[0].name : tunnels.length + " tunnels up"
         }) : null
 
-    // Only while something is connected: paired devices that are away say nothing.
     readonly property var paired: MacBluetooth.devices.values.filter(d => d.connected)
     readonly property var bluetooth: MacBluetooth.enabled && paired.length > 0 ? ({
             count: paired.length,

@@ -15,10 +15,7 @@ Surface {
     readonly property var player: Media.player
     property string tip: ""
     property real tipX: 0
-    // Where a camera housing cuts into the top of the screen, if it does. Nothing
-    // is put under it: the line keeps to the corners and leaves the middle empty.
     readonly property bool notched: notchRight > notchLeft
-    // The room right of the housing, or the whole line where there is none.
     readonly property real room: (notched ? width - notchRight : width) - 2 * 36 * u
     function say(word, text: string): void {
         tip = word.hovered ? text : "";
@@ -36,14 +33,12 @@ Surface {
 
     Row {
         id: who
-        // Beside a camera housing the desks take the corner, and what is in focus follows them.
         x: line.notched ? deskRow.x + deskRow.width + deskRow.gap / 2 : 36 * line.u
         anchors.verticalCenter: parent.verticalCenter
         spacing: 14 * line.u
         readonly property var words: line.lit ? Logic.inFocus(line.lit.app, line.lit.title) : ["", ""]
         Small {
             screen: line.screen
-            // The lit desk already names the application there.
             visible: text.length > 0 && !line.notched
             text: who.words[0]
         }
@@ -183,7 +178,6 @@ Surface {
                 anchors.baseline: playWord.baseline
                 screen: line.screen
                 link: true
-                // Gives way first when the line is short of room.
                 width: Math.max(0, Math.min(implicitWidth, 300 * line.u, line.room - rest.width - status.spacing - playWord.width - 40 * line.u))
                 elide: Text.ElideRight
                 text: line.player?.trackTitle || line.player?.identity || ""
@@ -197,7 +191,6 @@ Surface {
                 }
             }
         }
-        // Everything but the song, which is the part that can shrink.
         Row {
             id: rest
             anchors.verticalCenter: parent.verticalCenter
@@ -272,7 +265,6 @@ Surface {
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
                 link: true
-                // Dim while plugged in, lit while it is the battery being spent.
                 lit: Machine.battery?.spending ?? false
                 color: Machine.battery?.low ? Theme.signal : (lit ? Theme.fg : Theme.dim)
                 text: Machine.battery ? "bat " + Machine.battery.percent + (Machine.battery.charging ? "+" : "") : ""

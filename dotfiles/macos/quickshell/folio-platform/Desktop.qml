@@ -5,11 +5,8 @@ import Quickshell.AeroSpace
 import Quickshell.Macos
 import ".."
 
-// The desktop as AeroSpace reports it.
 DeskState {
     id: desktop
-    // Each has a name, the monitor it is on, and whether it is active or urgent.
-    // AeroSpace has no notion of an urgent workspace.
     readonly property var workspaces: AeroSpace.workspaces.values.map(w => ({
                 name: w.name,
                 monitor: w.monitor ? {
@@ -18,7 +15,6 @@ DeskState {
                 active: w.active,
                 urgent: false
             }))
-    // AeroSpace says which window has the keyboard, the window server where it is.
     inFocus: {
         const id = AeroSpace.focusedWindow?.id ?? 0;
         const seen = id ? ToplevelManager.toplevels.values.find(t => t.id === id) : null;
@@ -39,7 +35,6 @@ DeskState {
     function focus(window): void {
         AeroSpace.dispatchArgs(["focus", "--window-id", String(window.id)]);
     }
-    // Moves every window of one desk onto another.
     function merge(from: string, onto: string): void {
         for (const window of AeroSpace.windows.values) {
             if (window.workspace?.name === from)
