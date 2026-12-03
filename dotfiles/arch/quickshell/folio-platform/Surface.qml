@@ -9,6 +9,7 @@ PanelWindow {
     property bool keyboard: false
     readonly property real notchLeft: 0
     readonly property real notchRight: 0
+    readonly property bool desksLead: false
     WlrLayershell.namespace: layer === "page" ? "folio-page" : "folio"
     WlrLayershell.layer: layer === "page" ? WlrLayer.Background : (layer === "overlay" ? WlrLayer.Overlay : (layer === "above" ? WlrLayer.Top : WlrLayer.Bottom))
     WlrLayershell.keyboardFocus: keyboard ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None

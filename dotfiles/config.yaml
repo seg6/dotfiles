@@ -67,16 +67,18 @@ dotfiles:
   f_kitty_desktop:
     src: arch/kitty/desktop.conf
     dst: ~/.config/kitty/desktop.conf
+  f_kitty_desktop_macos:
+    src: macos/kitty/desktop.conf
+    dst: ~/.config/kitty/desktop.conf
+  f_kitty_display_macos:
+    src: macos/kitty/display.py
+    dst: ~/.config/kitty/display.py
   f_tmux_config:
     src: common/tmux/tmux.conf
     dst: ~/.config/tmux/tmux.conf
   f_ws_config:
     src: common/ws/config.toml
     dst: ~/.config/ws/config.toml
-  f_bin_dots:
-    src: common/bin/dots
-    dst: ~/.local/bin/dots
-    chmod: '755'
   f_bin_file_manager:
     src: common/bin/file-manager
     dst: ~/.local/bin/file-manager
@@ -177,7 +179,6 @@ profiles:
       - f_kitty_config
       - f_tmux_config
       - f_ws_config
-      - f_bin_dots
       - f_bin_file_manager
       - f_bin_op_ssh_sign
       - f_ssh_config
@@ -204,6 +205,8 @@ profiles:
     dotfiles:
       - f_aerospace_config
       - f_karabiner_config
+      - f_kitty_desktop_macos
+      - f_kitty_display_macos
       - d_folio
       - d_folio_platform_macos
       - d_fonts_macos

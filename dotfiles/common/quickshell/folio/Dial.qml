@@ -25,8 +25,7 @@ DotView {
         const n = parseInt(desk);
         return tones[((isNaN(n) ? desk.length : n) + 8) % 9];
     }
-    onSpansChanged: face.requestPaint()
-    onSkyChanged: face.requestPaint()
+    onSpansChanged: strip.requestPaint()
     onBackChanged: {
         kept = [];
         read = null;
@@ -58,99 +57,46 @@ DotView {
             } else {
                 dial.played = 0;
             }
-            face.requestPaint();
         }
     }
+    // The one thing the shader cannot work out is which desk was in use when, so
+    // that is handed to it as a strip, painted again only when the day gains a span.
     Canvas {
-        id: face
-        width: dial.cols
-        height: dial.rows
+        id: strip
+        readonly property int minutes: 1440
+        width: minutes
+        height: 2
         antialiasing: false
         onPaint: {
             const ctx = getContext("2d");
-            const cx = dial.centerX, cy = dial.centerY, turn = 2 * Math.PI;
-            const at = part => part * turn - Math.PI / 2;
-            const gray = t => {
-                const v = Math.round(t * 255);
-                return "rgb(" + v + "," + v + "," + v + ")";
-            };
             ctx.reset();
-            ctx.fillStyle = "#000000";
-            ctx.fillRect(0, 0, dial.cols, dial.rows);
-            ctx.strokeStyle = "#ffffff";
-            ctx.lineWidth = 1.3;
-            for (let k = 0; k < 96; k++) {
-                const a = at(k / 96);
-                const reach = k % 24 === 0 ? 150 : (k % 4 === 0 ? 143 : 138);
-                ctx.beginPath();
-                ctx.moveTo(cx + 134 * Math.cos(a), cy + 134 * Math.sin(a));
-                ctx.lineTo(cx + reach * Math.cos(a), cy + reach * Math.sin(a));
-                ctx.stroke();
-            }
-            ctx.lineWidth = 8;
-            ctx.strokeStyle = gray(0.07);
-            ctx.beginPath();
-            ctx.arc(cx, cy, 125, 0, turn);
-            ctx.stroke();
-            if (dial.sky.set > dial.sky.rise) {
-                ctx.strokeStyle = gray(0.5);
-                ctx.beginPath();
-                ctx.arc(cx, cy, 125, at(Math.max(0, dial.sky.rise) / 24), at(Math.min(24, dial.sky.set) / 24));
-                ctx.stroke();
-            }
-            const nowPart = Logic.dayPart(dial.now);
-            ctx.lineWidth = 1;
-            ctx.strokeStyle = gray(0.16);
-            for (const r of [93, 115]) {
-                ctx.beginPath();
-                ctx.arc(cx, cy, r, 0, turn);
-                ctx.stroke();
-            }
-            ctx.lineWidth = 20;
             for (const s of dial.spans) {
                 const from = Logic.dayPart(s.from);
                 const to = Math.max(Logic.dayPart(s.to), from + 1.5 / 1440);
-                ctx.strokeStyle = gray(dial.tone(s.desk));
-                ctx.beginPath();
-                ctx.arc(cx, cy, 104, at(from), at(to));
-                ctx.stroke();
-            }
-            if (dial.player) {
-                ctx.lineWidth = 1;
-                ctx.strokeStyle = gray(0.3);
-                ctx.beginPath();
-                ctx.arc(cx, cy, 72, 0, turn);
-                ctx.stroke();
-                ctx.lineWidth = 2.4;
-                ctx.strokeStyle = "#ffffff";
-                ctx.beginPath();
-                ctx.arc(cx, cy, 72, at(0), at(Math.max(0.004, dial.played)));
-                ctx.stroke();
-            }
-            if (dial.back === 0) {
-                const a = at(nowPart);
-                ctx.lineWidth = 1.2;
-                ctx.strokeStyle = "#ff0000";
-                ctx.beginPath();
-                ctx.moveTo(cx + 80 * Math.cos(a), cy + 80 * Math.sin(a));
-                ctx.lineTo(cx + 154 * Math.cos(a), cy + 154 * Math.sin(a));
-                ctx.stroke();
+                const v = Math.round(dial.tone(s.desk) * 255);
+                ctx.fillStyle = "rgb(" + v + "," + v + "," + v + ")";
+                ctx.fillRect(from * minutes, 0, (to - from) * minutes, height);
             }
         }
     }
     ShaderEffect {
-        property var source: ShaderEffectSource {
-            sourceItem: face
+        property var spans: ShaderEffectSource {
+            sourceItem: strip
             hideSource: true
             smooth: false
-            textureSize: dial.dots
+            textureSize: Qt.size(strip.minutes, 1)
         }
         property size size: dial.dots
+        property point center: Qt.point(dial.centerX, dial.centerY)
+        property real rise: dial.sky.rise
+        property real set: dial.sky.set
+        property real now: dial.back === 0 ? Logic.dayPart(dial.now) : -1
+        property real played: dial.player ? dial.played : -1
         property color ink: Theme.fg
         property color paper: Theme.bg
         property color signal: Theme.signal
         anchors.fill: parent
-        fragmentShader: Qt.resolvedUrl("Dither.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("Dial.frag.qsb")
     }
     Column {
         x: dial.centerX * dial.dot - width / 2

@@ -58,9 +58,9 @@ DeskState {
         showing = seen;
         settle();
     }
-    // Windows, workspaces and monitors change one after another; read once they have settled.
+    // Windows, workspaces and monitors change together, each telling of it; read once for all of them.
     property Timer gather: Timer {
-        interval: 40
+        interval: 0
         onTriggered: desktop.read()
     }
     property Instantiator windowsWatch: Instantiator {

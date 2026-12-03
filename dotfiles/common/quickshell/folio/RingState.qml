@@ -14,7 +14,8 @@ QtObject {
     property real travel: 1
     property real bloom: 1
     property real time: 0
-    property var birds: []
+    // What the dots in flight are drawn from: how many, from where to where, and what makes this flight unlike the last.
+    property var flight: null
     readonly property real nowGain: (doing === "flock" ? ease(ramp(0.72, 1, travel)) : (doing === "gather" ? ease(ramp(0.5, 1, travel)) : (doing === "out" ? 0 : 1))) * bloom
     readonly property real wasGain: doing === "flock" ? 1 - ease(ramp(0, 0.3, travel)) : (doing === "out" ? 1 - ease(travel) : 0)
     readonly property bool lit: now.width > 0 || doing !== "rest"
@@ -59,42 +60,36 @@ QtObject {
         const nx = clamp(ax, b.x, b.x + b.width), ny = clamp(ay, b.y, b.y + b.height);
         const sa = whereOn(ax, ay, a), sb = whereOn(nx, ny, b);
         const ra = 2 * (a.width + a.height), rb = 2 * (b.width + b.height);
-        const count = 620, list = [];
+        // The dot with furthest to go sets off last; look round the window they leave for how far that is.
         let far = 1;
-        for (let i = 0; i < count; i++) {
-            const u = i / count - 0.5;
-            const from = edge(sa + u * ra, a, Math.random() * 7);
-            const dist = Math.hypot(from[0] - nx, from[1] - ny);
-            far = Math.max(far, dist);
-            list.push({
-                from: from,
-                to: edge(sb - u * rb, b, Math.random() * 7),
-                dist: dist,
-                bend: (Math.random() - 0.5) * 150,
-                seed: Math.random(),
-                waits: true,
-                span: 0.42
-            });
+        for (let i = 0; i < 64; i++) {
+            const from = edge(sa + (i / 64 - 0.5) * ra, a, 3.5);
+            far = Math.max(far, Math.hypot(from[0] - nx, from[1] - ny));
         }
-        for (const bird of list)
-            bird.delay = 0.5 * bird.dist / far + bird.seed * 0.06;
-        birds = list;
+        flight = {
+            gathering: false,
+            count: 620,
+            from: a,
+            to: b,
+            fromAt: sa,
+            toAt: sb,
+            near: Qt.point(nx, ny),
+            far: far,
+            seed: Math.random()
+        };
     }
     function gatherOn(b: rect): void {
-        const round = 2 * (b.width + b.height), count = 520, list = [];
-        for (let i = 0; i < count; i++) {
-            const s = i / count * round;
-            list.push({
-                from: edge(s + (Math.random() - 0.5) * 220, b, 30 + Math.random() * 150),
-                to: edge(s, b, Math.random() * 7),
-                bend: (Math.random() - 0.5) * 60,
-                seed: Math.random(),
-                waits: false,
-                delay: Math.random() * 0.3,
-                span: 0.5
-            });
-        }
-        birds = list;
+        flight = {
+            gathering: true,
+            count: 520,
+            from: b,
+            to: b,
+            fromAt: 0,
+            toAt: 0,
+            near: Qt.point(0, 0),
+            far: 1,
+            seed: Math.random()
+        };
     }
     // How much of a window is on a screen. A window manager may park the windows
     // of a desk that is not showing just past a corner, where a sliver remains.
@@ -144,7 +139,21 @@ QtObject {
         travel = 0;
         journey.start();
     }
-    onSeenChanged: follow()
+    // A window coming into focus is told of before it is on screen, and the list
+    // it is found in is put in order around it. Losing sight of it for a moment
+    // is not it going away, which would start the ring over.
+    onSeenChanged: {
+        if (seen && onScreen(seen) > 0.3) {
+            leave.stop();
+            follow();
+        } else {
+            leave.restart();
+        }
+    }
+    property Timer leave: Timer {
+        interval: 90
+        onTriggered: ring.follow()
+    }
     property NumberAnimation journey: NumberAnimation {
         target: ring
         property: "travel"
@@ -153,7 +162,7 @@ QtObject {
         onFinished: {
             const landed = ring.doing !== "out";
             ring.doing = "rest";
-            ring.birds = [];
+            ring.flight = null;
             if (landed)
                 ring.arrive.restart();
         }

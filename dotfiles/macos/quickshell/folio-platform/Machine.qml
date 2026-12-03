@@ -16,6 +16,10 @@ QtObject {
             detail: MacPower.onBattery ? (cell.timeToEmpty > 0 ? Logic.lasting(cell.timeToEmpty * 1000) + " left" : "on battery") : (cell.state === MacPowerDeviceState.Charging ? (cell.timeToFull > 0 ? "full in " + Logic.lasting(cell.timeToFull * 1000) : "charging") : (cell.state === MacPowerDeviceState.FullyCharged ? "charged" : "plugged in, not charging"))
         }) : null
 
+    // Kitty sizes its text by the display in use when it reads its configuration.
+    readonly property int screens: Quickshell.screens.length
+    onScreensChanged: Quickshell.execDetached(["/bin/sh", "-c", "sleep 1; pkill -USR1 -x kitty"])
+
     readonly property var devices: Networking.devices.values
     readonly property var wired: devices.find(d => d.type === DeviceType.Wired && d.connected) ?? null
     readonly property var wifi: devices.find(d => d.type === DeviceType.Wifi) ?? null

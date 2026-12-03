@@ -9,6 +9,13 @@ Surface {
     readonly property int cols: 640
     readonly property int rows: Math.max(1, Math.round(cols * height / Math.max(1, width)))
     readonly property real dot: width / cols
+    function touches(r: rect): bool {
+        return r.width > 0 && r.x < screen.x + screen.width && r.x + r.width > screen.x && r.y < screen.y + screen.height && r.y + r.height > screen.y;
+    }
+    readonly property bool mine: touches(RingState.now) || touches(RingState.was)
+    function whole(r: var): vector4d {
+        return r ? Qt.vector4d(r.x, r.y, r.width, r.height) : Qt.vector4d(0, 0, 0, 0);
+    }
     function here(r: rect): vector4d {
         return Qt.vector4d(r.x - screen.x, r.y - screen.y, r.width, r.height);
     }
@@ -32,14 +39,16 @@ Surface {
         property vector4d was: ring.here(RingState.was)
         property color ink: Theme.fg
         anchors.fill: parent
-        visible: RingState.lit
+        visible: RingState.lit && ring.mine
         fragmentShader: Qt.resolvedUrl("Ring.frag.qsb")
     }
     // The dots in flight cross over the windows, so they have a surface of their
-    // own above them. It is empty the rest of the time and lets every click through.
+    // own above them, up only while they fly: a surface over everything costs the
+    // compositor on every frame of what is under it. It lets every click through.
     property var sky: Surface {
         screen: ring.screen
         layer: "above"
+        visible: RingState.flying && ring.mine
         anchors {
             left: true
             right: true
@@ -49,45 +58,29 @@ Surface {
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
-        Canvas {
-            id: flock
-            width: ring.cols
-            height: ring.rows
-            transformOrigin: Item.TopLeft
-            scale: ring.dot
-            smooth: false
-            Connections {
-                target: RingState
-                function onTravelChanged() {
-                    flock.requestPaint();
-                }
-                function onBirdsChanged() {
-                    flock.requestPaint();
-                }
+        ShaderEffect {
+            readonly property var flight: RingState.flight
+            property real most: 620
+            property real count: flight?.count ?? 0
+            property real travel: RingState.travel
+            property real gathering: flight?.gathering ? 1 : 0
+            property real seed: flight?.seed ?? 0
+            property real far: flight?.far ?? 1
+            property real cell: ring.dot
+            property real fromAt: flight?.fromAt ?? 0
+            property real toAt: flight?.toAt ?? 0
+            property point origin: Qt.point(ring.screen.x, ring.screen.y)
+            property point near: flight?.near ?? Qt.point(0, 0)
+            property vector4d from: ring.whole(flight?.from)
+            property vector4d to: ring.whole(flight?.to)
+            property color ink: Theme.fg
+            anchors.fill: parent
+            visible: RingState.flying
+            mesh: GridMesh {
+                resolution: Qt.size(620 * 3, 1)
             }
-            onPaint: {
-                const ctx = getContext("2d");
-                ctx.reset();
-                if (!RingState.flying)
-                    return;
-                ctx.fillStyle = Theme.fg;
-                const k = RingState.travel, dot = ring.dot, ox = ring.screen.x, oy = ring.screen.y;
-                const settling = RingState.doing === "flock" ? 0.72 : 0.5;
-                for (const bird of RingState.birds) {
-                    const f = RingState.ramp(bird.delay, bird.delay + bird.span, k);
-                    if (f <= 0) {
-                        if (!bird.waits || bird.seed > RingState.ease(RingState.ramp(0, 0.3, k)) * 0.55)
-                            continue;
-                    } else if (f >= 1 && bird.seed > 1 - RingState.ease(RingState.ramp(settling, 1, k))) {
-                        continue;
-                    }
-                    const e = RingState.ease(f);
-                    const dx = bird.to[0] - bird.from[0], dy = bird.to[1] - bird.from[1];
-                    const len = Math.hypot(dx, dy) || 1, arc = Math.sin(e * Math.PI) * bird.bend;
-                    const x = bird.from[0] + dx * e - dy / len * arc - ox, y = bird.from[1] + dy * e + dx / len * arc - oy;
-                    ctx.fillRect(Math.floor(x / dot), Math.floor(y / dot), 1, 1);
-                }
-            }
+            vertexShader: Qt.resolvedUrl("Flock.vert.qsb")
+            fragmentShader: Qt.resolvedUrl("Flock.frag.qsb")
         }
     }
 }

@@ -188,6 +188,35 @@ install_quickshell() {
     printf '%s\n' "$built" >"$stamp"
 }
 
+# Helix is built from its main branch: the configuration here uses what no
+# release has yet. Its runtime, grammars included, stays in the checkout.
+install_helix() {
+    local data_home=${XDG_DATA_HOME:-$TARGET_HOME/.local/share}
+    local source_dir=$data_home/helix-source
+    local runtime=${XDG_CONFIG_HOME:-$TARGET_HOME/.config}/helix/runtime
+    local stamp=$source_dir/.built
+    local built
+
+    if [[ ! -d $source_dir/.git ]]; then
+        install -d -m 755 "$(dirname "$source_dir")"
+        if ! git clone https://github.com/helix-editor/helix "$source_dir"; then
+            printf '%s\n' 'bootstrap: could not clone Helix; the editor was not installed' >&2
+            return 0
+        fi
+    else
+        git -C "$source_dir" pull --ff-only ||
+            printf '%s\n' 'bootstrap: could not update Helix; building what is there' >&2
+    fi
+
+    built=$(git -C "$source_dir" rev-parse HEAD)
+    if [[ ! -x $TARGET_HOME/.cargo/bin/hx || ! -f $stamp || $(<"$stamp") != "$built" ]]; then
+        cargo install --locked --path "$source_dir/helix-term"
+        printf '%s\n' "$built" >"$stamp"
+    fi
+    install -d -m 755 "$(dirname "$runtime")"
+    ln -sfn "$source_dir/runtime" "$runtime"
+}
+
 start_desktop_shell() {
     local agent=$TARGET_HOME/Library/LaunchAgents/space.seg6.folio.plist
     local domain
@@ -279,6 +308,7 @@ install_go_tools
 chmod 700 "$TARGET_HOME/.ssh"
 
 if [[ $(uname -s) == Darwin ]]; then
+    install_helix
     install_quickshell
 fi
 

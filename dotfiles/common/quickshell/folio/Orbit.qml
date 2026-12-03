@@ -42,7 +42,13 @@ DotView {
                 ring: ring
             });
         });
-        sheet.requestPaint();
+    }
+    // Back to front, and as the shader takes a desk: where it is, how big, and
+    // the ring it goes round, negative when it is waiting.
+    readonly property var order: placed.map((b, i) => i).sort((a, b) => placed[a].y - placed[b].y)
+    function drawn(at: int): vector4d {
+        const b = placed[order[at]];
+        return b ? Qt.vector4d(b.x, b.y, b.r, b.urgent ? -b.ring : b.ring) : Qt.vector4d(0, 0, 0, 0);
     }
     function under(x: real, y: real, except: int): int {
         for (let i = 0; i < placed.length; i++) {
@@ -62,82 +68,63 @@ DotView {
             orbit.place();
         }
     }
+    // The stars never move, so they are painted once; everything that does is
+    // drawn by the shader from where the desks are.
     Canvas {
         id: sheet
-        width: orbit.cols
-        height: orbit.rows
+        readonly property real fine: orbit.screen?.devicePixelRatio ?? 1
+        width: orbit.cols / fine
+        height: orbit.rows / fine
+        onWidthChanged: requestPaint()
+        onHeightChanged: requestPaint()
         onPaint: {
             const ctx = getContext("2d");
             ctx.reset();
+            ctx.scale(1 / fine, 1 / fine);
             ctx.fillStyle = "#000000";
             ctx.fillRect(0, 0, orbit.cols, orbit.rows);
             ctx.fillStyle = "#ffffff";
             for (const s of orbit.stars)
                 ctx.fillRect(s[0], s[1], 1, 1);
-            ctx.lineWidth = 1;
-            for (const b of orbit.placed) {
-                ctx.strokeStyle = "rgba(255,255,255,0.5)";
-                ctx.beginPath();
-                ctx.ellipse(orbit.centerX - b.ring, orbit.centerY - b.ring * orbit.squash, b.ring * 2, b.ring * 2 * orbit.squash);
-                ctx.stroke();
-            }
-            ctx.strokeStyle = "#ffffff";
-            ctx.beginPath();
-            ctx.arc(orbit.centerX, orbit.centerY, 3, 0, 2 * Math.PI);
-            ctx.stroke();
-            const order = orbit.placed.map((b, i) => i).sort((a, b) => orbit.placed[a].y - orbit.placed[b].y);
-            for (const i of order) {
-                const b = orbit.placed[i];
-                ctx.fillStyle = "#000000";
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.r + 2.5, 0, 2 * Math.PI);
-                ctx.fill();
-                const shade = ctx.createRadialGradient(b.x - b.r * 0.45, b.y - b.r * 0.5, b.r * 0.05, b.x - b.r * 0.15, b.y - b.r * 0.15, b.r * 1.3);
-                shade.addColorStop(0, "#ffffff");
-                shade.addColorStop(0.35, "#b0b0b0");
-                shade.addColorStop(0.75, "#303030");
-                shade.addColorStop(1, "#060606");
-                ctx.fillStyle = shade;
-                ctx.beginPath();
-                ctx.arc(b.x, b.y, b.r, 0, 2 * Math.PI);
-                ctx.fill();
-                if (b.urgent) {
-                    ctx.strokeStyle = "#ff0000";
-                    ctx.lineWidth = 1.4;
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r + 5 + Math.sin(orbit.time * 3) * 0.8, 0, 2 * Math.PI);
-                    ctx.stroke();
-                    ctx.lineWidth = 1;
-                }
-                if (i === orbit.hovered || i === orbit.dragging) {
-                    ctx.strokeStyle = "#ffffff";
-                    ctx.beginPath();
-                    ctx.arc(b.x, b.y, b.r + 8, 0, 2 * Math.PI);
-                    ctx.stroke();
-                }
-            }
         }
     }
     ShaderEffect {
-        property var source: ShaderEffectSource {
+        property var stars: ShaderEffectSource {
             sourceItem: sheet
             hideSource: true
             smooth: false
             textureSize: orbit.dots
         }
         property size size: orbit.dots
+        property point center: Qt.point(orbit.centerX, orbit.centerY)
+        property real squash: orbit.squash
+        property real count: Math.min(12, orbit.order.length)
+        property real pulse: Math.sin(orbit.time * 3) * 0.8
+        property point marked: Qt.point(orbit.hovered === -1 ? -1 : orbit.order.indexOf(orbit.hovered), orbit.dragging === -1 ? -1 : orbit.order.indexOf(orbit.dragging))
+        property vector4d p0: orbit.drawn(0)
+        property vector4d p1: orbit.drawn(1)
+        property vector4d p2: orbit.drawn(2)
+        property vector4d p3: orbit.drawn(3)
+        property vector4d p4: orbit.drawn(4)
+        property vector4d p5: orbit.drawn(5)
+        property vector4d p6: orbit.drawn(6)
+        property vector4d p7: orbit.drawn(7)
+        property vector4d p8: orbit.drawn(8)
+        property vector4d p9: orbit.drawn(9)
+        property vector4d p10: orbit.drawn(10)
+        property vector4d p11: orbit.drawn(11)
         property color ink: Theme.fg
         property color paper: Theme.bg
         property color signal: Theme.signal
         anchors.fill: parent
-        fragmentShader: Qt.resolvedUrl("Dither.frag.qsb")
+        fragmentShader: Qt.resolvedUrl("Orbit.frag.qsb")
     }
     Repeater {
-        model: orbit.placed
+        model: orbit.placed.length
         Item {
             id: tag
-            required property var modelData
             required property int index
+            readonly property var modelData: orbit.placed[index] ?? ({})
             readonly property bool onRight: modelData.x >= orbit.centerX
             x: onRight ? (modelData.x + modelData.r + 6) * orbit.dot : (modelData.x - modelData.r - 6) * orbit.dot - width
             y: modelData.y * orbit.dot - height / 2
