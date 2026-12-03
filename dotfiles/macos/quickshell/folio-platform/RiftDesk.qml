@@ -153,7 +153,7 @@ QtObject {
         }
     }
     property Process events: Process {
-        command: ["rift-cli", "subscribe", "mach", "--event", "*"]
+        command: ["rift-cli", "subscribe", "mach", "*"]
         running: true
         stdout: SplitParser {
             onRead: line => {
