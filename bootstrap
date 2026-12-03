@@ -271,6 +271,11 @@ case $(uname -s) in
             profile=$device_profile
         fi
         "$DOTFILES_DIR/tools/macos-defaults"
+        # macOS lets an application be allowed under Accessibility only where its
+        # file picker can reach it, and Homebrew keeps Rift out of sight.
+        if [[ -d $(brew --prefix)/opt/rift/Rift.app ]]; then
+            ln -sfn "$(brew --prefix)/opt/rift/Rift.app" /Applications/Rift.app
+        fi
         write_agent_config '"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"'
         ;;
     Linux)

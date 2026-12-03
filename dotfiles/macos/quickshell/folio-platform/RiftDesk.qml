@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Macos
 
 // The desks as Rift keeps them. Rift tells of every change as it makes it and
 // answers with all of its desks and their windows at once.
@@ -34,8 +35,16 @@ QtObject {
     }
     function focus(window): void {
         const own = known[window.id];
-        if (own)
-            run("window", "focus", "--window-id", JSON.stringify(own), "--window-server-id", String(window.id));
+        if (!own)
+            return;
+        const go = ["rift-cli", "execute", "window", "focus", "--window-id", JSON.stringify(own), "--window-server-id", String(window.id)];
+        // Rift focuses a window where it is, without bringing its desk up. Asking
+        // for a desk that is already up would turn back to the one before it.
+        const at = desks.findIndex(d => d.name === window.workspace);
+        if (at === -1 || desks[at].is_active)
+            Quickshell.execDetached(go);
+        else
+            Quickshell.execDetached(["/bin/sh", "-c", 'rift-cli execute workspace switch "$1" && shift && exec "$@"', "focus", String(at), ...go]);
     }
     function merge(from: string, onto: string): void {
         const at = desks.findIndex(d => d.name === onto);
@@ -121,6 +130,8 @@ QtObject {
         return true;
     }
 
+    readonly property var quiet: ["layout_changed", "selection_changed", "stacks_changed", "binding_mode_changed"]
+    property string serving: ""
     property bool asking: false
     property bool askAgain: false
     function ask(): void {
@@ -133,17 +144,26 @@ QtObject {
         answer.running = true;
     }
     property Process answer: Process {
-        command: ["sh", "-c", "rift-cli query displays && rift-cli query workspaces"]
+        command: ["/bin/sh", "-c", "pgrep -xo rift; rift-cli query displays && rift-cli query workspaces"]
         stdout: StdioCollector {
             onStreamFinished: {
                 const parts = text.split("\n").filter(line => line.length > 0);
+                if (parts.length !== 3)
+                    return;
                 try {
                     const names = {};
-                    for (const display of JSON.parse(parts[0]))
+                    for (const display of JSON.parse(parts[1]))
                         names[display.uuid] = display.name ?? "";
                     via.displays = names;
-                    via.take(JSON.parse(parts[1]));
-                } catch (_) {}
+                    via.take(JSON.parse(parts[2]));
+                } catch (_) {
+                    return;
+                }
+                // A Rift that came back is another process, and the one listening
+                // for the last goes on waiting for it without a word.
+                if (via.serving && via.serving !== parts[0])
+                    via.events.running = false;
+                via.serving = parts[0];
             }
         }
         onExited: {
@@ -163,6 +183,14 @@ QtObject {
                 } catch (_) {
                     return;
                 }
+                if (via.kept.includes(event.type))
+                    via.keep.restart();
+                // How a desk is laid out inside is nothing the shell shows.
+                if (via.quiet.includes(event.type))
+                    return;
+                // What the event moved is about to move on screen too.
+                if (typeof ToplevelManager.expectChange === "function")
+                    ToplevelManager.expectChange();
                 if (via.foretell(event))
                     via.ask();
             }
@@ -176,6 +204,21 @@ QtObject {
             via.events.running = true;
             via.ask();
         }
+    }
+    // Rift restarts with the desks as it last wrote them down, and only writes
+    // when told to. Told after each change, a Rift that falls over comes back
+    // with every window where it was.
+    readonly property var kept: ["windows_changed", "workspace_changed", "layout_changed", "stacks_changed"]
+    property Timer keep: Timer {
+        interval: 1500
+        onTriggered: Quickshell.execDetached(["rift-cli", "execute", "save-layout", "--master"])
+    }
+    // Every change comes as an event; this is for the one that somehow did not.
+    property Timer reconcile: Timer {
+        interval: 3000
+        running: via.events.running
+        repeat: true
+        onTriggered: via.ask()
     }
     Component.onCompleted: ask()
 }

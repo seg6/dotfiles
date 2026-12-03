@@ -129,6 +129,12 @@ dotfiles:
   f_launchd_folio:
     src: macos/launchd/space.seg6.folio.plist
     dst: ~/Library/LaunchAgents/space.seg6.folio.plist
+  f_launchd_wm:
+    src: macos/launchd/space.seg6.wm.plist
+    dst: ~/Library/LaunchAgents/space.seg6.wm.plist
+  f_launchd_rift:
+    src: macos/launchd/space.seg6.rift.plist
+    dst: ~/Library/LaunchAgents/space.seg6.rift.plist
   f_bin_desktop_menu:
     src: arch/bin/desktop-menu
     dst: ~/.local/bin/desktop-menu
@@ -216,6 +222,8 @@ profiles:
       - d_folio_platform_macos
       - d_fonts_macos
       - f_launchd_folio
+      - f_launchd_wm
+      - f_launchd_rift
   workstation:
     include:
       - arch
