@@ -1,5 +1,6 @@
 [settings]
-animate = true
+# As under Sway, where animation_duration_ms is 0: windows are where they go at once.
+animate = false
 animation_duration = 0.24
 animation_fps = 0.0
 animation_easing = "ease_out_cubic"
