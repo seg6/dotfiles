@@ -16,7 +16,6 @@ Surface {
     property string tip: ""
     property real tipX: 0
     readonly property bool notched: notchRight > notchLeft
-    readonly property bool desksFirst: desksLead || notched
     readonly property real room: (notched ? width - notchRight : width) - 2 * 36 * u
     function say(word, text: string): void {
         tip = word.hovered ? text : "";
@@ -34,29 +33,23 @@ Surface {
 
     Row {
         id: who
-        x: line.desksFirst ? deskRow.x + deskRow.width + deskRow.gap / 2 : 36 * line.u
+        x: deskRow.x + deskRow.width + deskRow.gap / 2
         anchors.verticalCenter: parent.verticalCenter
-        spacing: 14 * line.u
-        readonly property var words: line.lit ? Logic.inFocus(line.lit.app, line.lit.title) : ["", ""]
-        Small {
-            screen: line.screen
-            visible: text.length > 0 && !line.desksFirst
-            text: who.words[0]
-        }
+        readonly property string title: line.lit ? Logic.inFocus(line.lit.app, line.lit.title)[1] : ""
         Small {
             screen: line.screen
             lit: false
             visible: text.length > 0
             width: Math.max(0, Math.min(implicitWidth, line.width * 0.14, line.notched ? line.notchLeft - who.x - deskRow.gap / 2 : Infinity))
             elide: Text.ElideRight
-            text: who.words[1]
+            text: who.title
         }
     }
 
     Row {
         id: deskRow
         readonly property real gap: 48 * line.u
-        x: line.desksFirst ? 36 * line.u : Math.round(Math.max(who.x + who.width + gap, Math.min((line.width - width) / 2, status.x - gap - width)))
+        x: 36 * line.u
         anchors.verticalCenter: parent.verticalCenter
         spacing: 38 * line.u
         Repeater {

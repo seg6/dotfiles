@@ -10,7 +10,6 @@ PanelWindow {
     property bool keyboard: false
     readonly property real notchLeft: housing.hasNotch ? housing.notchLeftArea.x + housing.notchLeftArea.width : 0
     readonly property real notchRight: housing.hasNotch ? housing.notchRightArea.x : 0
-    readonly property bool desksLead: true
     MacScreen {
         id: housing
         screen: surface.screen
