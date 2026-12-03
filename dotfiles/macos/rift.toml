@@ -57,8 +57,24 @@ enabled = false
 [settings.ui.stack_line]
 enabled = false
 
+# Three fingers across the trackpad go to the next or last desk that has
+# something on it, as they would between Spaces.
 [settings.gestures]
-enabled = false
+enabled = true
+fingers = 3
+skip_empty = true
+consume_dock_swipe = true
+haptics_enabled = true
+
+# Held, these let a window be dragged from anywhere inside it: onto another to
+# change places with it, onto an edge to go in on that side. Command alone would
+# take Command-clicks away from applications.
+[settings.drag_drop]
+enabled = true
+modifier = "Ctrl + Meta"
+action1 = "move"
+drop_action = "swap"
+preview = true
 
 [virtual_workspaces]
 mode = "global"
