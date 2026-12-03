@@ -148,6 +148,13 @@ dotfiles:
   f_karabiner_config:
     src: macos/karabiner.json
     dst: ~/.config/karabiner/karabiner.json
+  f_rift_config:
+    src: macos/rift.toml
+    dst: ~/.config/rift/config.toml
+  f_bin_wm:
+    src: macos/bin/wm
+    dst: ~/.local/bin/wm
+    chmod: '755'
 
   f_sway_workstation_outputs:
     src: workstation/sway/outputs.conf
@@ -205,6 +212,8 @@ profiles:
     dotfiles:
       - f_aerospace_config
       - f_karabiner_config
+      - f_rift_config
+      - f_bin_wm
       - f_kitty_desktop_macos
       - f_kitty_display_macos
       - d_folio

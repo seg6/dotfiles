@@ -1,0 +1,53 @@
+#!/bin/sh
+# Changes which window manager keeps the desks, AeroSpace or Rift, and tells
+# the desktop shell. With no argument, says which one it is.
+set -eu
+
+state=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles/wm
+now=aerospace
+if [ -r "$state" ]; then
+    IFS= read -r now <"$state" || true
+fi
+
+case ${1:-} in
+    '')
+        printf '%s\n' "$now"
+        exit 0
+        ;;
+    toggle)
+        if [ "$now" = rift ]; then want=aerospace; else want=rift; fi
+        ;;
+    aerospace | rift)
+        want=$1
+        ;;
+    *)
+        printf '%s\n' 'usage: wm [aerospace|rift|toggle]' >&2
+        exit 2
+        ;;
+esac
+
+gone() {
+    n=0
+    while pgrep -x "$1" >/dev/null 2>&1 && [ "$n" -lt 50 ]; do
+        sleep 0.1
+        n=$((n + 1))
+    done
+}
+
+if [ "$want" = rift ]; then
+    # AeroSpace puts every window back on screen as it quits.
+    osascript -e 'quit app "AeroSpace"' >/dev/null 2>&1 || true
+    gone AeroSpace
+    rift service install >/dev/null 2>&1 || true
+    rift service start
+else
+    rift service stop >/dev/null 2>&1 || true
+    # Left installed, Rift would start again at the next login.
+    rift service uninstall >/dev/null 2>&1 || true
+    gone rift
+    open -a AeroSpace
+fi
+
+mkdir -p "$(dirname "$state")"
+printf '%s\n' "$want" >"$state"
+printf '%s\n' "$want"

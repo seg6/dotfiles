@@ -1,0 +1,156 @@
+[settings]
+animate = true
+animation_duration = 0.18
+animation_fps = 0.0
+animation_easing = "ease_out_cubic"
+default_disable = false
+focus_follows_mouse = false
+mouse_follows_focus = false
+mouse_hides_on_focus = false
+auto_switch_workspace_on_activation = true
+auto_focus_blacklist = []
+run_on_start = []
+hot_reload = true
+
+[settings.layout]
+mode = "traditional"
+window_insertion_point = "next_to_selection"
+exit_fullscreen_on_move_focus = false
+
+[settings.layout.traditional]
+equalize_nodes = true
+
+# The shell's top and bottom lines sit below windows. macOS cannot reserve
+# screen space for them, so the gaps do: the height of a line plus the inner gap.
+[settings.layout.gaps.outer]
+top = 76
+left = 16
+bottom = 76
+right = 16
+
+[settings.layout.gaps.inner]
+horizontal = 16
+vertical = 16
+
+# Rift does not see that the menu bar is hidden and keeps its height free at
+# the top of every display, so that much comes off the top gap of each.
+[settings.layout.gaps.per_display."512C2B57-96C5-4062-BCAA-792008F5F924".outer]
+top = 45
+left = 16
+bottom = 76
+right = 16
+
+# The built-in display: its lines are shorter, and windows already keep out of
+# the strip beside the camera, which covers most of the top one.
+[settings.layout.gaps.per_display."37D8832A-2D66-02CA-B9F7-8F30A301B230".outer]
+top = 23
+left = 16
+bottom = 56
+right = 16
+
+[settings.ui.mission_control]
+enabled = false
+
+[settings.ui.menu_bar]
+enabled = false
+
+[settings.ui.stack_line]
+enabled = false
+
+[settings.gestures]
+enabled = false
+
+[virtual_workspaces]
+mode = "global"
+enabled = true
+default_workspace_count = 10
+auto_assign_windows = true
+preserve_focus_per_workspace = true
+restore_windows_to_active_workspace = false
+workspace_auto_back_and_forth = false
+prevent_wrapping = false
+reapply_app_rules_on_title_change = false
+workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
+
+# Desks 7 to 9 live on the laptop's own screen while another is plugged in,
+# and the rest on that other one.
+workspace_rules = [
+	{ workspace = 0, display = ["DELL U2724DE", "top"] },
+	{ workspace = 1, display = ["DELL U2724DE", "top"] },
+	{ workspace = 2, display = ["DELL U2724DE", "top"] },
+	{ workspace = 3, display = ["DELL U2724DE", "top"] },
+	{ workspace = 4, display = ["DELL U2724DE", "top"] },
+	{ workspace = 5, display = ["DELL U2724DE", "top"] },
+	{ workspace = 6, display = "builtin" },
+	{ workspace = 7, display = "builtin" },
+	{ workspace = 8, display = "builtin" },
+	{ workspace = 9, display = ["DELL U2724DE", "top"] },
+]
+
+app_rules = [
+	{ app_id = "net.imput.helium", workspace = 0 },
+	{ app_id = "net.kovidgoyal.kitty", workspace = 1 },
+	{ app_id = "net.whatsapp.WhatsApp", workspace = 5 },
+	{ app_id = "com.tinyspeck.slackmacgap", workspace = 6 },
+	{ app_id = "com.github.Electron", workspace = 6 },
+	{ app_id = "dev.vencord.vesktop", workspace = 7 },
+	{ app_id = "com.spotify.client", workspace = 8 },
+]
+
+[modifier_combinations]
+move = "Alt + Shift"
+send = "Meta + Shift"
+
+[keys]
+"Alt + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
+
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
+
+"move + H" = { move_node = "left" }
+"move + J" = { move_node = "down" }
+"move + K" = { move_node = "up" }
+"move + L" = { move_node = "right" }
+
+"move + C" = "toggle_orientation"
+"move + V" = "toggle_orientation"
+
+"Alt + F" = "toggle_fullscreen_within_gaps"
+
+"send + Space" = "toggle_window_floating"
+
+"Meta + 1" = { switch_to_workspace = 0 }
+"Meta + 2" = { switch_to_workspace = 1 }
+"Meta + 3" = { switch_to_workspace = 2 }
+"Meta + 4" = { switch_to_workspace = 3 }
+"Meta + 5" = { switch_to_workspace = 4 }
+"Meta + 6" = { switch_to_workspace = 5 }
+"Meta + 7" = { switch_to_workspace = 6 }
+"Meta + 8" = { switch_to_workspace = 7 }
+"Meta + 9" = { switch_to_workspace = 8 }
+"Meta + 0" = { switch_to_workspace = 9 }
+
+"send + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"send + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"send + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"send + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"send + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"send + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"send + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"send + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"send + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"send + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
+
+"Meta + Alt + Shift + C" = "reload_config"
+
+"Alt + R" = { binding_mode = "resize" }
+
+[binding_modes.resize]
+"H" = { resize_window_shrink = "horizontal" }
+"J" = { resize_window_grow = "vertical" }
+"K" = { resize_window_shrink = "vertical" }
+"L" = { resize_window_grow = "horizontal" }
+"Enter" = { binding_mode = "default" }
+"Escape" = { binding_mode = "default" }

@@ -1,106 +1,69 @@
 pragma Singleton
 import QtQuick
 import Quickshell
-import Quickshell.AeroSpace
+import Quickshell.Io
 import Quickshell.Macos
 import ".."
 
 DeskState {
     id: desktop
-    readonly property var workspaces: AeroSpace.workspaces.values.map(w => ({
-                name: w.name,
-                monitor: w.monitor ? {
-                    name: w.monitor.name
-                } : null,
-                active: w.active,
-                urgent: false
-            }))
+    // Which window manager keeps the desks: the `wm` command writes it here as it changes them over.
+    property string wm: ""
+    property FileView choice: FileView {
+        path: Theme.configHome + "/dotfiles/wm"
+        watchChanges: true
+        printErrors: false
+        onFileChanged: reload()
+        onLoaded: desktop.wm = text().trim() === "rift" ? "rift" : "aerospace"
+        onLoadFailed: desktop.wm = "aerospace"
+    }
+    property Component aerospace: Component {
+        AeroDesk {}
+    }
+    property Component rift: Component {
+        RiftDesk {}
+    }
+    property var via: null
+    onWmChanged: {
+        const was = via;
+        via = (wm === "rift" ? rift : aerospace).createObject(desktop);
+        if (was)
+            was.destroy();
+        read();
+    }
+    readonly property var workspaces: via?.workspaces ?? []
     inFocus: {
-        const id = AeroSpace.focusedWindow?.id ?? 0;
-        const seen = id ? ToplevelManager.toplevels.values.find(t => t.id === id) : null;
+        const lit = via?.lit ?? null;
+        const seen = lit ? ToplevelManager.toplevels.values.find(t => t.id === lit.id) : null;
         return seen ? {
             id: seen.id,
             x: seen.geometry.x,
             y: seen.geometry.y,
             width: seen.geometry.width,
             height: seen.geometry.height,
-            desk: AeroSpace.focusedWindow?.workspace?.name ?? ""
+            desk: lit.desk
         } : null;
     }
     windowCorner: 10
-    readonly property string focusedOutput: AeroSpace.focusedMonitor?.name ?? ""
+    readonly property string focusedOutput: via?.focusedOutput ?? ""
     function goTo(desk: string): void {
-        AeroSpace.dispatchArgs(["workspace", desk]);
+        via?.goTo(desk);
     }
     function focus(window): void {
-        AeroSpace.dispatchArgs(["focus", "--window-id", String(window.id)]);
+        via?.focus(window);
     }
     function merge(from: string, onto: string): void {
-        for (const window of AeroSpace.windows.values) {
-            if (window.workspace?.name === from)
-                window.moveToWorkspace(onto);
-        }
+        via?.merge(from, onto);
     }
     function read(): void {
-        windows = AeroSpace.windows.values.filter(w => w.workspace !== null).map(w => ({
-                    id: w.id,
-                    app: w.appName,
-                    title: w.title,
-                    workspace: w.workspace.name,
-                    focused: w.focused,
-                    urgent: false
-                }));
-        const seen = {};
-        for (const monitor of AeroSpace.monitors.values) {
-            if (monitor.activeWorkspace)
-                seen[monitor.name] = monitor.activeWorkspace.name;
-        }
-        showing = seen;
+        windows = via?.windows ?? [];
+        showing = via?.showing ?? {};
         settle();
     }
-    // Windows, workspaces and monitors change together, each telling of it; read once for all of them.
-    property Timer gather: Timer {
-        interval: 0
-        onTriggered: desktop.read()
-    }
-    property Instantiator windowsWatch: Instantiator {
-        model: AeroSpace.windows
-        delegate: Connections {
-            required property var modelData
-            target: modelData
-            function onChanged() {
-                desktop.gather.restart();
-            }
+    property Connections watch: Connections {
+        target: desktop.via
+        function onChanged() {
+            desktop.read();
         }
-        onObjectAdded: desktop.gather.restart()
-        onObjectRemoved: desktop.gather.restart()
-    }
-    property Instantiator workspacesWatch: Instantiator {
-        model: AeroSpace.workspaces
-        delegate: Connections {
-            required property var modelData
-            target: modelData
-            function onChanged() {
-                desktop.gather.restart();
-            }
-        }
-        onObjectAdded: desktop.gather.restart()
-        onObjectRemoved: desktop.gather.restart()
-    }
-    property Instantiator monitorsWatch: Instantiator {
-        model: AeroSpace.monitors
-        delegate: Connections {
-            required property var modelData
-            target: modelData
-            function onChanged() {
-                desktop.gather.restart();
-            }
-        }
-        onObjectAdded: desktop.gather.restart()
-        onObjectRemoved: desktop.gather.restart()
-    }
-    Component.onCompleted: {
-        AeroSpace.refresh();
-        gather.restart();
     }
 }
