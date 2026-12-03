@@ -5,6 +5,7 @@
                 "rules": [
                     {
                         "description": "Keyboard shortcuts",
+                        "enabled": false,
                         "manipulators": [
                             {
                                 "from": {

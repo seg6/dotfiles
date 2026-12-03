@@ -154,7 +154,7 @@ quickshell_signing_keychain() {
 # APIs and has to match the installed Qt exactly.
 install_quickshell() {
     local data_home=${XDG_DATA_HOME:-$TARGET_HOME/.local/share}
-    local source_dir=$data_home/dotfiles/quickshell
+    local source_dir=$data_home/quickshell-source
     local prefix=$TARGET_HOME/.local
     local app=$TARGET_HOME/Applications/Quickshell.app
     local stamp=$source_dir/.built
