@@ -43,7 +43,6 @@ cask "nikitabobko/tap/aerospace", trusted: true
 cask "1password"
 cask "1password-cli"
 cask "font-fantasque-sans-mono"
-cask "karabiner-elements"
 cask "kitty"
 cask "microsoft-teams"
 cask "spotify"

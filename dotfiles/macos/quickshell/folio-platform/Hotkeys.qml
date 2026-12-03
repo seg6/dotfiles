@@ -11,26 +11,26 @@ Scope {
         onPressed: ShellState.ask("anything")
     }
     GlobalShortcut {
-        shortcut: "alt+shift+v"
+        shortcut: "cmd+shift+v"
         onPressed: ShellState.ask("clipboard")
     }
     GlobalShortcut {
-        shortcut: "alt+`"
+        shortcut: "cmd+`"
         onPressed: ShellState.show("next")
     }
     GlobalShortcut {
-        shortcut: "alt+shift+`"
+        shortcut: "cmd+shift+`"
         onPressed: ShellState.show("prev")
     }
     GlobalShortcut {
-        shortcut: "alt+/"
+        shortcut: "cmd+/"
         onPressed: {
             ShellState.asking = false;
             ShellState.keys = !ShellState.keys;
         }
     }
     GlobalShortcut {
-        shortcut: "alt+escape"
+        shortcut: "cmd+escape"
         onPressed: {
             ShellState.asking = false;
             ShellState.locked = true;

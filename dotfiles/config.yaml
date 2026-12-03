@@ -145,9 +145,6 @@ dotfiles:
   f_aerospace_config:
     src: macos/aerospace.toml
     dst: ~/.aerospace.toml
-  f_karabiner_config:
-    src: macos/karabiner.json
-    dst: ~/.config/karabiner/karabiner.json
   f_rift_config:
     src: macos/rift.toml
     dst: ~/.config/rift/config.toml
@@ -211,7 +208,6 @@ profiles:
       - common
     dotfiles:
       - f_aerospace_config
-      - f_karabiner_config
       - f_rift_config
       - f_bin_wm
       - f_kitty_desktop_macos

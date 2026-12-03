@@ -67,7 +67,7 @@ default_workspace_count = 10
 auto_assign_windows = true
 preserve_focus_per_workspace = true
 restore_windows_to_active_workspace = false
-workspace_auto_back_and_forth = false
+workspace_auto_back_and_forth = true
 prevent_wrapping = false
 reapply_app_rules_on_title_change = false
 workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
@@ -88,6 +88,7 @@ workspace_rules = [
 ]
 
 app_rules = [
+	{ app_id = "app.ilo.browser", workspace = 0 },
 	{ app_id = "net.imput.helium", workspace = 0 },
 	{ app_id = "net.kovidgoyal.kitty", workspace = 1 },
 	{ app_id = "net.whatsapp.WhatsApp", workspace = 5 },
@@ -98,26 +99,34 @@ app_rules = [
 ]
 
 [modifier_combinations]
-move = "Alt + Shift"
 send = "Meta + Shift"
+hold = "Meta + Ctrl"
 
+# The same keys as under Sway, with Command for its modifier. Where Command
+# and a key already mean something everywhere on macOS (copy, paste, find,
+# select all, reload), Control is held as well. Option is left alone: tmux
+# and the editor have it.
 [keys]
-"Alt + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
+"Meta + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
+"send + F" = { exec = ["/usr/bin/open", "-a", "ilo"] }
 
-"Alt + H" = { move_focus = "left" }
-"Alt + J" = { move_focus = "down" }
-"Alt + K" = { move_focus = "up" }
-"Alt + L" = { move_focus = "right" }
+"Meta + H" = { move_focus = "left" }
+"Meta + J" = { move_focus = "down" }
+"Meta + K" = { move_focus = "up" }
+"Meta + L" = { move_focus = "right" }
 
-"move + H" = { move_node = "left" }
-"move + J" = { move_node = "down" }
-"move + K" = { move_node = "up" }
-"move + L" = { move_node = "right" }
+"send + H" = { move_node = "left" }
+"send + J" = { move_node = "down" }
+"send + K" = { move_node = "up" }
+"send + L" = { move_node = "right" }
 
-"move + C" = "toggle_orientation"
-"move + V" = "toggle_orientation"
+"hold + A" = "ascend"
+"hold + Shift + A" = "descend"
 
-"Alt + F" = "toggle_fullscreen_within_gaps"
+"hold + B" = "toggle_orientation"
+"hold + V" = "toggle_orientation"
+
+"hold + F" = "toggle_fullscreen_within_gaps"
 
 "send + Space" = "toggle_window_floating"
 
@@ -143,9 +152,9 @@ send = "Meta + Shift"
 "send + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
 "send + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
 
-"Meta + Alt + Shift + C" = "reload_config"
+"send + C" = "reload_config"
 
-"Alt + R" = { binding_mode = "resize" }
+"hold + R" = { binding_mode = "resize" }
 
 [binding_modes.resize]
 "H" = { resize_window_shrink = "horizontal" }
@@ -154,3 +163,4 @@ send = "Meta + Shift"
 "L" = { resize_window_grow = "horizontal" }
 "Enter" = { binding_mode = "default" }
 "Escape" = { binding_mode = "default" }
+"Meta + Ctrl + R" = { binding_mode = "default" }
