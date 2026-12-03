@@ -132,6 +132,28 @@ QtObject {
             go("flock", 950);
         }
     }
+    // A desk that is no longer showing takes its ring with it at once. Fading it
+    // out where the window was would leave it hanging over whatever came up
+    // instead, most of all over an empty desk.
+    function vanish(): void {
+        journey.stop();
+        arrive.stop();
+        leave.stop();
+        shown = 0;
+        desk = "";
+        was = Qt.rect(0, 0, 0, 0);
+        now = Qt.rect(0, 0, 0, 0);
+        flight = null;
+        bloom = 1;
+        doing = "rest";
+    }
+    property Connections desks: Connections {
+        target: Desktop
+        function onShowingChanged() {
+            if (ring.desk && ring.lit && !Object.values(Desktop.showing).includes(ring.desk))
+                ring.vanish();
+        }
+    }
     function go(what: string, lasting: int): void {
         doing = what;
         journey.stop();
