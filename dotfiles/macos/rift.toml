@@ -1,6 +1,6 @@
 [settings]
 animate = true
-animation_duration = 0.18
+animation_duration = 0.24
 animation_fps = 0.0
 animation_easing = "ease_out_cubic"
 default_disable = false
@@ -65,6 +65,7 @@ fingers = 3
 skip_empty = true
 consume_dock_swipe = true
 haptics_enabled = true
+haptic_pattern = "alignment"
 
 # Held, these let a window be dragged from anywhere inside it: onto another to
 # change places with it, onto an edge to go in on that side. Command alone would
