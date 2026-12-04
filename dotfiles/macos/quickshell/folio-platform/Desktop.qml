@@ -7,30 +7,9 @@ import ".."
 
 DeskState {
     id: desktop
-    // Which window manager keeps the desks: the `wm` command writes it here as it changes them over.
-    property string wm: ""
-    property FileView choice: FileView {
-        path: Theme.configHome + "/dotfiles/wm"
-        watchChanges: true
-        printErrors: false
-        onFileChanged: reload()
-        onLoaded: desktop.wm = text().trim() === "rift" ? "rift" : "aerospace"
-        onLoadFailed: desktop.wm = "aerospace"
-    }
-    property Component aerospace: Component {
-        AeroDesk {}
-    }
-    property Component rift: Component {
-        RiftDesk {}
-    }
-    property var via: null
-    onWmChanged: {
-        const was = via;
-        via = (wm === "rift" ? rift : aerospace).createObject(desktop);
-        if (was)
-            was.destroy();
-        read();
-    }
+    // Rift keeps the desks.
+    property RiftDesk via: RiftDesk {}
+    Component.onCompleted: read()
     readonly property var workspaces: via?.workspaces ?? []
     inFocus: {
         const lit = via?.lit ?? null;

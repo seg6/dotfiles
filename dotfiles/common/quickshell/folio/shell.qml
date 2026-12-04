@@ -34,8 +34,17 @@ ShellRoot {
                     screen: modelData
                 }
             }
-            Ask {}
-            KeySheet {}
+            // One of each, not one per screen. The compositor closes them
+            // when their screen goes away, so they are made again whenever
+            // the set of screens changes.
+            Variants {
+                model: [Quickshell.screens.map(s => s.name).join(" ")]
+                Scope {
+                    required property var modelData
+                    Ask {}
+                    KeySheet {}
+                }
+            }
         }
     }
     Connections {

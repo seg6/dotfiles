@@ -107,7 +107,6 @@ workspace_rules = [
 
 app_rules = [
 	{ app_id = "app.ilo.browser", workspace = 0 },
-	{ app_id = "net.imput.helium", workspace = 0 },
 	{ app_id = "net.kovidgoyal.kitty", workspace = 1 },
 	{ app_id = "net.whatsapp.WhatsApp", workspace = 5 },
 	{ app_id = "com.tinyspeck.slackmacgap", workspace = 6 },

@@ -74,7 +74,7 @@ var numbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eig
 
 function count(n) { return numbers[n] || String(n); }
 
-var names = { "helium": "Helium", "kitty": "Kitty", "com.anthropic.claude": "Claude", "org.gnome.nautilus": "Files", "thunar": "Thunar", "teams-for-linux": "Teams" };
+var names = { "app.ilo.browser": "ilo", "kitty": "Kitty", "com.anthropic.claude": "Claude", "org.gnome.nautilus": "Files", "thunar": "Thunar", "teams-for-linux": "Teams" };
 
 function proper(app) {
     var key = String(app || "").toLowerCase();

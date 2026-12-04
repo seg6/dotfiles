@@ -1,5 +1,5 @@
 #version 440
-// Rebuild after editing: /usr/lib/qt6/bin/qsb --qt6 -b -o Flock.vert.qsb Flock.vert
+// Rebuild after editing: qsb --qt6 -b -o Flock.vert.qsb Flock.vert
 //
 // Every dot in flight is a square of the mesh, put where it is by now. The mesh
 // is one row of columns in threes: the left and right edge of a dot, then a

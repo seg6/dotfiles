@@ -14,7 +14,7 @@ function match(text, token) {
         last = at;
         cursor = at + 1;
     }
-    return 80 + first + last - first - token.length;
+    return 80 + last - first - token.length;
 }
 
 function rank(entries, query, history, ordered) {

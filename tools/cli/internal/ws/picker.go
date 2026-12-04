@@ -8,7 +8,6 @@ import (
 	"os"
 	"strings"
 	"time"
-	"unicode"
 
 	"charm.land/bubbles/v2/textinput"
 	tea "charm.land/bubbletea/v2"
@@ -576,10 +575,7 @@ func truncate(value string, width int) string {
 	var result strings.Builder
 	used := 0
 	for _, character := range value {
-		characterWidth := 1
-		if unicode.Is(unicode.Mn, character) {
-			characterWidth = 0
-		}
+		characterWidth := lipgloss.Width(string(character))
 		if used+characterWidth > width-1 {
 			break
 		}

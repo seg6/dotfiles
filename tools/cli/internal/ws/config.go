@@ -64,7 +64,7 @@ func ConfigFromEnv() (Config, error) {
 	}
 	configHome := os.Getenv("XDG_CONFIG_HOME")
 	if configHome == "" {
-		// Dotdrop installs the shared configuration below ~/.config on every
+		// The shared configuration is installed below ~/.config on every
 		// supported platform. os.UserConfigDir points at ~/Library/Application
 		// Support on macOS, which would make ws silently ignore that file.
 		configHome = filepath.Join(home, ".config")

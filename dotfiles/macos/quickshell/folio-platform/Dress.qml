@@ -15,10 +15,9 @@ QtObject {
         const ask = asks[face];
         if (!ask)
             return;
-        const kitty = config + "/kitty/current-theme.conf";
-        const kept = config + "/kitty/current-theme.own.conf";
-        const term = ask.terminal ? '[ -f "$2" ] || cp "$1" "$2"; printf %s "$3" > "$1"' : '[ -f "$2" ] && mv "$2" "$1"';
-        run.command = ["sh", "-c", term + "; pkill -USR1 -x kitty", "dress", kitty, kept, ask.terminal];
+        // A kitty theme laid over the terminal's own colours, or nothing. The
+        // file is the shell's own to write; kitty.conf includes it.
+        run.command = ["sh", "-c", 'printf %s "$2" > "$1"; pkill -USR1 -x kitty', "dress", config + "/kitty/face.conf", ask.terminal];
         run.running = true;
     }
     property Process run: Process {

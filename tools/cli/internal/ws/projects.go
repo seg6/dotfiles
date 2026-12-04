@@ -8,6 +8,7 @@ import (
 	"sort"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 )
 
 type Project struct {
@@ -162,7 +163,12 @@ func SessionName(project Project) string {
 		slug = "project"
 	}
 	if len(slug) > 32 {
-		slug = strings.TrimRight(slug[:32], "-")
+		// Cut on a whole character: a name need not be ASCII.
+		slug = slug[:32]
+		for !utf8.ValidString(slug) {
+			slug = slug[:len(slug)-1]
+		}
+		slug = strings.TrimRight(slug, "-")
 	}
 	sum := sha256.Sum256([]byte(project.ID))
 	return fmt.Sprintf("ws-%s-%x", slug, sum[:4])

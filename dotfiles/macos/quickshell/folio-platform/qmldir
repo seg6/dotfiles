@@ -1,5 +1,4 @@
 singleton Desktop 1.0 Desktop.qml
-AeroDesk 1.0 AeroDesk.qml
 RiftDesk 1.0 RiftDesk.qml
 singleton Machine 1.0 Machine.qml
 singleton Notices 1.0 Notices.qml

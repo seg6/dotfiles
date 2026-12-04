@@ -1,5 +1,5 @@
 #version 440
-// Rebuild after editing: /usr/lib/qt6/bin/qsb --qt6 -o Flock.frag.qsb Flock.frag
+// Rebuild after editing: qsb --qt6 -o Flock.frag.qsb Flock.frag
 layout(location = 0) in float keep;
 layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
