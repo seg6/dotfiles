@@ -1,0 +1,37 @@
+# Installed into the home on every machine. One nixpkgs attribute per line;
+# `dot add <name>` puts it here, `dot rm <name>` takes it out.
+bat
+btop
+claude-code
+direnv
+duf
+dust
+eza
+fastfetch
+fd
+fx
+fzf
+go
+gopls
+hyperfine
+imagemagick
+jq
+just
+lazygit
+less
+marksman
+ncdu
+nmap
+opencode
+p7zip
+ripgrep
+rsync
+rustup
+shellcheck
+tmux
+tokei
+tree
+unzip
+wget
+yq-go
+zoxide

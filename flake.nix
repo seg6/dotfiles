@@ -3,6 +3,23 @@
 
   inputs = {
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
+    # nix/ is read as flake-parts modules, all of them, by import-tree.
+    flake-parts = {
+      url = "github:hercules-ci/flake-parts";
+      inputs.nixpkgs-lib.follows = "nixpkgs";
+    };
+    import-tree.url = "github:vic/import-tree";
+    # Which package has a file, for command-not-found and comma; built weekly.
+    nix-index-database = {
+      url = "github:nix-community/nix-index-database";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    # Rex, the terminal multiplexer, prebuilt by its maker. The URL is the stable
+    # channel; the lock records the release it found there.
+    rex = {
+      url = "https://pkgs.superlogical.com/rex/nix/stable.tar.gz";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     home-manager = {
       url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
@@ -31,82 +48,8 @@
     };
   };
 
-  outputs =
-    inputs@{
-      self,
-      nixpkgs,
-      home-manager,
-      disko,
-      nix-darwin,
-      nix-homebrew,
-      ...
-    }:
-    let
-      # A machine is a folder under nix/hosts. Whatever it is, it is given the
-      # same arguments and its system's core and user, and adds to them there.
-      machine = name: modules: {
-        specialArgs = {
-          inherit inputs;
-          dotfiles = ./dotfiles;
-        };
-        modules = modules ++ [
-          ./nix/hosts/${name}
-          {
-            networking.hostName = name;
-            nixpkgs.overlays = [ self.overlays.default ];
-          }
-        ];
-      };
-
-      nixos =
-        name:
-        nixpkgs.lib.nixosSystem (
-          machine name [
-            disko.nixosModules.disko
-            home-manager.nixosModules.home-manager
-            ./nix/modules/nixos/core.nix
-            ./nix/modules/nixos/user.nix
-          ]
-        );
-
-      mac =
-        name:
-        nix-darwin.lib.darwinSystem (
-          machine name [
-            home-manager.darwinModules.home-manager
-            nix-homebrew.darwinModules.nix-homebrew
-            ./nix/modules/darwin/core.nix
-            ./nix/modules/darwin/user.nix
-          ]
-        );
-
-      each =
-        use:
-        nixpkgs.lib.genAttrs [ "x86_64-linux" "aarch64-darwin" ] (
-          system:
-          use (
-            import nixpkgs {
-              inherit system;
-              overlays = [ self.overlays.default ];
-            }
-          )
-        );
-    in
-    {
-      nixosConfigurations = nixpkgs.lib.genAttrs [ "vm" "workstation" ] nixos;
-      darwinConfigurations = nixpkgs.lib.genAttrs [ "macbook" ] mac;
-
-      # What this repo packages itself, added to nixpkgs under the same names.
-      overlays.default = import ./nix/pkgs inputs;
-      packages = each (pkgs: {
-        inherit (pkgs)
-          ws
-          felix-cli
-          folio-fonts
-          folio-icons
-          ;
-      });
-
-      formatter = each (pkgs: pkgs.nixfmt-tree);
-    };
+  # Every .nix file under nix/ is a flake-parts module and is loaded without
+  # being listed. A path with a part that starts with `_` is skipped: those are
+  # imported by the file beside them.
+  outputs = inputs: inputs.flake-parts.lib.mkFlake { inherit inputs; } (inputs.import-tree ./nix);
 }
