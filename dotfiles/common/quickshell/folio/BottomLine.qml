@@ -189,6 +189,7 @@ Surface {
             visible: Notices.history.length > 0
             link: true
             lit: Notices.missed > 0
+            mark: Notices.missed > 0 ? "orange" : ""
             text: Notices.missed > 0 ? Notices.missed + " missed" : "earlier"
             onPressed: line.earlier = !line.earlier
         }
@@ -198,6 +199,7 @@ Surface {
                 screen: line.screen
                 link: true
                 lit: Notices.quiet
+                mark: Notices.quiet ? "orange" : ""
                 text: "quiet"
                 onPressed: Notices.quiet = !Notices.quiet
             }
@@ -313,14 +315,14 @@ Surface {
                                     anchors.verticalCenter: parent.verticalCenter
                                     width: number.implicitWidth + 10 * line.u
                                     height: parent.height + 6 * line.u
-                                    color: Theme.fg
+                                    color: Theme.tinted ? Theme.wash("orange") : Theme.fg
                                 }
                                 Small {
                                     id: number
                                     screen: line.screen
                                     width: parent.width
                                     horizontalAlignment: Text.AlignRight
-                                    color: day.modelData.today ? Theme.bg : (day.modelData.inMonth ? Theme.fg : Theme.faint)
+                                    color: day.modelData.today ? (Theme.tinted ? Theme.ink("orange") : Theme.bg) : (day.modelData.inMonth ? Theme.fg : Theme.faint)
                                     text: day.modelData.day
                                 }
                             }

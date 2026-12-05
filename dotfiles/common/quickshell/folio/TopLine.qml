@@ -77,6 +77,7 @@ Surface {
                         id: name
                         screen: line.screen
                         lit: desk.current || !!desk.entry?.urgent
+                        mark: desk.entry?.urgent ? "orange" : desk.current ? "purple" : ""
                         text: Logic.deskName(Desktop.windows, desk.modelData)
                     }
                     Rectangle {
@@ -155,6 +156,7 @@ Surface {
                 anchors.verticalCenter: parent.verticalCenter
                 screen: line.screen
                 lit: false
+                mark: line.player?.isPlaying ? "green" : ""
                 text: line.player?.isPlaying ? "playing" : "paused"
             }
             Rectangle {

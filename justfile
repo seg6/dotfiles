@@ -47,6 +47,11 @@ upgrade:
 gc:
     nh clean all --keep-since 14d
 
+# Wear a colour scheme, or `next`/`prev`; with none, list them. No rebuild.
+[group('machine')]
+theme name="list":
+    ~/.local/bin/scheme {{ name }}
+
 # Add a package to a list: common (every home), linux, mac, casks or brews.
 [group('packages')]
 add name list="common":

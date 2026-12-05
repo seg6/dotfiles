@@ -25,7 +25,9 @@ Scope {
         recent: Desktop.recent,
         apps: DesktopEntries.applications.values,
         used: used,
-        face: ShellState.face
+        face: ShellState.face,
+        schemes: Theme.schemes,
+        scheme: Theme.scheme
     }, new Date(), 7)
     readonly property var first: results[chosen] ?? null
     function run(result): void {
@@ -53,6 +55,8 @@ Scope {
             System.copy(result.value);
         } else if (result.kind === "command" && result.command.startsWith("view-")) {
             ShellState.show(result.command.slice(5));
+        } else if (result.kind === "command" && result.command.startsWith("scheme-")) {
+            Theme.wear(result.command.slice(7));
         } else if (result.kind === "command") {
             const player = Media.player;
             switch (result.command) {

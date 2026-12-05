@@ -13,6 +13,16 @@ QtObject {
     readonly property color dim: colors.dim || "#8b877d"
     readonly property color faint: colors.surface_alt || "#343330"
     readonly property color signal: colors.red || "#ff4a2b"
+    // A scheme with tints has marker pens: for each hue a pale wash to go over
+    // a word with, and an ink for the word itself (Marker.qml).
+    readonly property var tints: colors.tints ?? null
+    readonly property bool tinted: tints !== null
+    function wash(hue: string): color {
+        return tints?.[hue]?.wash ?? "transparent";
+    }
+    function ink(hue: string): color {
+        return tints?.[hue]?.ink ?? fg;
+    }
     readonly property string mono: "Departure Mono"
     readonly property string serif: "Newsreader"
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
@@ -36,6 +46,39 @@ QtObject {
             } catch (error) {
                 console.warn("Folio palette:", error);
             }
+        }
+    }
+    // The colour schemes there are, each {name, mode}, and which is worn. The
+    // worn one is learnt when `scheme` changes it and says so over IPC.
+    property var schemes: []
+    property string scheme: ""
+    property FileView schemesFile: FileView {
+        path: root.configHome + "/dotfiles/schemes/index.json"
+        printErrors: false
+        onLoaded: {
+            try {
+                root.schemes = JSON.parse(text());
+            } catch (error) {
+                console.warn("Folio schemes:", error);
+            }
+        }
+    }
+    // After `scheme` has moved the link: colors.json leads somewhere else now,
+    // and nothing about the file itself changed to say so.
+    function reread(name: string): void {
+        scheme = name;
+        palette.reload();
+        schemesFile.reload();
+    }
+    function wear(name: string): void {
+        wearing.command = ["sh", "-c", 'exec "$HOME/.local/bin/scheme" "$1"', "scheme", name];
+        wearing.running = true;
+    }
+    property Process wearing: Process {
+        stdout: StdioCollector {}
+        stderr: StdioCollector {
+            onStreamFinished: if (text.length)
+                console.warn("scheme:", text)
         }
     }
     property FileView whoFile: FileView {

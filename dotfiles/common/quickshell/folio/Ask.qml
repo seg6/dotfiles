@@ -226,7 +226,7 @@ Surface {
                     height: 56 * ask.u
                     Rectangle {
                         anchors.fill: parent
-                        color: answer.chosen ? Qt.alpha(Theme.fg, 0.07) : "transparent"
+                        color: answer.chosen && !Theme.tinted ? Qt.alpha(Theme.fg, 0.07) : "transparent"
                         Behavior on color {
                             ColorAnimation {
                                 duration: 110
@@ -264,6 +264,9 @@ Surface {
                         width: Math.min(implicitWidth, answers.width * 0.5)
                         elide: Text.ElideRight
                         color: answer.chosen ? Theme.fg : Qt.alpha(Theme.fg, 0.82)
+                        Marker {
+                            hue: answer.chosen ? "purple" : ""
+                        }
                         font {
                             family: Theme.serif
                             pixelSize: 34 * ask.u

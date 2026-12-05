@@ -36,6 +36,12 @@
     nix-homebrew.url = "github:zhaofengli/nix-homebrew";
     # The editor's configuration uses what no release has yet.
     helix.url = "github:helix-editor/helix";
+    # Claude Desktop on Linux: Anthropic's own .deb, pinned by hash and wrapped
+    # by someone else's flake. The Mac has Homebrew's cask instead.
+    claude-desktop = {
+      url = "github:poeck/claude-desktop-nix-flake";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     spicetify = {
       url = "github:Gerg-L/spicetify-nix";
       inputs.nixpkgs.follows = "nixpkgs";

@@ -9,7 +9,8 @@ Surface {
     layer: "page"
     readonly property real u: Theme.unit(screen)
     readonly property string here: Desktop.showing[screen.name] ?? ""
-    readonly property bool bare: !Desktop.windows.some(w => w.workspace === page.here)
+    // Nothing tiled on the desk: floating windows sit over the page.
+    readonly property bool bare: !Desktop.windows.some(w => w.workspace === page.here && !w.floating)
     readonly property var waiting: Object.keys(Desktop.waitingSince).map(desk => ({
                 name: Logic.deskName(Desktop.windows, desk).replace(/ \+\d+$/, ""),
                 desk: desk,
@@ -310,6 +311,7 @@ Surface {
                 screen: page.screen
                 link: true
                 lit: modelData === page.view
+                mark: modelData === page.view ? "purple" : ""
                 text: modelData
                 onPressed: ShellState.show(modelData)
             }

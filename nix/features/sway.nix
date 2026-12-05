@@ -1,9 +1,8 @@
 # The Linux session: SwayFX, the login screen and what a compositor leans on;
 # Sway's configuration, the programs its bindings call, and the target the
 # session's units start with.
-{ config, ... }:
+{ ... }:
 let
-  inherit (config.palette) colors line;
   linux = ../../dotfiles/linux;
 in
 {
@@ -57,35 +56,42 @@ in
       ];
 
       hm =
-        { lib, pkgs, ... }:
+        {
+          config,
+          lib,
+          pkgs,
+          ...
+        }:
         let
           # The lock screen for when the shell, which has its own, is not running.
           bare = lib.removePrefix "#";
-          lock = lib.concatStringsSep " " (
-            [ "swaylock -f" ]
-            ++
-              lib.mapAttrsToList
-                (flag: color: "--${flag}${lib.optionalString (flag != "") "-"}color ${bare color}")
-                {
-                  "" = colors.bg;
-                  inside = colors.bg;
-                  line = colors.bg;
-                  separator = colors.bg;
-                  inside-clear = colors.bg;
-                  inside-ver = colors.bg;
-                  inside-wrong = colors.bg;
-                  ring = colors.accent;
-                  ring-clear = colors.yellow;
-                  ring-ver = colors.cyan;
-                  ring-wrong = colors.red;
-                  key-hl = colors.fg;
-                  bs-hl = colors.red;
-                  text = colors.fg;
-                  text-clear = colors.fg;
-                  text-ver = colors.fg;
-                  text-wrong = colors.fg;
-                }
-          );
+          lock =
+            { colors, ... }:
+            lib.concatStringsSep " " (
+              [ "swaylock -f" ]
+              ++
+                lib.mapAttrsToList
+                  (flag: color: "--${flag}${lib.optionalString (flag != "") "-"}color ${bare color}")
+                  {
+                    "" = colors.bg;
+                    inside = colors.bg;
+                    line = colors.bg;
+                    separator = colors.bg;
+                    inside-clear = colors.bg;
+                    inside-ver = colors.bg;
+                    inside-wrong = colors.bg;
+                    ring = colors.accent;
+                    ring-clear = colors.yellow;
+                    ring-ver = colors.cyan;
+                    ring-wrong = colors.red;
+                    key-hl = colors.fg;
+                    bs-hl = colors.red;
+                    text = colors.fg;
+                    text-clear = colors.fg;
+                    text-ver = colors.fg;
+                    text-wrong = colors.fg;
+                  }
+            );
         in
         {
           home.packages = with pkgs; [
@@ -119,20 +125,35 @@ in
             "sway/config".source = linux + "/sway/config";
             # The configuration's colours. It also includes sway/face, which is the
             # shell's to write and so is only seeded below.
-            "sway/theme".text = ''
-              set $bg ${colors.bg}
-              set $fg ${colors.fg}
-              set $surface ${colors.surface}
-              set $surface_alt ${colors.surface_alt}
-              set $line ${line}
-              set $accent ${colors.accent}
-              set $dim ${colors.dim}
-              set $urgent ${colors.red}
+            "sway/theme".source = config.lib.scheme.current "sway";
+            "dotfiles/lock".source = config.lib.scheme.current "lock";
+          };
+          scheme.files = {
+            sway =
+              {
+                mode,
+                colors,
+                line,
+                ...
+              }@scheme:
+              ''
+                set $bg ${colors.bg}
+                set $fg ${colors.fg}
+                set $surface ${colors.surface}
+                set $surface_alt ${colors.surface_alt}
+                set $line ${line}
+                set $accent ${colors.accent}
+                set $dim ${colors.dim}
+                set $urgent ${colors.red}
 
-              set $lock ${lock}
-              set $nagstyle "background=${colors.surface}; border=${colors.red}; border-bottom=${colors.surface_alt}; button-background=${colors.bg}; text=${colors.fg}; button-text=${colors.fg}; message-padding=12; button-padding=8"
-            '';
-            "dotfiles/lock".source = pkgs.writeShellScript "lock" "exec ${lock}";
+                set $lock ${lock scheme}
+                set $nagstyle "background=${colors.surface}; border=${colors.red}; border-bottom=${colors.surface_alt}; button-background=${colors.bg}; text=${colors.fg}; button-text=${colors.fg}; message-padding=12; button-padding=8"
+
+                # Windows out of focus fade toward the ground: black on a dark
+                # scheme, the paper on a light one.
+                dim_inactive_colors.unfocused ${if mode == "dark" then "#000000" else colors.bg}FF
+              '';
+            lock = scheme: pkgs.writeShellScript "lock" "exec ${lock scheme}";
           };
           home.file = {
             ".local/bin/desktop-menu" = {

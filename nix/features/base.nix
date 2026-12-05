@@ -28,6 +28,7 @@ let
       ];
 
       hm.imports = with homeManager; [
+        scheme
         editor
         git
         rex

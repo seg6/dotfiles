@@ -13,7 +13,7 @@ Singleton {
     readonly property string title: player?.trackTitle ?? ""
     readonly property string artist: player?.trackArtist ?? ""
     readonly property string key: title && artist ? artist + "\n" + title : ""
-    readonly property bool wanted: ShellState.view === "words" && Object.values(Desktop.showing).some(desk => !Desktop.windows.some(w => w.workspace === desk))
+    readonly property bool wanted: ShellState.view === "words" && Object.values(Desktop.showing).some(desk => !Desktop.windows.some(w => w.workspace === desk && !w.floating))
     property var known: ({})
     readonly property var lines: known[key] ?? []
     property real position: 0

@@ -1,6 +1,7 @@
 package ws
 
 import (
+	"cmp"
 	"context"
 	"errors"
 	"fmt"
@@ -136,7 +137,7 @@ func newPickerModel(ctx context.Context, request PickRequest, loader func(contex
 		warningStyle:  lipgloss.NewStyle().Foreground(lipgloss.Color(ui.Colors.Warning)),
 		errorStyle:    lipgloss.NewStyle().Foreground(lipgloss.Color(ui.Colors.Error)),
 		cleanStyle:    lipgloss.NewStyle().Foreground(lipgloss.Color(ui.Colors.Session)),
-		selectedStyle: lipgloss.NewStyle().Background(lipgloss.Color(ui.Colors.Accent)).Foreground(lipgloss.Color(ui.Colors.SelectedForeground)).Bold(true),
+		selectedStyle: lipgloss.NewStyle().Background(lipgloss.Color(cmp.Or(ui.Colors.SelectedBackground, ui.Colors.Accent))).Foreground(lipgloss.Color(ui.Colors.SelectedForeground)).Bold(true),
 	}
 	model.resizeInput(model.contentWidth())
 	model.applyFilter()

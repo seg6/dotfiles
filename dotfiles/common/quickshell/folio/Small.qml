@@ -5,10 +5,12 @@ Text {
     property var screen
     property bool link: false
     property bool lit: true
+    // A hue to go over the word with, on a scheme with marker pens.
+    property string mark: ""
     readonly property bool hovered: hover.containsMouse
     signal pressed(var event)
     signal wheeled(var event)
-    color: lit ? Theme.fg : Theme.dim
+    color: mark !== "" && Theme.tinted ? Theme.ink(mark) : lit ? Theme.fg : Theme.dim
     Behavior on color {
         ColorAnimation {
             duration: 140
@@ -32,6 +34,9 @@ Text {
                 easing.type: Easing.OutCubic
             }
         }
+    }
+    Marker {
+        hue: word.mark
     }
     MouseArea {
         id: hover

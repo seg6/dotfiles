@@ -111,6 +111,12 @@ QtObject {
         function face(name: string): void {
             root.wear(name);
         }
+        // `scheme` calls this once it has changed which scheme is worn. The face
+        // is put on again: that reloads Sway and the terminals with the new colours.
+        function scheme(name: string): void {
+            Theme.reread(name);
+            Dress.wear(root.face);
+        }
         function keys(): void {
             root.asking = false;
             root.menuItem = null;

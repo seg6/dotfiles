@@ -1,0 +1,106 @@
+#!/usr/bin/env sh
+# Which colour scheme everything wears. The schemes are written out whole by
+# nix/features/scheme.nix; this moves the link to one of them and tells what is
+# running to read its colours again. A program that is not running is skipped.
+set -eu
+
+here=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
+schemes=$here/schemes
+
+usage() {
+    printf '%s\n' 'usage: scheme [NAME|next|prev|list]' \
+        '  with no argument, says which scheme is worn' >&2
+    exit 2
+}
+
+names() {
+    for folder in "$schemes"/*/; do
+        basename "$folder"
+    done
+}
+
+worn() {
+    basename "$(readlink "$here/current")"
+}
+
+# The scheme before or after the one worn, going round.
+beside() {
+    names | awk -v worn="$(worn)" -v step="$1" '
+        { all[NR] = $0; if ($0 == worn) at = NR }
+        END { at = at ? at : 1; print all[(at - 1 + step + NR) % NR + 1] }'
+}
+
+case ${1:-} in
+    "") worn; exit 0 ;;
+    list)
+        names | while IFS= read -r name; do
+            if [ "$name" = "$(worn)" ]; then
+                printf '* %s (%s)\n' "$name" "$(cat "$schemes/$name/mode")"
+            else
+                printf '  %s (%s)\n' "$name" "$(cat "$schemes/$name/mode")"
+            fi
+        done
+        exit 0
+        ;;
+    next) name=$(beside 1) ;;
+    prev) name=$(beside -1) ;;
+    -h | --help) usage ;;
+    -*) usage ;;
+    *) name=$1 ;;
+esac
+
+if [ ! -f "$schemes/$name/mode" ]; then
+    printf 'there is no scheme named %s; there are: %s\n' "$name" "$(names | tr '\n' ' ')" >&2
+    exit 1
+fi
+mode=$(cat "$schemes/$name/mode")
+
+ln -sfn "schemes/$name" "$here/current"
+
+# The terminal, the editor and the multiplexer each read their colours again.
+# Kitty from nixpkgs runs as .kitty-wrapped.
+pkill -USR1 -x 'kitty|\.kitty-wrapped' 2>/dev/null || true
+pkill -USR1 -x hx 2>/dev/null || true
+# Every fish has a handler on this variable; each takes the new colours at its
+# next prompt.
+if command -v fish >/dev/null 2>&1; then
+    # shellcheck disable=SC2016 # $argv is fish's, not this shell's.
+    fish -c 'set -U dotfiles_scheme $argv[1]' "$name" || true
+fi
+if tmux has-session 2>/dev/null; then
+    tmux source-file "${XDG_CONFIG_HOME:-"$HOME/.config"}/tmux/tmux.conf" || true
+fi
+
+# The shell reads its palette again and puts its face back on, which reloads
+# Sway. Without the shell, Sway is reloaded here.
+if command -v qs >/dev/null 2>&1; then
+    quickshell=qs
+else
+    quickshell="$HOME/Applications/Quickshell.app/Contents/MacOS/Quickshell"
+fi
+# `qs ipc` says nothing when it worked; it exits 0 even when the call is not
+# there, as when the shell running is older than this script.
+if ! said=$("$quickshell" ipc -c folio call shell scheme "$name" 2>&1) || [ -n "$said" ]; then
+    printf 'the shell did not take it (%s); restart it to have its colours\n' "${said:-not running}" >&2
+    if [ -n "${SWAYSOCK:-}" ]; then
+        swaymsg -q reload || true
+    fi
+fi
+
+# What the system tells applications: GTK's theme and light or dark on Linux,
+# the appearance on the Mac.
+case $(uname) in
+    Linux)
+        if command -v gsettings >/dev/null 2>&1; then
+            if [ "$mode" = dark ]; then theme=adw-gtk3-dark; else theme=adw-gtk3; fi
+            gsettings set org.gnome.desktop.interface gtk-theme "$theme" || true
+            gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" || true
+        fi
+        ;;
+    Darwin)
+        if [ "$mode" = dark ]; then dark=true; else dark=false; fi
+        osascript -e "tell application \"System Events\" to tell appearance preferences to set dark mode to $dark" >/dev/null 2>&1 || true
+        ;;
+esac
+
+printf 'wearing %s\n' "$name"

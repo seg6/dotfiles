@@ -15,6 +15,8 @@ function windows(tree) {
                 title: String(node.name || ""),
                 workspace: workspace,
                 focused: !!node.focused,
+                // A floating window leaves the desk behind it to be seen.
+                floating: node.type === "floating_con",
                 urgent: !!node.urgent
             });
             return;
@@ -324,6 +326,11 @@ function ask(query, sources, now, limit) {
     commands.forEach(function(c) {
         if (c.face && sources.face && c.face !== sources.face) return;
         rows.push({ kind: "command", verb: c.verb, name: c.name, detail: "", command: c.id, confirm: !!c.confirm, score: score([c.words]) + 8 });
+    });
+    (sources.schemes || []).forEach(function(s) {
+        if (s.name === sources.scheme) return;
+        rows.push({ kind: "command", verb: "Wear", name: s.name, detail: s.mode + " colours", command: "scheme-" + s.name,
+            score: score([s.name, "scheme theme colours colors " + s.mode]) + 8 });
     });
     var found = rows.filter(function(r) { return isFinite(r.score); })
         .sort(function(a, b) { return a.score - b.score; }).slice(0, limit || 7);

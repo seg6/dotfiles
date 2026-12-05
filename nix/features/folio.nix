@@ -3,7 +3,6 @@
 # agent and a signed Quickshell.app on the Mac.
 { config, ... }:
 let
-  inherit (config.palette) colors;
   inherit (config.flake.modules) homeManager;
   inherit (config.flake.lib) launchAgent;
   dotfiles = ../../dotfiles;
@@ -65,12 +64,17 @@ in
           link "quickshell/folio" "common/quickshell/folio"
           // link "quickshell/folio/platform" "${cfg.platform}/quickshell/folio-platform"
           // {
-            "quickshell/folio/colors.json".text = builtins.toJSON colors;
+            # The shell is told to read it again when the scheme changes.
+            "quickshell/folio/colors.json".source = config.lib.scheme.current "colors.json";
             "quickshell/folio/who.json".text = builtins.toJSON {
               inherit city;
               place = city;
             };
           };
+        # The tints ride along under their own key, for the marker strokes.
+        scheme.files."colors.json" =
+          { colors, tints, ... }:
+          builtins.toJSON (colors // lib.optionalAttrs (tints != null) { inherit tints; });
       };
     };
 
@@ -94,6 +98,12 @@ in
             After = [ "graphical-session.target" ];
             StartLimitIntervalSec = 30;
             StartLimitBurst = 5;
+            # A switch restarts a unit only when the unit changes. Naming the
+            # QML here makes a change to it one, so the shell runs what was built.
+            X-Restart-Triggers = [
+              "${dotfiles + "/common/quickshell"}"
+              "${dotfiles + "/linux/quickshell"}"
+            ];
           };
           Service = {
             ExecStart = "${lib.getExe' pkgs.quickshell "qs"} -c folio --no-duplicate";

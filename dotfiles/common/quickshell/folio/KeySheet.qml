@@ -133,6 +133,7 @@ Surface {
                                         anchors.baselineOffset: does.baselineOffset
                                         screen: sheet.screen
                                         text: row.modelData[0]
+                                        mark: "blue"
                                     }
                                 }
                                 Text {

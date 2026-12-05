@@ -26,6 +26,8 @@ type UIColors struct {
 	Warning            string `toml:"warning"`
 	Error              string `toml:"error"`
 	SelectedForeground string `toml:"selected_foreground"`
+	// The selected row's background; the accent when not given.
+	SelectedBackground string `toml:"selected_background"`
 }
 
 type UIConfig struct {
@@ -202,6 +204,9 @@ func (config *Config) normalizeAndValidate() error {
 		"warning":             config.UI.Colors.Warning,
 		"error":               config.UI.Colors.Error,
 		"selected_foreground": config.UI.Colors.SelectedForeground,
+	}
+	if config.UI.Colors.SelectedBackground != "" {
+		colors["selected_background"] = config.UI.Colors.SelectedBackground
 	}
 	for name, value := range colors {
 		if !validColor(value) {
