@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Rex on the Mac, which its maker builds but packages for no Mac package
+# manager. Its stable channel names the current build, with its checksum, in
+# the sources.json of the channel's Nix tarball; that build goes into
+# ~/.local/bin. Run again to update: it does nothing when the version is there.
+# On Linux, Rex comes from its maker's pacman repository instead (bootstrap).
+
+set -euo pipefail
+
+channel=${REX_CHANNEL:-stable}
+system=aarch64-darwin
+bin=$HOME/.local/bin
+stamp=$HOME/.local/share/rex/installed
+
+scratch=$(mktemp -d)
+trap 'rm -rf "$scratch"' EXIT
+
+# bsdtar and GNU tar alike: the whole tarball, then its sources.json.
+mkdir "$scratch/channel" "$scratch/build"
+curl -fsSL "https://pkgs.superlogical.com/rex/nix/$channel.tar.gz" | tar -xzf - -C "$scratch/channel"
+sources=$(cat "$(find "$scratch/channel" -name sources.json | head -1)")
+version=$(jq -r .version <<<"$sources")
+url=$(jq -r --arg system "$system" '.systems[$system].url' <<<"$sources")
+sum=$(jq -r --arg system "$system" '.systems[$system].sha256' <<<"$sources")
+if [[ $url == null || $sum == null ]]; then
+    printf 'install-rex: the %s channel has no build for %s\n' "$channel" "$system" >&2
+    exit 1
+fi
+
+if [[ -x $bin/rex && $(cat "$stamp" 2>/dev/null) == "$version $url" ]]; then
+    printf 'rex %s is installed\n' "$version"
+    exit 0
+fi
+
+curl -fsSL -o "$scratch/build/rex.zip" "$url"
+if [[ $(shasum -a 256 "$scratch/build/rex.zip" | cut -d' ' -f1) != "$sum" ]]; then
+    printf 'install-rex: %s does not match its published checksum\n' "$url" >&2
+    exit 1
+fi
+unzip -q "$scratch/build/rex.zip" rex -d "$scratch/build"
+install -d "$bin" "$(dirname "$stamp")"
+install -m 755 "$scratch/build/rex" "$bin/rex"
+printf '%s %s\n' "$version" "$url" >"$stamp"
+printf 'rex %s installed in %s\n' "$version" "$bin"

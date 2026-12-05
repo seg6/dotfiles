@@ -1,0 +1,15 @@
+set $bg #fbf7f0
+set $fg #000000
+set $surface #efe9dd
+set $surface_alt #dfd5cf
+set $line #9f9690
+set $accent #000000
+set $dim #595959
+set $urgent #a60000
+
+set $lock swaylock -f --color fbf7f0 --bs-hl-color a60000 --inside-color fbf7f0 --inside-clear-color fbf7f0 --inside-ver-color fbf7f0 --inside-wrong-color fbf7f0 --key-hl-color 000000 --line-color fbf7f0 --ring-color 000000 --ring-clear-color 6f5500 --ring-ver-color 005e8b --ring-wrong-color a60000 --separator-color fbf7f0 --text-color 000000 --text-clear-color 000000 --text-ver-color 000000 --text-wrong-color 000000
+set $nagstyle "background=#efe9dd; border=#a60000; border-bottom=#dfd5cf; button-background=#fbf7f0; text=#000000; button-text=#000000; message-padding=12; button-padding=8"
+
+# Windows out of focus fade toward the ground: black on a dark
+# scheme, the paper on a light one.
+dim_inactive_colors.unfocused #fbf7f0FF

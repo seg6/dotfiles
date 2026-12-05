@@ -1,0 +1,61 @@
+# What dotter links where. A machine picks its packages in .dotter/local.toml,
+# which `bootstrap` writes and git ignores: common, then linux or macos, then
+# the machine's own (workstation) when there is one.
+#
+# Every file is linked, not copied, so an edit in the checkout is live at once.
+# A folder maps to a folder: each file in it is linked on its own, and a new
+# file needs `dot switch`. What leads into the worn colour scheme is linked by
+# `schemes` instead (tools/cli/internal/schemes/write.go), after each deploy.
+
+[settings]
+default_target_type = "symbolic"
+
+[common.files]
+"dotfiles/common/fish" = "~/.config/fish"
+"dotfiles/common/helix" = "~/.config/helix"
+"dotfiles/common/kitty" = "~/.config/kitty"
+"dotfiles/common/tmux" = "~/.config/tmux"
+"dotfiles/common/ws" = "~/.config/ws"
+"dotfiles/common/quickshell/folio" = "~/.config/quickshell/folio"
+"dotfiles/common/git" = "~/.config/git"
+"dotfiles/common/ssh" = "~/.ssh"
+"dotfiles/common/1Password" = "~/.config/1Password"
+"dotfiles/common/bin" = "~/.local/bin"
+
+[linux]
+depends = ["common"]
+
+[linux.files]
+"dotfiles/linux/sway/config" = "~/.config/sway/config"
+"dotfiles/linux/kitty" = "~/.config/kitty"
+"dotfiles/linux/tmux" = "~/.config/tmux"
+"dotfiles/linux/quickshell/folio-platform" = "~/.config/quickshell/folio/platform"
+"dotfiles/linux/bin" = "~/.local/bin"
+"dotfiles/linux/applications" = "~/.local/share/applications"
+"dotfiles/linux/systemd" = "~/.config/systemd"
+"dotfiles/linux/gtk-3.0" = "~/.config/gtk-3.0"
+"dotfiles/linux/gtk-4.0" = "~/.config/gtk-4.0"
+"dotfiles/linux/fontconfig" = "~/.config/fontconfig"
+"dotfiles/linux/environment.d" = "~/.config/environment.d"
+"dotfiles/linux/flatpak" = "~/.local/share/flatpak"
+"dotfiles/linux/icons" = "~/.local/share/icons"
+"dotfiles/common/fonts" = "~/.local/share/fonts/folio"
+
+[macos]
+depends = ["common"]
+
+[macos.files]
+"dotfiles/macos/kitty" = "~/.config/kitty"
+"dotfiles/macos/tmux" = "~/.config/tmux"
+"dotfiles/macos/rift.toml" = "~/.config/rift/config.toml"
+"dotfiles/macos/quickshell/folio-platform" = "~/.config/quickshell/folio/platform"
+# launchd wants its agents as files of their own, with the home spelled out.
+"dotfiles/macos/launchd/space.seg6.folio.plist" = { target = "~/Library/LaunchAgents/space.seg6.folio.plist", type = "template" }
+"dotfiles/macos/launchd/space.seg6.rift.plist" = { target = "~/Library/LaunchAgents/space.seg6.rift.plist", type = "template" }
+
+# The desk: its displays, and what starts with its session.
+[workstation]
+depends = ["linux"]
+
+[workstation.files]
+"dotfiles/workstation/sway/conf.d" = "~/.config/sway/conf.d"

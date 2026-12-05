@@ -1,0 +1,389 @@
+#!/usr/bin/env bash
+# Makes a machine this repository's: its packages, its system, its home. Run
+# it from the checkout, as yourself, on a fresh CachyOS or macOS install; it is
+# safe to run again whenever something here changes that `dot switch` does
+# not cover (packages, services, the system files).
+#
+#   git clone git@github.com:seg6/dotfiles ~/workspace/personal/dotfiles
+#   ~/workspace/personal/dotfiles/bootstrap
+#
+# What the machine is called picks what it gets: packages/<host>.txt,
+# system/<host>, the <host> package in .dotter/global.toml.
+
+set -euo pipefail
+
+DOTFILES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+export DOTFILES
+HOST=$(hostname -s)
+cd "$DOTFILES"
+
+if [[ $(id -u) -eq 0 ]]; then
+    printf '%s\n' 'bootstrap: run this as yourself, not root; it asks for sudo where it needs it' >&2
+    exit 1
+fi
+
+step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
+note() { printf '    %s\n' "$*"; }
+
+# A list's names, without its comments.
+names() {
+    local list
+    for list in "$@"; do
+        [[ -f $list ]] && sed 's/#.*//; s/[[:space:]]*$//; /^$/d' "$list"
+    done
+    return 0
+}
+
+# ---------------------------------------------------------------- Linux
+
+linux_packages() {
+    step "Packages"
+    mapfile -t repo < <(names packages/arch.txt)
+    mapfile -t aur < <(names packages/aur.txt)
+    # A machine's own list mixes both: whatever the repositories have comes
+    # from them, the rest from the AUR.
+    local name
+    while read -r name; do
+        if pacman -Si "$name" >/dev/null 2>&1; then repo+=("$name"); else aur+=("$name"); fi
+    done < <(names "packages/$HOST.txt")
+
+    sudo pacman -Syu --needed --noconfirm base-devel paru "${repo[@]}"
+    paru -S --needed --noconfirm "${aur[@]}"
+
+    # Rex, from its maker's repository, which its installer adds to pacman.
+    if ! command -v rex >/dev/null 2>&1; then
+        curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
+    fi
+}
+
+linux_system() {
+    step "System files"
+    local tree file
+    for tree in system/linux "system/$HOST"; do
+        [[ -d $tree ]] || continue
+        while IFS= read -r -d '' file; do
+            sudo install -D -m 644 -o root -g root "$file" "/${file#"$tree"/}"
+            note "/${file#"$tree"/}"
+        done < <(find "$tree" -mindepth 2 -type f -print0)
+    done
+    # 1Password reads its list of allowed browsers only when no one but root
+    # can change it.
+    sudo chmod 755 /etc/1password/custom_allowed_browsers
+    sudo sysctl --system >/dev/null
+
+    step "Services"
+    local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager)
+    sudo systemctl enable --now "${units[@]}"
+    # ly is the login screen, unless another one is already set up.
+    if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
+        note "a display manager is already enabled; ly was left off"
+    else
+        sudo systemctl disable getty@tty2.service >/dev/null 2>&1 || true
+        sudo systemctl enable ly@tty2.service
+    fi
+
+    local group
+    for group in docker libvirt kvm video audio; do
+        getent group "$group" >/dev/null && sudo usermod -aG "$group" "$USER"
+    done
+
+    # Signed in to by key, the one in 1Password.
+    install -d -m 700 ~/.ssh
+    if ! grep -qxF "$(cat dotfiles/common/ssh/seg6.pub)" ~/.ssh/authorized_keys 2>/dev/null; then
+        cat dotfiles/common/ssh/seg6.pub >>~/.ssh/authorized_keys
+        chmod 600 ~/.ssh/authorized_keys
+    fi
+}
+
+# ilo ships only as a Flatpak, from its own repository, and updates itself.
+linux_browser() {
+    step "ilo"
+    sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    sudo flatpak remote-add --system --if-not-exists --no-enumerate --title=ilo \
+        --gpg-import=system/linux/ilo.gpg ilo https://flatpak.ilobrowser.com/
+    if ! flatpak info app.ilo.browser >/dev/null 2>&1; then
+        sudo flatpak install --system --noninteractive ilo app.ilo.browser
+    fi
+
+    local desktop=app.ilo.browser.desktop type
+    xdg-settings set default-web-browser "$desktop" || true
+    for type in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https \
+        x-scheme-handler/about x-scheme-handler/unknown; do
+        xdg-mime default "$desktop" "$type"
+    done
+
+    # In its sandbox, ilo's 1Password extension can neither see nor start the
+    # native messaging helper. A bridge inside the sandbox asks Flatpak to
+    # start it on the host instead. Both are copied, not linked: the sandbox
+    # sees nothing of the checkout. The override in ~/.local/share/flatpak
+    # lets the bridge talk to Flatpak; /etc/1password trusts it.
+    local hosts=~/.var/app/app.ilo.browser/config/ilo/NativeMessagingHosts
+    install -d "$hosts"
+    printf '#!/bin/sh\nexec flatpak-spawn --host /opt/1Password/1Password-BrowserSupport "$@"\n' >"$hosts/1password-bridge"
+    chmod 755 "$hosts/1password-bridge"
+    cat >"$hosts/com.1password.1password.json" <<EOF
+{
+  "name": "com.1password.1password",
+  "description": "1Password BrowserSupport",
+  "path": "$hosts/1password-bridge",
+  "type": "stdio",
+  "allowed_origins": [
+    "chrome-extension://hjlinigoblmkhjejkmbegnoaljkphmgo/",
+    "chrome-extension://bkpbhnjcbehoklfkljkkbbmipaphipgl/",
+    "chrome-extension://gejiddohjgogedgjnonbofjigllpkmbf/",
+    "chrome-extension://khgocmkkpikpnmmkgmdnfckapcdkgfaf/",
+    "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/",
+    "chrome-extension://dppgmdbiimibapkepcbdbmkaabgiofem/"
+  ]
+}
+EOF
+}
+
+linux_after() {
+    # What the shell writes and the configs include: seeded, never linked.
+    [[ -e ~/.config/sway/face ]] || install -D -m 644 /dev/null ~/.config/sway/face
+    fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
+    systemctl --user enable desktop-shell.service
+    gsettings set org.gnome.desktop.interface icon-theme Folio || true
+    gsettings set org.gnome.desktop.interface monospace-font-name 'Fantasque Sans Mono 12' || true
+    gsettings set org.gnome.desktop.interface cursor-theme Adwaita || true
+}
+
+# ---------------------------------------------------------------- macOS
+
+mac_packages() {
+    step "Packages"
+    if ! command -v brew >/dev/null 2>&1; then
+        if [[ -x /opt/homebrew/bin/brew ]]; then
+            eval "$(/opt/homebrew/bin/brew shellenv)"
+        else
+            printf '%s\n' 'bootstrap: install Homebrew first: https://brew.sh' >&2
+            exit 1
+        fi
+    fi
+    PATH=$(brew --prefix rustup)/bin:$PATH
+    brew bundle --file=packages/Brewfile
+    [[ -f packages/Brewfile.$HOST ]] && brew bundle --file="packages/Brewfile.$HOST"
+    # Rex, which no Mac package manager carries: its own build, checked.
+    tools/install-rex
+}
+
+mac_system() {
+    step "macOS settings"
+    tools/macos-defaults
+    # macOS lets an app be allowed under Accessibility only where its file
+    # picker can reach it, and Homebrew keeps Rift out of sight.
+    if [[ -d $(brew --prefix)/opt/rift/Rift.app ]]; then
+        ln -sfn "$(brew --prefix)/opt/rift/Rift.app" /Applications/Rift.app
+    fi
+
+    # ilo updates itself, so it is fetched once and left to keep current.
+    if [[ ! -d /Applications/ilo.app ]]; then
+        step "ilo"
+        local image volume
+        image=$(mktemp -d)/ilo.dmg
+        volume=$(mktemp -d)
+        curl -fsSL -o "$image" https://github.com/MartinPTielemans/woven/releases/download/ilo-v0.3.0/ilo-mac-arm64.dmg
+        hdiutil attach -quiet -nobrowse -readonly -mountpoint "$volume" "$image"
+        cp -R "$volume/ilo.app" /Applications/
+        hdiutil detach -quiet "$volume"
+    fi
+}
+
+# Helix is built from its main branch: the configuration here uses what no
+# release has yet. Its runtime, grammars included, stays in the checkout.
+mac_helix() {
+    step "Helix"
+    local source=~/.local/share/helix-source stamp built
+    if [[ ! -d $source/.git ]]; then
+        git clone https://github.com/helix-editor/helix "$source"
+    else
+        git -C "$source" pull --ff-only || note "could not update Helix; building what is there"
+    fi
+    stamp=$source/.built
+    built=$(git -C "$source" rev-parse HEAD)
+    if [[ ! -x ~/.cargo/bin/hx || $(cat "$stamp" 2>/dev/null) != "$built" ]]; then
+        cargo install --locked --path "$source/helix-term"
+        printf '%s\n' "$built" >"$stamp"
+    fi
+    install -d ~/.config/helix
+    ln -sfn "$source/runtime" ~/.config/helix/runtime
+}
+
+# Folio runs on a private fork of Quickshell that adds macOS support. It is
+# rebuilt when the fork or Homebrew's Qt changes: Quickshell uses private Qt
+# APIs and has to match the installed Qt exactly.
+#
+# macOS remembers what it allowed an app by the app's signature. Unsigned,
+# every build would be a new app to allow everything again; a certificate made
+# here, in a keychain of its own, gives every build the same one. The
+# keychain's password sits next to it: it guards nothing but signing as this.
+SIGNER="Quickshell Local Signing"
+
+mac_signing_keychain() {
+    local dir=~/.config/dotfiles/signing scratch
+    local keychain=$dir/quickshell.keychain-db password=$dir/password
+    if [[ ! -f $keychain || ! -f $password ]]; then
+        install -d -m 700 "$dir"
+        rm -f "$keychain" "$password"
+        (umask 077 && /usr/bin/openssl rand -hex 24 >"$password")
+        scratch=$(mktemp -d)
+        printf '%s\n' '[req]' 'distinguished_name = subject' 'x509_extensions = extensions' 'prompt = no' \
+            '[subject]' "CN = $SIGNER" \
+            '[extensions]' 'basicConstraints = critical,CA:false' \
+            'keyUsage = critical,digitalSignature' 'extendedKeyUsage = critical,codeSigning' \
+            >"$scratch/certificate.conf"
+        /usr/bin/openssl req -x509 -newkey rsa:2048 -nodes -days 3650 -config "$scratch/certificate.conf" \
+            -keyout "$scratch/key.pem" -out "$scratch/certificate.pem" 2>/dev/null
+        /usr/bin/openssl pkcs12 -export -name "$SIGNER" -inkey "$scratch/key.pem" -in "$scratch/certificate.pem" \
+            -out "$scratch/identity.p12" -passout pass:transfer
+        security create-keychain -p "$(<"$password")" "$keychain"
+        # No timeout: it only ever unlocks to sign a build.
+        security set-keychain-settings "$keychain"
+        security unlock-keychain -p "$(<"$password")" "$keychain"
+        security import "$scratch/identity.p12" -k "$keychain" -P transfer -T /usr/bin/codesign >/dev/null
+        # Lets codesign use the key without a prompt nobody is there to answer.
+        security set-key-partition-list -S apple-tool:,apple: -s -k "$(<"$password")" "$keychain" >/dev/null
+        rm -rf "$scratch"
+    fi
+    security unlock-keychain -p "$(<"$password")" "$keychain"
+    printf '%s\n' "$keychain"
+}
+
+mac_quickshell() {
+    step "Quickshell"
+    local source=~/.local/share/quickshell-source app=~/Applications/Quickshell.app stamp built
+    if [[ ! -d $source/.git ]]; then
+        if ! git clone --branch macos git@seg6:seg6/quickshell.git "$source"; then
+            note "could not clone the Quickshell fork; the desktop shell was not installed"
+            return 0
+        fi
+    else
+        git -C "$source" pull --ff-only || note "could not update the Quickshell fork; building what is there"
+    fi
+    stamp=$source/.built
+    built="$(git -C "$source" rev-parse HEAD) $(brew list --versions qtbase)"
+    if [[ -x $app/Contents/MacOS/Quickshell && $(cat "$stamp" 2>/dev/null) == "$built" ]]; then
+        return 0
+    fi
+    cmake -GNinja -S "$source" -B "$source/build" -DCMAKE_BUILD_TYPE=RelWithDebInfo \
+        -DCMAKE_PREFIX_PATH="$(brew --prefix)" -DCMAKE_INSTALL_PREFIX="$HOME/.local" \
+        -DMACOS_BUNDLE_DIR="$HOME/Applications" -DDISTRIBUTOR=dotfiles
+    cmake --build "$source/build"
+    cmake --install "$source/build" >/dev/null
+    codesign --force --keychain "$(mac_signing_keychain)" --sign "$SIGNER" "$app"
+    printf '%s\n' "$built" >"$stamp"
+}
+
+mac_after() {
+    # The shell's faces are set in these; macOS reads fonts from files, not links.
+    install -d ~/Library/Fonts
+    cp -f dotfiles/common/fonts/*.otf dotfiles/common/fonts/*.ttf ~/Library/Fonts/
+    local agent domain
+    domain=gui/$(id -u)
+    for agent in rift folio; do
+        launchctl bootout "$domain/space.seg6.$agent" 2>/dev/null || true
+        launchctl bootstrap "$domain" ~/Library/LaunchAgents/space.seg6.$agent.plist ||
+            note "could not start $agent; it starts at the next login"
+    done
+}
+
+# ---------------------------------------------------------------- both
+
+# The headline of the shell says where the machine is: the city its time zone
+# is named for.
+write_who() {
+    local zone city
+    zone=$(readlink /etc/localtime)
+    city=${zone##*/}
+    city=${city//_/ }
+    install -d ~/.config/quickshell/folio
+    printf '{"city":"%s","place":"%s"}\n' "$city" "$city" >~/.config/quickshell/folio/who.json
+}
+
+# The SSH agent is 1Password's, wherever it keeps its socket on this system.
+write_agent() {
+    local socket=$1
+    install -d -m 700 ~/.ssh/config.d
+    (umask 077 && printf 'Host *\n  IdentityAgent %s\n' "$socket" >~/.ssh/config.d/agent)
+}
+
+home() {
+    step "Rust"
+    rustup default stable
+
+    step "Home"
+    # Which of .dotter/global.toml's packages this machine gets.
+    local packages='"common"'
+    case $(uname -s) in
+        Linux) packages+=', "linux"' ;;
+        Darwin) packages+=', "macos"' ;;
+    esac
+    grep -q "^\[$HOST\]" .dotter/global.toml && packages+=", \"$HOST\""
+    printf '# Written by bootstrap for %s.\npackages = [%s]\n' "$HOST" "$packages" >.dotter/local.toml
+    note "packages: $packages"
+
+    # Whole files where links are to go (a distribution's own fish config, say)
+    # are moved aside first, as name.before-dotfiles.
+    local target
+    while read -r target; do
+        target=${target/#\~/$HOME}
+        if [[ -e $target && ! -L $target ]]; then
+            mv "$target" "$target.before-dotfiles"
+            note "moved aside: $target"
+        fi
+    done < <(dotter deploy --dry-run -v 2>&1 | sed -n 's/.*symlink "[^"]*" -> "\([^"]*\)".*/\1/p')
+    dotter deploy -y
+
+    step "Shell"
+    local fish
+    fish=$(command -v fish)
+    grep -qxF "$fish" /etc/shells || printf '%s\n' "$fish" | sudo tee -a /etc/shells >/dev/null
+    [[ $(basename "${SHELL:-}") == fish ]] || chsh -s "$fish"
+    # The plugins are named in fish_plugins; fisher keeps them.
+    if ! fish -lc 'functions -q fisher'; then
+        fish -lc 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source; fisher install jorgebucaran/fisher@4.4.8'
+    fi
+    fish -lc 'fisher update'
+    # shellcheck disable=SC2016 # $nvm_default_version is fish's.
+    fish -lc 'nvm install $nvm_default_version' || note "could not install Node; run 'nvm install' later"
+
+    # Rex's terminfo entry and ssh guard, for this account.
+    if command -v rex >/dev/null 2>&1 || [[ -x ~/.local/bin/rex ]]; then
+        PATH=~/.local/bin:$PATH rex terminfo setup || note "could not set up Rex's terminfo; run 'rex terminfo setup' later"
+    fi
+
+    write_who
+}
+
+case $(uname -s) in
+    Linux)
+        if ! grep -qi cachyos /etc/os-release && [[ ! -f /etc/arch-release ]]; then
+            printf '%s\n' 'bootstrap: this is for CachyOS (or Arch) and macOS' >&2
+            exit 1
+        fi
+        linux_packages
+        linux_system
+        linux_browser
+        # shellcheck disable=SC2088 # ssh reads the tilde itself.
+        write_agent '~/.1password/agent.sock'
+        home
+        linux_after
+        ;;
+    Darwin)
+        mac_packages
+        mac_system
+        write_agent '"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"'
+        home
+        mac_helix
+        mac_quickshell
+        mac_after
+        ;;
+    *)
+        printf 'bootstrap: %s is not a system this knows\n' "$(uname -s)" >&2
+        exit 1
+        ;;
+esac
+
+step "Done"
+note "log out and back in: the groups, the shell and the session start fresh then"

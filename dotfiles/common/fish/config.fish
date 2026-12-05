@@ -1,4 +1,36 @@
+# Homebrew first on the Mac, then what is installed into the home.
+if test -x /opt/homebrew/bin/brew
+    /opt/homebrew/bin/brew shellenv | source
+    # Homebrew keeps rustup out of its bin, so as not to clash with its rust.
+    fish_add_path -g /opt/homebrew/opt/rustup/bin
+end
+# Rust's toolchains come from rustup, on both systems.
+fish_add_path -g ~/.local/bin ~/.cargo/bin
+
+set -gx EDITOR hx
+set -q DOTFILES; or set -gx DOTFILES ~/workspace/personal/dotfiles
+# fzf reads the worn scheme's colours each time it starts.
+set -gx FZF_DEFAULT_OPTS_FILE ~/.config/dotfiles/current/fzf
+# The SSH keys stay in 1Password; its agent hands them out.
+switch (uname)
+    case Darwin
+        set -gx SSH_AUTH_SOCK ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
+    case '*'
+        set -gx SSH_AUTH_SOCK ~/.1password/agent.sock
+end
+
 if status is-interactive
+    # nvm.fish activates $nvm_default_version in every new shell. A universal
+    # variable, set once, lets each machine change it.
+    set -q nvm_default_version; or set -U nvm_default_version 26
+
+    # The worn scheme's colours, now and whenever `scheme` changes it.
+    function __scheme_colours --on-variable dotfiles_scheme
+        set -l file ~/.config/dotfiles/current/fish
+        test -r $file; and source $file
+    end
+    __scheme_colours
+
     set fish_cursor_default block
     set fish_cursor_insert block
 

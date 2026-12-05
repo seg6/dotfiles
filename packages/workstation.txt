@@ -1,0 +1,17 @@
+# The desk only: its processor, its NVIDIA card and what is used there.
+# Repository and AUR names alike; whichever has it installs it.
+amd-ucode
+discord
+lib32-nvidia-utils
+lib32-opencl-nvidia
+libva-nvidia-driver
+linux-cachyos
+linux-cachyos-headers
+linux-cachyos-nvidia-open
+linux-cachyos-lts
+linux-cachyos-lts-headers
+linux-cachyos-lts-nvidia-open
+nvidia-settings
+nvidia-utils
+opencl-nvidia
+spotify-launcher

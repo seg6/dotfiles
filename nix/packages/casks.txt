@@ -1,2 +1,0 @@
-# Homebrew casks on every Mac: apps with windows, which macOS wants in
-# /Applications as their makers signed them. `dot add <name> cask`.

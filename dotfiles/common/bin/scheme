@@ -1,7 +1,7 @@
 #!/usr/bin/env sh
-# Which colour scheme everything wears. The schemes are written out whole by
-# nix/features/scheme.nix; this moves the link to one of them and tells what is
-# running to read its colours again. A program that is not running is skipped.
+# Which colour scheme everything wears. `schemes` (tools/cli) writes them all
+# out whole on every `dot switch`; this moves the link to one of them and tells
+# what is running to read its colours again. A program not running is skipped.
 set -eu
 
 here=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
@@ -58,7 +58,7 @@ mode=$(cat "$schemes/$name/mode")
 ln -sfn "schemes/$name" "$here/current"
 
 # The terminal, the editor and the multiplexer each read their colours again.
-# Kitty from nixpkgs runs as .kitty-wrapped.
+# Kitty runs as .kitty-wrapped where it is wrapped (it was, under Nix).
 pkill -USR1 -x 'kitty|\.kitty-wrapped' 2>/dev/null || true
 pkill -USR1 -x hx 2>/dev/null || true
 # Every fish has a handler on this variable; each takes the new colours at its
@@ -93,8 +93,17 @@ case $(uname) in
     Linux)
         if command -v gsettings >/dev/null 2>&1; then
             if [ "$mode" = dark ]; then theme=adw-gtk3-dark; else theme=adw-gtk3; fi
-            gsettings set org.gnome.desktop.interface gtk-theme "$theme" || true
-            gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" || true
+            gsettings set org.gnome.desktop.interface gtk-theme "$theme" 2>/dev/null || true
+            gsettings set org.gnome.desktop.interface color-scheme "prefer-$mode" 2>/dev/null || true
+            # The folders are drawn in the scheme too; GTK looks again only
+            # when the icon theme's name changes.
+            gsettings set org.gnome.desktop.interface icon-theme Papirus 2>/dev/null || true
+            gsettings set org.gnome.desktop.interface icon-theme Folio 2>/dev/null || true
+        fi
+        # Spotify, once `dot spotify` has set Spicetify up; it shows the new
+        # colours when it next reloads (ctrl+r).
+        if command -v spicetify >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/spicetify/config-xpui.ini" ]; then
+            spicetify -q refresh >/dev/null 2>&1 || true
         fi
         ;;
     Darwin)

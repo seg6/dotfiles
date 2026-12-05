@@ -1,0 +1,3 @@
+#!/bin/sh
+# ilo's command line, for agents; the browser itself is `flatpak run app.ilo.browser`.
+exec flatpak run --command=/app/ilo/ilo-command app.ilo.browser "$@"

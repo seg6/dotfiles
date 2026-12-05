@@ -1,0 +1,242 @@
+constructor = "fg"
+"diff.delta" = "yellow"
+"diff.minus" = "red"
+"diff.plus" = "green"
+error = "red"
+hint = "dim"
+operator = "fg"
+punctuation = "fg"
+type = "fg"
+"ui.text" = "fg"
+"ui.text.inactive" = "dim"
+"ui.virtual" = "dim"
+"ui.virtual.inlay-hint" = "dim"
+"ui.virtual.whitespace" = "surface_alt"
+"ui.window" = "surface_alt"
+variable = "fg"
+
+[attribute]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+[comment]
+  bg = "surface"
+  fg = "dim"
+
+[constant]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+["diagnostic.error"]
+  ["diagnostic.error".underline]
+    color = "red"
+    style = "curl"
+
+["diagnostic.hint"]
+  ["diagnostic.hint".underline]
+    color = "dim"
+    style = "curl"
+
+["diagnostic.info"]
+  ["diagnostic.info".underline]
+    color = "yellow"
+    style = "curl"
+
+["diagnostic.warning"]
+  ["diagnostic.warning".underline]
+    color = "yellow"
+    style = "curl"
+
+[function]
+  fg = "fg"
+  modifiers = ["bold"]
+
+[info]
+  bg = "orange_wash"
+  fg = "orange_ink"
+
+[keyword]
+  bg = "purple_wash"
+  fg = "purple_ink"
+
+[label]
+  modifiers = ["bold"]
+
+["markup.bold"]
+  modifiers = ["bold"]
+
+["markup.heading"]
+  bg = "purple_wash"
+  fg = "purple_ink"
+  modifiers = ["bold"]
+
+["markup.italic"]
+  modifiers = ["italic"]
+
+["markup.link.label"]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+["markup.link.text"]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+["markup.link.url"]
+  bg = "blue_wash"
+  fg = "blue_ink"
+  modifiers = ["underlined"]
+
+["markup.list"]
+  bg = "purple_wash"
+  fg = "purple_ink"
+
+["markup.quote"]
+  bg = "teal_wash"
+  fg = "teal_ink"
+
+["markup.raw"]
+  bg = "orange_wash"
+  fg = "orange_ink"
+
+[namespace]
+  bg = "teal_wash"
+  fg = "teal_ink"
+
+[palette]
+  accent = "#d9d0c3"
+  bg = "#1e1b18"
+  bg_alt = "#191714"
+  blue = "#9aa9c8"
+  blue_ink = "#d3dcef"
+  blue_wash = "#262f42"
+  cyan = "#86b5a5"
+  dim = "#8f8372"
+  fg = "#d9d0c3"
+  green = "#b4bc8c"
+  green_ink = "#dbe3b6"
+  green_wash = "#2e3320"
+  magenta = "#c49ac4"
+  orange_ink = "#f0d7b4"
+  orange_wash = "#3d2f1f"
+  purple_ink = "#ecd3ec"
+  purple_wash = "#3a2639"
+  red = "#ff5f4a"
+  surface = "#272320"
+  surface_alt = "#3a342e"
+  teal_ink = "#c4e3d8"
+  teal_wash = "#1f3530"
+  yellow = "#d9a64a"
+
+["punctuation.bracket"]
+  modifiers = ["bold"]
+
+[special]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+[string]
+  bg = "green_wash"
+  fg = "green_ink"
+
+["ui.background"]
+  bg = "bg"
+
+["ui.cursor"]
+  bg = "fg"
+  fg = "bg"
+
+["ui.cursor.match"]
+  bg = "surface_alt"
+  fg = "fg"
+
+["ui.cursorline.primary"]
+  bg = "surface"
+
+["ui.gutter"]
+  bg = "surface"
+
+["ui.help"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.linenr"]
+  bg = "surface"
+  fg = "dim"
+
+["ui.linenr.selected"]
+  bg = "fg"
+  fg = "surface"
+  modifiers = ["bold"]
+
+["ui.menu"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.menu.scroll"]
+  bg = "surface"
+  fg = "dim"
+
+["ui.menu.selected"]
+  bg = "purple_wash"
+  fg = "purple_ink"
+  modifiers = ["bold"]
+
+["ui.popup"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.popup.info"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.selection"]
+  bg = "orange_wash"
+  fg = "orange_ink"
+
+["ui.selection.primary"]
+  bg = "orange_wash"
+  fg = "orange_ink"
+
+["ui.statusline"]
+  bg = "fg"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.statusline.inactive"]
+  bg = "dim"
+  fg = "bg"
+
+["ui.statusline.insert"]
+  bg = "purple_wash"
+  fg = "purple_ink"
+  modifiers = ["bold"]
+
+["ui.statusline.normal"]
+  bg = "fg"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.statusline.select"]
+  bg = "teal_wash"
+  fg = "teal_ink"
+  modifiers = ["bold"]
+
+["ui.text.focus"]
+  fg = "fg"
+  modifiers = ["bold"]
+
+["ui.virtual.jump-label"]
+  bg = "orange_wash"
+  fg = "orange_ink"
+  modifiers = ["bold"]
+
+["ui.virtual.ruler"]
+  bg = "surface"
+
+["variable.parameter"]
+  bg = "blue_wash"
+  fg = "blue_ink"
+
+[warning]
+  bg = "orange_wash"
+  fg = "orange_ink"

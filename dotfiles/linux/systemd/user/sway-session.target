@@ -1,0 +1,5 @@
+# Sway's configuration starts this target once the compositor is up.
+[Unit]
+Description=Sway graphical session
+Requires=graphical-session.target
+After=graphical-session-pre.target

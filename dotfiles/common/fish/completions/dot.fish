@@ -13,11 +13,14 @@ function __dot_recipes
 end
 
 function __dot_listed
-    string replace -r '\s*#.*' '' <(__dot_root)/nix/packages/*.txt | string match -rv '^$'
+    begin
+        string replace -r '\s*#.*' '' <(__dot_root)/packages/*.txt
+        string replace -rf '^(?:brew|cask) "(?:[^"]*/)?([^"]+)".*' '$1' <(__dot_root)/packages/Brewfile
+    end | string match -rv '^$'
 end
 
 complete -c dot -f
 complete -c dot -n __fish_use_subcommand -a '(__dot_recipes)'
 complete -c dot -n '__fish_seen_subcommand_from rm where' -a '(__dot_listed)'
-complete -c dot -n '__fish_seen_subcommand_from ls' -a 'common linux mac casks brews'
-complete -c dot -n '__fish_seen_subcommand_from add; and test (count (commandline -opc)) -eq 3' -a 'common linux mac casks brews'
+complete -c dot -n '__fish_seen_subcommand_from ls' -a 'arch aur workstation brew cask'
+complete -c dot -n '__fish_seen_subcommand_from add; and test (count (commandline -opc)) -eq 3' -a 'arch aur workstation brew cask'

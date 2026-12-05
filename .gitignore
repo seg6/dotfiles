@@ -2,3 +2,6 @@
 .venv/
 .DS_Store
 __pycache__/
+.dotter/local.toml
+.dotter/cache.toml
+.dotter/cache/

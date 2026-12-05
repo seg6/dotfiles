@@ -1,0 +1,28 @@
+set -g fish_color_autosuggestion 8f8372
+set -g fish_color_cancel 8f8372
+set -g fish_color_command d9d0c3 --bold
+set -g fish_color_comment 8f8372 --background=272320
+set -g fish_color_end 8f8372
+set -g fish_color_error ff5f4a
+set -g fish_color_escape f0d7b4 --background=3d2f1f
+set -g fish_color_keyword ecd3ec --background=3a2639
+set -g fish_color_normal d9d0c3
+set -g fish_color_operator 8f8372
+set -g fish_color_option d3dcef --background=262f42
+set -g fish_color_param d9d0c3
+set -g fish_color_quote dbe3b6 --background=2e3320
+set -g fish_color_redirection 8f8372
+set -g fish_color_search_match --background=3d2f1f
+set -g fish_color_selection --background=3d2f1f
+set -g fish_color_valid_path --underline
+set -g fish_pager_color_completion d9d0c3
+set -g fish_pager_color_description 8f8372
+set -g fish_pager_color_prefix d9d0c3 --bold
+set -g fish_pager_color_progress 8f8372
+set -g fish_pager_color_selected_background --background=3a2639
+set -g fish_prompt_mark_branch dbe3b6 --background=2e3320
+set -g fish_prompt_mark_dir c4e3d8 --background=1f3530
+set -g fish_prompt_mark_mode_insert ecd3ec --background=3a2639
+set -g fish_prompt_mark_mode_normal f0d7b4 --background=3d2f1f
+set -g fish_prompt_mark_ssh d3dcef --background=262f42
+set -g fish_prompt_mark_status ff5f4a --background=3d2f1f

@@ -1,6 +1,0 @@
-# Installed on every NixOS machine. `dot add <name> linux`.
-anydesk
-beekeeper-studio
-jdk
-openvpn
-scrcpy

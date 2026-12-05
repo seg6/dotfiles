@@ -1,0 +1,14 @@
+# From the AUR, through paru, on every Linux machine.
+1password
+1password-cli
+anydesk-bin
+beekeeper-studio-bin
+claude-code
+claude-desktop
+dotter-rs-bin
+helix-git
+localsend-bin
+noto-color-emoji-fontconfig
+opencode-bin
+openvpn3
+spicetify-cli

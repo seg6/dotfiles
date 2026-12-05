@@ -1,0 +1,166 @@
+attribute = "cyan"
+constant = "accent"
+"constant.builtin" = "accent"
+"constant.numeric" = "red"
+constructor = "accent"
+"diff.delta" = "accent"
+"diff.minus" = "red"
+"diff.plus" = "green"
+error = "red"
+function = "accent"
+"function.macro" = "magenta"
+hint = "dim"
+info = "cyan"
+keyword = "magenta"
+"keyword.control" = "magenta"
+label = "accent"
+"markup.link.text" = "magenta"
+"markup.list" = "accent"
+"markup.raw" = "green"
+namespace = "cyan"
+operator = "magenta"
+punctuation = "fg"
+special = "magenta"
+string = "green"
+type = "cyan"
+"type.builtin" = "cyan"
+"ui.linenr" = "dim"
+"ui.linenr.selected" = "accent"
+"ui.text" = "fg"
+"ui.text.inactive" = "dim"
+"ui.virtual" = "dim"
+"ui.virtual.inlay-hint" = "dim"
+"ui.window" = "surface_alt"
+variable = "fg"
+"variable.builtin" = "cyan"
+"variable.parameter" = "red"
+warning = "yellow"
+
+[comment]
+  fg = "dim"
+  modifiers = ["italic"]
+
+["diagnostic.error"]
+  ["diagnostic.error".underline]
+    color = "red"
+    style = "curl"
+
+["diagnostic.hint"]
+  ["diagnostic.hint".underline]
+    color = "dim"
+    style = "curl"
+
+["diagnostic.info"]
+  ["diagnostic.info".underline]
+    color = "cyan"
+    style = "curl"
+
+["diagnostic.warning"]
+  ["diagnostic.warning".underline]
+    color = "yellow"
+    style = "curl"
+
+["markup.bold"]
+  modifiers = ["bold"]
+
+["markup.heading"]
+  fg = "accent"
+  modifiers = ["bold"]
+
+["markup.italic"]
+  modifiers = ["italic"]
+
+["markup.link.url"]
+  fg = "cyan"
+  modifiers = ["underlined"]
+
+[palette]
+  accent = "#e6e1d5"
+  bg = "#0d0d0e"
+  bg_alt = "#0a0a0b"
+  blue = "#a39f95"
+  cyan = "#bdb8ac"
+  dim = "#8b877d"
+  fg = "#e6e1d5"
+  green = "#c9c4b8"
+  magenta = "#b7b2a6"
+  red = "#ff4a2b"
+  surface = "#1c1b1a"
+  surface_alt = "#343330"
+  yellow = "#d9d4c7"
+
+["ui.background"]
+  bg = "bg"
+
+["ui.cursor"]
+  bg = "accent"
+  fg = "bg"
+
+["ui.cursor.match"]
+  bg = "surface_alt"
+
+["ui.cursorline.primary"]
+  bg = "surface"
+
+["ui.gutter"]
+  bg = "bg"
+
+["ui.help"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.menu"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.menu.scroll"]
+  bg = "surface"
+  fg = "dim"
+
+["ui.menu.selected"]
+  bg = "accent"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.popup"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.popup.info"]
+  bg = "surface"
+  fg = "fg"
+
+["ui.selection"]
+  bg = "surface_alt"
+
+["ui.statusline"]
+  bg = "bg"
+  fg = "fg"
+
+["ui.statusline.inactive"]
+  bg = "bg"
+  fg = "dim"
+
+["ui.statusline.insert"]
+  bg = "green"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.statusline.normal"]
+  bg = "accent"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.statusline.select"]
+  bg = "magenta"
+  fg = "bg"
+  modifiers = ["bold"]
+
+["ui.text.focus"]
+  fg = "accent"
+  modifiers = ["bold"]
+
+["ui.virtual.jump-label"]
+  bg = "magenta"
+  fg = "bg"
+  modifiers = ["bold"]

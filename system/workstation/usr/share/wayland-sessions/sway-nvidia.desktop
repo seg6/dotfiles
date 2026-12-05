@@ -1,0 +1,6 @@
+[Desktop Entry]
+Name=Sway (NVIDIA)
+Comment=Sway, told what it needs to run on the NVIDIA card
+Exec=env WLR_NO_HARDWARE_CURSORS=1 LIBVA_DRIVER_NAME=nvidia GBM_BACKEND=nvidia-drm __GLX_VENDOR_LIBRARY_NAME=nvidia sway --unsupported-gpu
+Type=Application
+DesktopNames=sway;wlroots

@@ -1,2 +1,0 @@
-# Homebrew formulae on every Mac, for what nixpkgs lacks or builds badly
-# there. `dot add <name> brew`.

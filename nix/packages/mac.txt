@@ -1,4 +1,0 @@
-# Installed on every Mac, from nixpkgs. `dot add <name> mac`.
-mas
-openvpn
-watch

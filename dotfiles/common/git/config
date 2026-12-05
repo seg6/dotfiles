@@ -1,0 +1,37 @@
+[user]
+	name = seg6
+	email = hi@seg6.space
+
+[includeIf "gitdir:~/workspace/personal/"]
+	path = ~/.config/git/personal
+
+[include]
+	path = ~/.config/git/local
+
+[gpg "ssh"]
+	program = ~/.local/bin/op-ssh-sign
+
+[apply]
+	whitespace = fix
+
+[init]
+	defaultBranch = main
+
+[push]
+	autoSetupRemote = true
+
+[url "git@github.com:"]
+	insteadOf = https://github.com/
+
+[credential "https://github.com"]
+	helper =
+	helper = !gh auth git-credential
+
+[credential "https://gist.github.com"]
+	helper =
+	helper = !gh auth git-credential
+[filter "lfs"]
+	required = true
+	clean = git-lfs clean -- %f
+	smudge = git-lfs smudge -- %f
+	process = git-lfs filter-process

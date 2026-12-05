@@ -1,0 +1,18 @@
+# Folio, the desktop shell. The sway session starts it.
+[Unit]
+Description=Desktop shell
+PartOf=graphical-session.target
+After=graphical-session.target
+StartLimitIntervalSec=30
+StartLimitBurst=5
+
+[Service]
+ExecStart=/usr/bin/qs -c folio --no-duplicate
+# Qt on Sway has no desktop to ask which icon theme is in use.
+Environment=QS_ICON_THEME=Folio
+Restart=on-failure
+RestartSec=2
+KillMode=process
+
+[Install]
+WantedBy=sway-session.target

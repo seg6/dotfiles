@@ -1,0 +1,12 @@
+[Icon Theme]
+Name=Folio
+Comment=Folio folders and Papirus desktop icons
+Inherits=Papirus-Dark,Papirus,Adwaita,hicolor
+Directories=scalable/places
+
+[scalable/places]
+Size=48
+Type=Scalable
+MinSize=16
+MaxSize=256
+Context=Places
