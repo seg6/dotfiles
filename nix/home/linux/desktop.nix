@@ -39,6 +39,8 @@ let
   );
 in
 {
+  folio.platform = "linux";
+
   home.packages = with pkgs; [
     grim
     slurp

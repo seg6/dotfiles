@@ -45,12 +45,30 @@ let
     cp ${pkgs.writeText "user.css" css} $out/user.css
     cp ${pkgs.writeText "color.ini" ini} $out/color.ini
   '';
+
+  # Spotify's launcher exports LD_LIBRARY_PATH with its own libraries, and
+  # every process Spotify starts inherits it. A libcurl in that path breaks
+  # `flatpak` (and so the ilo browser) when Spotify opens a URL, such as the
+  # sign-in page. This shim clears the variable for the xdg-open call only;
+  # Spotify itself keeps it.
+  xdgOpenShim = pkgs.writeShellScriptBin "xdg-open" ''
+    unset LD_LIBRARY_PATH
+    exec ${pkgs.xdg-utils}/bin/xdg-open "$@"
+  '';
+
+  spotifyPackage = pkgs.spotify.overrideAttrs (old: {
+    postFixup = (old.postFixup or "") + ''
+      substituteInPlace $out/share/spotify/spotify \
+        --replace-fail 'exec -a' 'PATH=${xdgOpenShim}/bin:$PATH; exec -a'
+    '';
+  });
 in
 {
   imports = [ inputs.spicetify.nixosModules.default ];
 
   programs.spicetify = {
     enable = true;
+    spotifyPackage = spotifyPackage;
     theme = {
       name = "Folio";
       src = theme;

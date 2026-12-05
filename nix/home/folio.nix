@@ -3,14 +3,12 @@
 {
   config,
   lib,
-  pkgs,
   dotfiles,
   osConfig,
   ...
 }:
 let
   cfg = config.folio;
-  platform = if pkgs.stdenv.hostPlatform.isDarwin then "macos" else "linux";
   inherit (import ../palette.nix) colors;
 
   # The headline says where the machine is: the city its time zone is named for.
@@ -36,6 +34,14 @@ let
     );
 in
 {
+  options.folio.platform = lib.mkOption {
+    type = lib.types.enum [
+      "linux"
+      "macos"
+    ];
+    description = "Which folder under dotfiles/ holds this system's half of the shell.";
+  };
+
   options.folio.checkout = lib.mkOption {
     type = lib.types.nullOr lib.types.str;
     default = null;
@@ -49,7 +55,7 @@ in
   config = {
     xdg.configFile =
       link "quickshell/folio" "common/quickshell/folio"
-      // link "quickshell/folio/platform" "${platform}/quickshell/folio-platform"
+      // link "quickshell/folio/platform" "${cfg.platform}/quickshell/folio-platform"
       // {
         "quickshell/folio/colors.json".text = builtins.toJSON colors;
         "quickshell/folio/who.json".text = builtins.toJSON {

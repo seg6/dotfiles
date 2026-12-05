@@ -28,4 +28,8 @@
   # Lets binaries built for other distributions run: nvm's Node, AppImages,
   # tools dropped in ~/.local/bin.
   programs.nix-ld.enable = true;
+
+  # Readable rebuild output and a diff of what changed. Run it with the flake
+  # path (`nh os switch .`) so it doesn't need to know where the config lives.
+  programs.nh.enable = true;
 }

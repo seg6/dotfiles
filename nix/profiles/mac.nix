@@ -14,5 +14,7 @@
     ../home/onepassword.nix
     ../home/darwin/desktop.nix
     ../home/darwin/quickshell.nix
+    ../home/darwin/onepassword.nix
+    ../home/darwin/shell.nix
   ];
 }

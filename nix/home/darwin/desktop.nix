@@ -37,6 +37,8 @@ let
   again.KeepAlive.SuccessfulExit = false;
 in
 {
+  folio.platform = "macos";
+
   home.file = {
     # Where screenshots are told to go has to exist.
     "Pictures/Screenshots/.keep".text = "";

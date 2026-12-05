@@ -30,11 +30,13 @@ in
     hyperfine
     imagemagick
     jq
+    just
     lazygit
     less
     marksman
     ncdu
     nmap
+    opencode
     p7zip
     ripgrep
     rsync
@@ -48,6 +50,7 @@ in
     yq-go
     zoxide
     ws
+    claude-code
   ];
 
   # config.fish is read as it is; the plugins are pinned here.
@@ -116,4 +119,6 @@ in
   );
 
   home.file.".local/bin/file-manager".source = lib.getExe' pkgs.felix-cli "felix";
+  # tmux.conf calls ws by this path, since run-shell may not have the profile on PATH.
+  home.file.".local/bin/ws".source = lib.getExe pkgs.ws;
 }

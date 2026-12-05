@@ -17,5 +17,8 @@
     ../home/onepassword.nix
     ../home/linux/desktop.nix
     ../home/linux/theme.nix
+    ../home/linux/onepassword.nix
+    ../home/linux/browser.nix
+    ../home/linux/shell.nix
   ];
 }
