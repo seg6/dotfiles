@@ -10,10 +10,12 @@ Surface {
     screen: ShellState.focusedScreen
     readonly property real u: Theme.unit(screen)
     property real shown: ShellState.keys ? 1 : 0
+    readonly property bool mac: Qt.platform.os === "osx"
+    readonly property string mod: mac ? "opt" : "super"
     readonly property var parts: [
         {
             name: "anywhere",
-            rows: [["super space", "Ask for something"], ["super tab", "The same"], ["super shift v", "Ask for something you copied"], ["super `", "Turn the empty desk to its next view"], ["super shift `", "Turn it back"], ["super shift t", "The pictures in colour, or not"], ["super escape", "Lock the screen"], ["super /", "This sheet"]]
+            rows: (sheet.mac ? [] : [["super space", "Ask for something"]]).concat([["tab", sheet.mac ? "Ask for something" : "The same"], ["shift v", "Ask for something you copied"], ["`", "Turn the empty desk to its next view"], ["shift `", "Turn it back"], ["shift t", "The pictures in colour, or not"], ["escape", "Lock the screen"], ["/", "This sheet"]].map(r => [sheet.mod + " " + r[0], r[1]]))
         },
         {
             name: "asking",

@@ -5,34 +5,34 @@ import ".."
 
 Scope {
     GlobalShortcut {
-        shortcut: "cmd+space"
+        shortcut: "alt+tab"
         onPressed: ShellState.ask("anything")
     }
     GlobalShortcut {
-        shortcut: "cmd+shift+v"
+        shortcut: "alt+shift+v"
         onPressed: ShellState.ask("clipboard")
     }
     GlobalShortcut {
-        shortcut: "cmd+`"
+        shortcut: "alt+`"
         onPressed: ShellState.show("next")
     }
     GlobalShortcut {
-        shortcut: "cmd+shift+`"
+        shortcut: "alt+shift+`"
         onPressed: ShellState.show("prev")
     }
     GlobalShortcut {
-        shortcut: "ctrl+cmd+t"
+        shortcut: "alt+shift+t"
         onPressed: Theme.paint("toggle")
     }
     GlobalShortcut {
-        shortcut: "cmd+/"
+        shortcut: "alt+/"
         onPressed: {
             ShellState.asking = false;
             ShellState.keys = !ShellState.keys;
         }
     }
     GlobalShortcut {
-        shortcut: "cmd+escape"
+        shortcut: "alt+escape"
         onPressed: {
             ShellState.asking = false;
             ShellState.locked = true;

@@ -66,11 +66,11 @@ haptics_enabled = true
 haptic_pattern = "alignment"
 
 # Held, these let a window be dragged from anywhere inside it: onto another to
-# change places with it, onto an edge to go in on that side. Command alone would
-# take Command-clicks away from applications.
+# change places with it, onto an edge to go in on that side. Option alone would
+# take Option-clicks away from applications.
 [settings.drag_drop]
 enabled = true
-modifier = "Ctrl + Meta"
+modifier = "Ctrl + Alt"
 action1 = "move"
 drop_action = "swap"
 preview = true
@@ -111,17 +111,17 @@ app_rules = [
 ]
 
 [modifier_combinations]
-send = "Meta + Shift"
-hold = "Meta + Ctrl"
+send = "Alt + Shift"
+hold = "Alt + Ctrl"
 
 [keys]
-"Meta + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
+"Alt + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
 "send + F" = { exec = ["/usr/bin/open", "-a", "ilo"] }
 
-"Meta + H" = { move_focus = "left" }
-"Meta + J" = { move_focus = "down" }
-"Meta + K" = { move_focus = "up" }
-"Meta + L" = { move_focus = "right" }
+"Alt + H" = { move_focus = "left" }
+"Alt + J" = { move_focus = "down" }
+"Alt + K" = { move_focus = "up" }
+"Alt + L" = { move_focus = "right" }
 
 "send + H" = { move_node = "left" }
 "send + J" = { move_node = "down" }
@@ -138,16 +138,16 @@ hold = "Meta + Ctrl"
 
 "send + Space" = "toggle_window_floating"
 
-"Meta + 1" = { switch_to_workspace = 0 }
-"Meta + 2" = { switch_to_workspace = 1 }
-"Meta + 3" = { switch_to_workspace = 2 }
-"Meta + 4" = { switch_to_workspace = 3 }
-"Meta + 5" = { switch_to_workspace = 4 }
-"Meta + 6" = { switch_to_workspace = 5 }
-"Meta + 7" = { switch_to_workspace = 6 }
-"Meta + 8" = { switch_to_workspace = 7 }
-"Meta + 9" = { switch_to_workspace = 8 }
-"Meta + 0" = { switch_to_workspace = 9 }
+"Alt + 1" = { switch_to_workspace = 0 }
+"Alt + 2" = { switch_to_workspace = 1 }
+"Alt + 3" = { switch_to_workspace = 2 }
+"Alt + 4" = { switch_to_workspace = 3 }
+"Alt + 5" = { switch_to_workspace = 4 }
+"Alt + 6" = { switch_to_workspace = 5 }
+"Alt + 7" = { switch_to_workspace = 6 }
+"Alt + 8" = { switch_to_workspace = 7 }
+"Alt + 9" = { switch_to_workspace = 8 }
+"Alt + 0" = { switch_to_workspace = 9 }
 
 "send + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
 "send + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
@@ -171,4 +171,4 @@ hold = "Meta + Ctrl"
 "L" = { resize_window_grow = "horizontal" }
 "Enter" = { binding_mode = "default" }
 "Escape" = { binding_mode = "default" }
-"Meta + Ctrl + R" = { binding_mode = "default" }
+"Alt + Ctrl + R" = { binding_mode = "default" }
