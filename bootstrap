@@ -200,6 +200,8 @@ mac_packages() {
         fi
     fi
     PATH=$(brew --prefix rustup)/bin:$PATH
+    brew list rustup >/dev/null 2>&1 || brew install rustup
+    rustup default stable
     brew bundle --file=packages/Brewfile
     [[ -f packages/Brewfile.$HOST ]] && brew bundle --file="packages/Brewfile.$HOST"
     tools/install-rex
@@ -329,7 +331,18 @@ write_who() {
     city=${zone##*/}
     city=${city//_/ }
     install -d ~/.config/quickshell/folio
-    printf '{"city":"%s","place":"%s"}\n' "$city" "$city" >~/.config/quickshell/folio/who.json
+    local where
+    where=$(awk -v zone="${zone#*zoneinfo/}" '$3 == zone {
+        match($2, /^[+-][0-9]+/)
+        lat = substr($2, 1, RLENGTH); lon = substr($2, RLENGTH + 1)
+        printf "%.2f%s %.2f%s", deg(lat, 2), substr(lat, 1, 1) == "+" ? "N" : "S", deg(lon, 3), substr(lon, 1, 1) == "+" ? "E" : "W"
+    }
+    function deg(s, n) { return substr(s, 2, n) + substr(s, n + 2, 2) / 60 + substr(s, n + 4, 2) / 3600 }' /usr/share/zoneinfo/zone.tab 2>/dev/null)
+    if [[ -n $where ]]; then
+        printf '{"city":"%s","place":"%s","latitude":"%s","longitude":"%s"}\n' "$city" "$city" "${where% *}" "${where#* }" >~/.config/quickshell/folio/who.json
+    else
+        printf '{"city":"%s","place":"%s"}\n' "$city" "$city" >~/.config/quickshell/folio/who.json
+    fi
 }
 
 write_agent() {

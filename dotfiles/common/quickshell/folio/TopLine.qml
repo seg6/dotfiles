@@ -70,7 +70,7 @@ Surface {
                         color: name.color
                         font {
                             family: Theme.mono
-                            pixelSize: 11
+                            pixelSize: Theme.small(line.screen) * 0.72
                         }
                     }
                     Small {

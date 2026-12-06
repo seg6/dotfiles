@@ -45,10 +45,10 @@ Singleton {
                 try {
                     answers = JSON.parse(text);
                 } catch (_) {
-                    return;
+                    answers = null;
                 }
                 const next = Object.assign({}, lyrics.known);
-                next[finder.key] = Logic.bestLyrics(answers, finder.length);
+                next[finder.key] = answers ? Logic.bestLyrics(answers, finder.length) : [];
                 lyrics.known = next;
             }
         }

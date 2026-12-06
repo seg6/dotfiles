@@ -98,14 +98,16 @@ add name list="":
 rm name:
     #!/usr/bin/env bash
     set -euo pipefail
-    for file in packages/*.txt; do
-        if grep -qx -- '{{ name }}\( *#.*\)\?' "$file"; then
-            grep -vx -- '{{ name }}\( *#.*\)\?' "$file" > "$file.new" && mv "$file.new" "$file"
-            echo "removed {{ name }} from $file"
-            paru -Rns '{{ name }}' || echo "it stays installed; nothing else was changed" >&2
-            exit 0
-        fi
-    done
+    if [[ -z "{{ mac }}" ]]; then
+        for file in packages/*.txt; do
+            if grep -qx -- '{{ name }}\( *#.*\)\?' "$file"; then
+                grep -vx -- '{{ name }}\( *#.*\)\?' "$file" > "$file.new" && mv "$file.new" "$file"
+                echo "removed {{ name }} from $file"
+                paru -Rns '{{ name }}' || echo "it stays installed; nothing else was changed" >&2
+                exit 0
+            fi
+        done
+    fi
     if grep -q '^\(brew\|cask\) "\([^"]*/\)\?{{ name }}"' packages/Brewfile; then
         kind=$(grep -o '^\(brew\|cask\) "\([^"]*/\)\?{{ name }}"' packages/Brewfile | head -1 | cut -d' ' -f1)
         grep -v '^\(brew\|cask\) "\([^"]*/\)\?{{ name }}"' packages/Brewfile > packages/Brewfile.new
