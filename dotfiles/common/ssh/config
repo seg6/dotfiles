@@ -7,6 +7,11 @@ Host seg6
 	IdentityFile ~/.ssh/seg6.pub
 	IdentitiesOnly yes
 
+Host server
+	User seg6
+	IdentityFile ~/.ssh/seg6.pub
+	IdentitiesOnly yes
+
 Host telefon
 	HostName 192.168.2.127
 	Port 8022
