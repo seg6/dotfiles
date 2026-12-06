@@ -1,5 +1,4 @@
-Include "/Users/null/.config/rex/ssh_config"
-Include "/home/null/.config/rex/ssh_config"
+Include "{{env_var "HOME"}}/.config/rex/ssh_config"
 Include ~/.ssh/config.d/*
 
 Host seg6

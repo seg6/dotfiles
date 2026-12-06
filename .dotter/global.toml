@@ -9,7 +9,8 @@ default_target_type = "symbolic"
 "dotfiles/common/ws" = "~/.config/ws"
 "dotfiles/common/quickshell/folio" = "~/.config/quickshell/folio"
 "dotfiles/common/git" = "~/.config/git"
-"dotfiles/common/ssh" = "~/.ssh"
+"dotfiles/common/ssh/config" = { target = "~/.ssh/config", type = "template" }
+"dotfiles/common/ssh/seg6.pub" = "~/.ssh/seg6.pub"
 "dotfiles/common/1Password" = "~/.config/1Password"
 "dotfiles/common/bin" = "~/.local/bin"
 
