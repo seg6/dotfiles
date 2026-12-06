@@ -5,6 +5,10 @@ import ".."
 
 Scope {
     GlobalShortcut {
+        shortcut: "cmd+space"
+        onPressed: ShellState.ask("anything")
+    }
+    GlobalShortcut {
         shortcut: "alt+tab"
         onPressed: ShellState.ask("anything")
     }
