@@ -1,0 +1,8 @@
+[Unit]
+Description=sata backup at /mnt/sata, on first use
+
+[Automount]
+Where=/mnt/sata
+
+[Install]
+WantedBy=local-fs.target

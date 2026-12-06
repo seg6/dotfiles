@@ -1,0 +1,15 @@
+# The NTFS partition labelled "backup" (1.3 TB, on the system disk), at /mnt/backup.
+# mnt-backup.automount mounts it the first time something looks in, so a
+# missing disk cannot hold up the boot. ntfs-clean@.service clears the
+# dirty flag Windows may have left first. Owned by the desk's one account
+# (uid 1000).
+[Unit]
+Requires=ntfs-clean@12545BEB545BD059.service
+After=ntfs-clean@12545BEB545BD059.service
+Description=backup (1.3 TB, on the system disk, NTFS)
+
+[Mount]
+What=/dev/disk/by-uuid/12545BEB545BD059
+Where=/mnt/backup
+Type=ntfs3
+Options=uid=1000,gid=1000,umask=022,noatime,windows_names

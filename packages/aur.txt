@@ -10,5 +10,4 @@ helix-git
 localsend-bin
 noto-color-emoji-fontconfig
 opencode-bin
-openvpn3
 spicetify-cli

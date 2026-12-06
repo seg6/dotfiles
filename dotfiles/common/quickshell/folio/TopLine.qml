@@ -81,25 +81,24 @@ Surface {
                         text: Logic.deskName(Desktop.windows, desk.modelData)
                     }
                     Rectangle {
+                        id: beacon
                         visible: !!desk.entry?.urgent
                         anchors.verticalCenter: parent.verticalCenter
                         width: 8 * line.u
                         height: width
                         radius: width / 2
                         color: Theme.signal
-                        SequentialAnimation on opacity {
-                            running: !!desk.entry?.urgent
-                            loops: Animation.Infinite
-                            NumberAnimation {
-                                to: 0.25
-                                duration: 900
-                                easing.type: Easing.InOutSine
-                            }
-                            NumberAnimation {
-                                to: 1
-                                duration: 900
-                                easing.type: Easing.InOutSine
-                            }
+                        // Fades to a quarter and back every 1.8 s, stepped on the
+                        // shell's tick: an animation would redraw the line, and Sway
+                        // the screen under it, on every refresh for as long as a
+                        // desk asks to be looked at, which can be all day.
+                        property real phase: 0
+                        opacity: 0.625 + 0.375 * Math.cos(phase / 1.8 * 2 * Math.PI)
+                        Timer {
+                            interval: Theme.tick
+                            running: beacon.visible
+                            repeat: true
+                            onTriggered: beacon.phase = (beacon.phase + Theme.step) % 1.8
                         }
                     }
                 }

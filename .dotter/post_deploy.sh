@@ -15,3 +15,11 @@ DOTFILES=$PWD "$HOME/.local/bin/schemes"
 if [[ $(uname -s) == Linux ]]; then
     systemctl --user daemon-reload || true
 fi
+
+# The private work checkout, beside this one when the machine has it: its
+# installer links its files into the home (git's `local` include, SSH hosts,
+# scripts); a file added or taken away there is followed here.
+work=${DOTFILES_WORK:-$HOME/workspace/personal/dotfiles-work}
+if [[ -x $work/install ]]; then
+    "$work/install"
+fi

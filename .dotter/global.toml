@@ -37,6 +37,7 @@ depends = ["common"]
 "dotfiles/linux/gtk-4.0" = "~/.config/gtk-4.0"
 "dotfiles/linux/fontconfig" = "~/.config/fontconfig"
 "dotfiles/linux/environment.d" = "~/.config/environment.d"
+"dotfiles/linux/user-dirs" = "~/.config"
 "dotfiles/linux/flatpak" = "~/.local/share/flatpak"
 "dotfiles/linux/icons" = "~/.local/share/icons"
 "dotfiles/common/fonts" = "~/.local/share/fonts/folio"

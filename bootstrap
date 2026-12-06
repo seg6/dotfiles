@@ -71,6 +71,16 @@ linux_system() {
     sudo chmod 755 /etc/1password/custom_allowed_browsers
     sudo sysctl --system >/dev/null
 
+    # Volumes a machine names in its tree mount on first use: each automount
+    # among the units just put in place is started.
+    sudo systemctl daemon-reload
+    local unit
+    for unit in system/linux/etc/systemd/system/*.automount "system/$HOST"/etc/systemd/system/*.automount; do
+        [[ -e $unit ]] || continue
+        sudo systemctl enable --now "${unit##*/}"
+        note "${unit##*/}"
+    done
+
     step "Services"
     local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager)
     sudo systemctl enable --now "${units[@]}"
@@ -142,6 +152,31 @@ EOF
 linux_after() {
     # What the shell writes and the configs include: seeded, never linked.
     [[ -e ~/.config/sway/face ]] || install -D -m 644 /dev/null ~/.config/sway/face
+
+    # The home's folders in lower case, as user-dirs.dirs names them. A folder
+    # of the old name is renamed; one that would land on a folder already
+    # there is left for you to merge.
+    local old new
+    while read -r old new; do
+        if [[ -d ~/$old && ! -L ~/$old ]]; then
+            if [[ -e ~/$new ]]; then
+                note "$HOME/$old and $HOME/$new both exist; merge them by hand"
+            else
+                mv ~/"$old" ~/"$new"
+                note "renamed $HOME/$old to $HOME/$new"
+            fi
+        fi
+        install -d ~/"$new"
+    done <<'EOF'
+Desktop desktop
+Documents documents
+Downloads downloads
+Music music
+Pictures pictures
+Public public
+Templates templates
+Videos videos
+EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
     systemctl --user enable desktop-shell.service
     gsettings set org.gnome.desktop.interface icon-theme Folio || true
@@ -334,6 +369,19 @@ home() {
         fi
     done < <(dotter deploy --dry-run -v 2>&1 | sed -n 's/.*symlink "[^"]*" -> "\([^"]*\)".*/\1/p')
     dotter deploy -y
+
+    # The private work checkout goes beside this one. It is cloned through the
+    # `seg6` SSH host, which exists only once the deploy above has linked
+    # ~/.ssh/config; every later deploy installs it again (post_deploy.sh).
+    step "Work"
+    local work=${DOTFILES_WORK:-$HOME/workspace/personal/dotfiles-work}
+    if [[ ! -d $work/.git ]]; then
+        git clone seg6:seg6/dotfiles-work "$work" || note "could not clone the work checkout; it was left out"
+    fi
+    if [[ -x $work/install ]]; then
+        "$work/install"
+        note "installed $work"
+    fi
 
     step "Shell"
     local fish

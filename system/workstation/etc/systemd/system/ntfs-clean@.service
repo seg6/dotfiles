@@ -1,0 +1,14 @@
+# Clears the dirty flag Windows leaves on an NTFS volume (after Fast Startup,
+# a crash, or being unplugged), which the kernel's driver will not mount past.
+# The instance is the volume's UUID; its mount unit asks for this first. Only
+# for data volumes: it resets the journal Windows would replay.
+[Unit]
+Description=Clear the NTFS dirty flag on %I
+DefaultDependencies=no
+BindsTo=dev-disk-by\x2duuid-%i.device
+After=dev-disk-by\x2duuid-%i.device
+
+[Service]
+Type=oneshot
+# A volume ntfsfix cannot help is still tried by the mount.
+ExecStart=-/usr/bin/ntfsfix -d /dev/disk/by-uuid/%i

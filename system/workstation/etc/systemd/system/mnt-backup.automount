@@ -1,0 +1,8 @@
+[Unit]
+Description=backup at /mnt/backup, on first use
+
+[Automount]
+Where=/mnt/backup
+
+[Install]
+WantedBy=local-fs.target

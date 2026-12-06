@@ -1,0 +1,15 @@
+# The NTFS partition labelled "sata backup" (926 GB, on the SATA disk), at /mnt/sata.
+# mnt-sata.automount mounts it the first time something looks in, so a
+# missing disk cannot hold up the boot. ntfs-clean@.service clears the
+# dirty flag Windows may have left first. Owned by the desk's one account
+# (uid 1000).
+[Unit]
+Requires=ntfs-clean@1AB26D57B26D3881.service
+After=ntfs-clean@1AB26D57B26D3881.service
+Description=sata backup (926 GB, on the SATA disk, NTFS)
+
+[Mount]
+What=/dev/disk/by-uuid/1AB26D57B26D3881
+Where=/mnt/sata
+Type=ntfs3
+Options=uid=1000,gid=1000,umask=022,noatime,windows_names
