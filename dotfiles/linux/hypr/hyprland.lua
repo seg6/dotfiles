@@ -1,4 +1,4 @@
--- Hyprland, as Sway was: the same keys, gaps, borders and rules. uwsm starts
+-- Hyprland: the desk's keys, gaps, borders and rules. uwsm starts
 -- it (ly's "Hyprland (uwsm-managed)"), and with it graphical-session.target,
 -- which the shell and the rest of the session hang on.
 
@@ -52,7 +52,7 @@ hl.config({
         border_size = 1,
         layout = "dwindle",
         resize_on_border = false,
-        -- Only where a game asks for it (the rules below), as Sway's output did.
+        -- Only where a game asks for it (the rules below).
         allow_tearing = true,
     },
     decoration = {

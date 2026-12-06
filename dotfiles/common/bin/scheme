@@ -84,8 +84,6 @@ if ! said=$("$quickshell" ipc -c folio call shell scheme "$name" 2>&1) || [ -n "
     printf 'the shell did not take it (%s); restart it to have its colours\n' "${said:-not running}" >&2
     if [ -n "${HYPRLAND_INSTANCE_SIGNATURE:-}" ]; then
         hyprctl -q reload config-only || true
-    elif [ -n "${SWAYSOCK:-}" ]; then
-        swaymsg -q reload || true
     fi
 fi
 

@@ -26,7 +26,6 @@ func Files(s Scheme, spotifyCSS string) (map[string]Output, error) {
 	text("tmux.conf", tmux(s))
 	text("fzf", fzf(s))
 	text("fish", fish(s))
-	text("sway", sway(s))
 	text("hypr.lua", hypr(s))
 	files["lock"] = Output{Data: []byte("#!/bin/sh\nexec " + lock(s) + "\n"), Executable: true}
 	text("gtk3.css", gtkDefine(s)+gtkMarked(s))
@@ -248,34 +247,6 @@ func lock(s Scheme) string {
 		parts = append(parts, "--"+flag+"color "+bare(color))
 	})
 	return strings.Join(parts, " ")
-}
-
-func sway(s Scheme) string {
-	ground, shadow, shadowInactive := "#000000", "#0000008C", "#0000004D"
-	if s.Mode == "light" {
-		ground, shadow, shadowInactive = s.C("bg"), "#00000030", "#00000018"
-	}
-	return fmt.Sprintf(`set $bg %s
-set $fg %s
-set $surface %s
-set $surface_alt %s
-set $line %s
-set $accent %s
-set $dim %s
-set $urgent %s
-
-set $lock %s
-set $nagstyle "background=%s; border=%s; border-bottom=%s; button-background=%s; text=%s; button-text=%s; message-padding=12; button-padding=8"
-
-# Windows out of focus fade toward the ground: black on a dark
-# scheme, the paper on a light one.
-dim_inactive_colors.unfocused %sFF
-
-# Shadows deep on a dark scheme, faint on paper.
-shadow_color %s
-shadow_inactive_color %s
-`, s.C("bg"), s.C("fg"), s.C("surface"), s.C("surface_alt"), s.Line, s.C("accent"), s.C("dim"), s.C("red"),
-		lock(s), s.C("surface"), s.C("red"), s.C("surface_alt"), s.C("bg"), s.C("fg"), s.C("fg"), ground, shadow, shadowInactive)
 }
 
 // Hyprland's share of the scheme, a Lua file its config requires.

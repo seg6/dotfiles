@@ -1,5 +1,5 @@
 [settings]
-# As under Sway, where animation_duration_ms is 0: windows are where they go at once.
+# Windows are where they go at once.
 animate = false
 animation_duration = 0.24
 animation_fps = 0.0
@@ -119,7 +119,7 @@ app_rules = [
 send = "Meta + Shift"
 hold = "Meta + Ctrl"
 
-# The same keys as under Sway, with Command for its modifier. Where Command
+# The same keys as under Hyprland, with Command for its modifier. Where Command
 # and a key already mean something everywhere on macOS (copy, paste, find,
 # select all, reload), Control is held as well. Option is left alone: tmux
 # and the editor have it.

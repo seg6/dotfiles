@@ -72,8 +72,8 @@ QtObject {
                 urgent: !!toplevel.urgent,
                 order: ipc.focusHistoryID ?? 1e9
             });
-            // The ring goes round the border too, as it did on Sway, where a
-            // window's rectangle held its border.
+            // The ring goes round the border too, not only what the window
+            // draws.
             if (lit && ipc.at && ipc.size) {
                 const border = 1;
                 inFocus = {
@@ -86,7 +86,7 @@ QtObject {
                 };
             }
         }
-        // Most recently used first, as Sway listed them.
+        // Most recently used first.
         windows.sort((a, b) => a.order - b.order);
         for (const window of windows)
             delete window.order;

@@ -6,8 +6,8 @@ import "platform"
 QtObject {
     id: ring
     readonly property var seen: Desktop.inFocus
-    // The window ringed, by its id: a number on Sway and the Mac, an address
-    // on Hyprland, and empty for none.
+    // The window ringed, by its id: a number on the Mac, an address on
+    // Hyprland, and empty for none.
     property string shown: ""
     property string desk: ""
     property rect now: Qt.rect(0, 0, 0, 0)

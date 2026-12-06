@@ -165,7 +165,6 @@ EOF
 
 linux_after() {
     # What the shell writes and the configs include: seeded, never linked.
-    [[ -e ~/.config/sway/face ]] || install -D -m 644 /dev/null ~/.config/sway/face
     [[ -e ~/.config/hypr/face.lua ]] || install -D -m 644 /dev/null ~/.config/hypr/face.lua
 
     # The volumes that mount on first use, in the file manager's sidebar. The

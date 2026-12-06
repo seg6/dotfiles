@@ -1,6 +1,5 @@
 singleton Desktop 1.0 Desktop.qml
 HyprDesk 1.0 HyprDesk.qml
-SwayDesk 1.0 SwayDesk.qml
 singleton Machine 1.0 Machine.qml
 singleton Notices 1.0 Notices.qml
 singleton Players 1.0 Players.qml

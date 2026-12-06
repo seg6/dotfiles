@@ -100,8 +100,6 @@ scrcpy
 shellcheck
 slurp
 snap-pac
-swayfx
-swayidle
 swaylock
 tailscale
 teams-for-linux
@@ -130,7 +128,6 @@ wtype
 xdg-desktop-portal
 xdg-desktop-portal-gtk
 xdg-desktop-portal-hyprland
-xdg-desktop-portal-wlr
 xdg-user-dirs
 xdg-utils
 yazi
