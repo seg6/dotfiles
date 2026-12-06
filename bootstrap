@@ -247,7 +247,7 @@ mac_helix() {
     stamp=$source/.built
     built=$(git -C "$source" rev-parse HEAD)
     if [[ ! -x ~/.cargo/bin/hx || $(cat "$stamp" 2>/dev/null) != "$built" ]]; then
-        cargo install --locked --path "$source/helix-term"
+        GIT_CONFIG_GLOBAL=/dev/null cargo install --locked --path "$source/helix-term"
         printf '%s\n' "$built" >"$stamp"
     fi
     install -d ~/.config/helix
