@@ -211,6 +211,7 @@ local floating = {
     { class = "^com\\.gabm\\.satty$" },
     { class = "^hyprland-dialog$" },
     { class = "^file-chooser$" },
+    { class = "^mslink\\..*" },
 }
 for i, match in ipairs(floating) do
     hl.window_rule({ name = "float-" .. i, match = match, float = true })

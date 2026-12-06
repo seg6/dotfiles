@@ -1,5 +1,5 @@
 -- The panel is wide-gamut with no sRGB mode; its EDID primaries map sRGB onto it.
-hl.monitor({ output = "DP-1", mode = "2560x1440@164.958", position = "0x0", scale = 1, cm = "edid" })
+hl.monitor({ output = "DP-1", mode = "2560x1440@164.958", position = "0x0", scale = 1, cm = "edid", bitdepth = 10 })
 
 -- The TV is off unless asked for (super F12). Its state lives where a reboot
 -- clears it, so the desk always starts on the monitor alone.
