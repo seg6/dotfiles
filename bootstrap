@@ -326,11 +326,15 @@ mac_after() {
     local agent domain
     domain=gui/$(id -u)
     for agent in rift folio capslock; do
-        if launchctl print "$domain/space.seg6.$agent" >/dev/null 2>&1; then
-            launchctl kickstart -k "$domain/space.seg6.$agent"
-        else
-            launchctl bootstrap "$domain" ~/Library/LaunchAgents/space.seg6.$agent.plist
-        fi || note "could not start $agent; it starts at the next login"
+        # Unloading finishes after bootout returns, and loading again before
+        # then fails, so it is waited for.
+        launchctl bootout "$domain/space.seg6.$agent" 2>/dev/null || true
+        for _ in {1..50}; do
+            launchctl print "$domain/space.seg6.$agent" >/dev/null 2>&1 || break
+            sleep 0.1
+        done
+        launchctl bootstrap "$domain" ~/Library/LaunchAgents/space.seg6.$agent.plist ||
+            note "could not start $agent; it starts at the next login"
     done
 }
 
@@ -403,9 +407,9 @@ home() {
     grep -qxF "$fish" /etc/shells || printf '%s\n' "$fish" | sudo tee -a /etc/shells >/dev/null
     [[ $(basename "${SHELL:-}") == fish ]] || chsh -s "$fish"
     if ! fish -lc 'functions -q fisher'; then
-        fish -lc 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source; fisher install jorgebucaran/fisher@4.4.8'
+        fish -lc 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source; fisher install jorgebucaran/fisher@4.4.8' </dev/null
     fi
-    fish -lc 'fisher update'
+    fish -lc 'fisher update' </dev/null
     # shellcheck disable=SC2016 # $nvm_default_version is fish's.
     fish -lc 'nvm install $nvm_default_version' || note "could not install Node; run 'nvm install' later"
 
@@ -447,3 +451,8 @@ esac
 
 step "Done"
 note "log out and back in: the groups, the shell and the session start fresh then"
+if [[ $(uname -s) == Darwin ]]; then
+    note "allow Rift and Quickshell under Privacy & Security, Accessibility"
+    [[ -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ]] ||
+        note "turn on 1Password's SSH agent and CLI integration, then run this again for the work checkout"
+fi
