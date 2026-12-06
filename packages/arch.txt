@@ -22,7 +22,6 @@ exfatprogs
 eza
 fastfetch
 fd
-felix-rs
 fish
 flatpak
 fwupd
