@@ -26,7 +26,6 @@ type UIColors struct {
 	Warning            string `toml:"warning"`
 	Error              string `toml:"error"`
 	SelectedForeground string `toml:"selected_foreground"`
-	// The selected row's background; the accent when not given.
 	SelectedBackground string `toml:"selected_background"`
 }
 

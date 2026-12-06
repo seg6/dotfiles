@@ -1,7 +1,4 @@
 #!/usr/bin/env sh
-# Which colour scheme everything wears. `schemes` (tools/cli) writes them all
-# out whole on every `dot switch`; this moves the link to one of them and tells
-# what is running to read its colours again. A program not running is skipped.
 set -eu
 
 here=${XDG_CONFIG_HOME:-"$HOME/.config"}/dotfiles
@@ -23,7 +20,6 @@ worn() {
     basename "$(readlink "$here/current")"
 }
 
-# The scheme before or after the one worn, going round.
 beside() {
     names | awk -v worn="$(worn)" -v step="$1" '
         { all[NR] = $0; if ($0 == worn) at = NR }
@@ -58,11 +54,8 @@ was=$(cat "$here/current/mode" 2>/dev/null || true)
 
 ln -sfn "schemes/$name" "$here/current"
 
-# The terminal, the editor and the multiplexer each read their colours again.
 pkill -USR1 -x 'kitty|\.kitty-wrapped' 2>/dev/null || true
 pkill -USR1 -x hx 2>/dev/null || true
-# Every fish has a handler on this variable; each takes the new colours at its
-# next prompt.
 if command -v fish >/dev/null 2>&1; then
     # shellcheck disable=SC2016 # $argv is fish's, not this shell's.
     fish -c 'set -U dotfiles_scheme $argv[1]' "$name" || true
@@ -71,8 +64,6 @@ if tmux has-session 2>/dev/null; then
     tmux source-file "${XDG_CONFIG_HOME:-"$HOME/.config"}/tmux/tmux.conf" || true
 fi
 
-# The shell reads its palette again and puts its face back on, which reloads
-# the compositor. Without the shell, the compositor is reloaded here.
 if command -v qs >/dev/null 2>&1; then
     quickshell=qs
 else
@@ -87,8 +78,6 @@ if ! said=$("$quickshell" ipc -c folio call shell scheme "$name" 2>&1) || [ -n "
     fi
 fi
 
-# What the system tells applications: GTK's theme and light or dark on Linux,
-# the appearance on the Mac.
 case $(uname) in
     Linux)
         if command -v gsettings >/dev/null 2>&1; then
@@ -106,8 +95,6 @@ case $(uname) in
         if [ "$mode" != "$was" ]; then
             systemctl --user try-restart desktop-shell.service hex.service 2>/dev/null || true
         fi
-        # Spotify, once `dot spotify` has set Spicetify up; it shows the new
-        # colours when it next reloads (ctrl+r).
         if command -v spicetify >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/spicetify/config-xpui.ini" ]; then
             spicetify -q refresh >/dev/null 2>&1 || true
         fi

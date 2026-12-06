@@ -1,8 +1,6 @@
 #!/usr/bin/env bash
-# brightness up|down [step]: a screen with a backlight (a laptop's) through
-# brightnessctl; else the monitor itself, over its cable, through ddcutil.
-# One change at a time: the monitor's line is slow, and a key held down
-# would pile them up.
+# One change at a time: the monitor's DDC line is slow, and a held key would
+# pile them up.
 set -euo pipefail
 
 direction=${1:-}

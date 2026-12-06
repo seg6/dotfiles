@@ -1,6 +1,3 @@
-// schemes writes every colour scheme of theme/schemes.toml out whole, under
-// ~/.config/dotfiles/schemes. `dot switch` runs it; `scheme NAME` then
-// changes which one is worn.
 package main
 
 import (

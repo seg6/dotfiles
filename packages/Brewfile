@@ -1,4 +1,3 @@
-# Every Mac. `dot add <name> brew` or `dot add <name> cask` puts a line here.
 tap "acsandmann/tap"
 
 brew "bat"

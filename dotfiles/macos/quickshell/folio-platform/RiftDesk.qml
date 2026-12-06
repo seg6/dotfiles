@@ -3,8 +3,6 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Macos
 
-// The desks as Rift keeps them. Rift tells of every change as it makes it and
-// answers with all of its desks and their windows at once.
 QtObject {
     id: via
     signal changed
@@ -92,7 +90,6 @@ QtObject {
         focusedOutput = output;
         changed();
     }
-    // What an event says by itself is shown at once; the answer that follows confirms it.
     function foretell(event): void {
         if (event.type === "workspace_changed") {
             const screen = displays[event.display_uuid] ?? "";
@@ -185,10 +182,8 @@ QtObject {
                 }
                 if (via.kept.includes(event.type))
                     via.keep.restart();
-                // How a desk is laid out inside is nothing the shell shows.
                 if (via.quiet.includes(event.type))
                     return;
-                // What the event moved is about to move on screen too.
                 if (typeof ToplevelManager.expectChange === "function")
                     ToplevelManager.expectChange();
                 if (via.foretell(event))

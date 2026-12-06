@@ -3,7 +3,6 @@ import QtQuick
 import Quickshell
 import ".."
 
-// The desks and windows, as Hyprland has them (HyprDesk).
 DeskState {
     id: desktop
     windowCorner: 10

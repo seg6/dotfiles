@@ -10,13 +10,11 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// Output is one file of a scheme's folder.
 type Output struct {
 	Data       []byte
 	Executable bool
 }
 
-// Files is everything one scheme's folder holds, by path within it.
 func Files(s Scheme, spotifyCSS string) (map[string]Output, error) {
 	files := map[string]Output{}
 	text := func(name, content string) { files[name] = Output{Data: []byte(content)} }
@@ -67,7 +65,6 @@ func encodeTOML(value any) ([]byte, error) {
 	return buffer.Bytes(), err
 }
 
-// sorted runs over a map's keys in order.
 func sorted[V any](m map[string]V, each func(key string, value V)) {
 	keys := make([]string, 0, len(m))
 	for key := range m {
@@ -90,8 +87,6 @@ func kitty(s Scheme) string {
 	}
 	fmt.Fprintf(&b, "\nactive_tab_foreground %s\nactive_tab_background %s\ninactive_tab_foreground %s\ninactive_tab_background %s\n",
 		s.C("fg"), s.C("bg"), s.C("dim"), s.C("bg"))
-	// What is selected is gone over with the orange marker; the tab in use
-	// with the purple.
 	if s.Tinted() {
 		fmt.Fprintf(&b, "\nselection_background %s\nselection_foreground %s\nurl_color %s\nactive_tab_foreground %s\nactive_tab_background %s\n",
 			s.On("orange").Wash, s.On("orange").Ink, s.On("blue").Ink, s.On("purple").Ink, s.On("purple").Wash)
@@ -105,8 +100,6 @@ func tmux(s Scheme) string {
 		fmt.Fprintf(&b, "set -g @%s \"%s\"\n", role, s.C(role))
 	}
 	on := func(hue string) string { return "fg=" + s.On(hue).Ink + ",bg=" + s.On(hue).Wash }
-	// A tinted scheme marks as a pen would, a cell of room each side; the
-	// others underline and turn over, as they always have.
 	marks := map[string]string{
 		"pad":           "",
 		"here_style":    "fg=" + s.C("fg") + ",bg=default,underscore",
@@ -147,10 +140,7 @@ func wsTheme(s Scheme) map[string]any {
 	return map[string]any{"ui": map[string]any{"colors": colors}}
 }
 
-// fzf reads this each time it starts. Its own colours are for a dark
-// terminal; these follow the scheme.
 func fzf(s Scheme) string {
-	// On a tinted scheme the match is only bolder, and the line chosen sits on a wash.
 	hl, chosen := s.C("red"), s.C("surface")
 	if s.Tinted() {
 		hl, chosen = s.C("fg")+":bold:underline", s.On("purple").Wash
@@ -162,12 +152,8 @@ func fzf(s Scheme) string {
 	}, ",") + "\n"
 }
 
-// The prompt's parts that a tinted scheme marks.
 var promptParts = []string{"status", "ssh", "dir", "branch", "mode_insert", "mode_normal"}
 
-// The command line's colours. A scheme with tints marks it as Helix marks
-// code; the others keep fish's own. `scheme` sets dotfiles_scheme, and every
-// fish reads this again when it changes.
 func fish(s Scheme) string {
 	if !s.Tinted() {
 		marks := make([]string, len(promptParts))
@@ -218,7 +204,6 @@ func fish(s Scheme) string {
 	return b.String()
 }
 
-// The lock screen for when the shell, which has its own, is not running.
 func lock(s Scheme) string {
 	flags := map[string]string{
 		"":             s.C("bg"),
@@ -249,7 +234,6 @@ func lock(s Scheme) string {
 	return strings.Join(parts, " ")
 }
 
-// Hyprland's share of the scheme, a Lua file its config requires.
 func hypr(s Scheme) string {
 	// Hyprland dims only toward black, so the paper of a light scheme is
 	// dimmed less, or it turns grey.
@@ -279,8 +263,6 @@ hl.config({
 `, bare(s.Line), bare(s.C("surface_alt")), dim, shadow, shadowInactive, bare(s.C("bg")))
 }
 
-// Folio's palette. The tints ride along under their own key, for the marker
-// strokes.
 func folioColors(s Scheme) ([]byte, error) {
 	colors := map[string]any{}
 	for role, value := range s.Colors {

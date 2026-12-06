@@ -6,8 +6,6 @@ import (
 	"strings"
 )
 
-// The Folio icon theme: folders drawn in the scheme, everything else
-// Papirus's. ~/.local/share/icons/Folio leads to the worn scheme's copy.
 const iconIndex = `[Icon Theme]
 Name=Folio
 Comment=Folio folders and Papirus desktop icons
@@ -22,7 +20,6 @@ MaxSize=256
 Context=Places
 `
 
-// Each folder is the same shape with a mark of its own cut into it.
 var folderMarks = map[string]string{
 	"folder":           "",
 	"user-home":        `<path d="m15 29 7-6 7 6v8H15z"/>`,
@@ -55,8 +52,7 @@ func icons(s Scheme) map[string]string {
 	return files
 }
 
-// Spotify, restyled by Spicetify: ~/.config/spicetify/Themes/Folio leads to
-// the worn scheme's copy. The stylesheet names palette roles as {{role}}.
+// The stylesheet names palette roles as {{role}}.
 func spotify(s Scheme, stylesheet string) (string, error) {
 	roles := map[string]string{"edge": s.C("surface_alt"), "ink": s.C("surface_alt")}
 	for role, value := range s.Colors {

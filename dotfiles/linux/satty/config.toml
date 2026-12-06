@@ -1,5 +1,3 @@
-# Satty, for a screenshot to mark up (super shift s). Enter copies it and
-# closes; ctrl s keeps it with the others.
 [general]
 output-filename = "~/pictures/screenshots/%Y%m%d_%H%M%S.png"
 copy-command = "wl-copy"

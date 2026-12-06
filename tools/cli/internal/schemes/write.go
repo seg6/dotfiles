@@ -9,7 +9,6 @@ import (
 	"strings"
 )
 
-// Paths says where things are read from and written to.
 type Paths struct {
 	Repo       string // the checkout: theme/schemes.toml, dotfiles/common/theme/spotify.css
 	ConfigHome string // ~/.config
@@ -18,9 +17,6 @@ type Paths struct {
 
 func (p Paths) here() string { return filepath.Join(p.ConfigHome, "dotfiles") }
 
-// Write writes every scheme into a fresh folder, puts it in place of the old
-// one at once, and makes sure a scheme is worn and the links that lead into
-// the worn one are there. It returns the scheme worn.
 func Write(p Paths) (string, error) {
 	file, err := Load(filepath.Join(p.Repo, "theme/schemes.toml"))
 	if err != nil {
@@ -96,7 +92,6 @@ func Write(p Paths) (string, error) {
 	}
 	os.RemoveAll(old)
 
-	// Worn from the first run on; and again if the one worn is gone.
 	current := filepath.Join(here, "current")
 	worn := ""
 	if link, err := os.Readlink(current); err == nil && exists(current) {
@@ -109,8 +104,6 @@ func Write(p Paths) (string, error) {
 		}
 	}
 
-	// Each program's config reads its colours from a place of its own; that
-	// place leads to the file of the worn scheme.
 	for link, to := range Links(p) {
 		if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
 			return "", err
@@ -122,8 +115,6 @@ func Write(p Paths) (string, error) {
 	return worn, nil
 }
 
-// Links is every link into the worn scheme: where a program reads, and what
-// of the scheme it reads there.
 func Links(p Paths) map[string]string {
 	current := filepath.Join(p.here(), "current")
 	config := func(path string) string { return filepath.Join(p.ConfigHome, path) }
@@ -162,7 +153,6 @@ func relink(path, target string) error {
 	return os.Symlink(target, path)
 }
 
-// Default paths, from the environment.
 func DefaultPaths() (Paths, error) {
 	home, err := os.UserHomeDir()
 	if err != nil {

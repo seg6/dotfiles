@@ -1,4 +1,3 @@
-# Every day; a day the machine was off is made up at the next start.
 [Unit]
 Description=Back up the home folder every day
 

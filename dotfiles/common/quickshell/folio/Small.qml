@@ -5,7 +5,6 @@ Text {
     property var screen
     property bool link: false
     property bool lit: true
-    // A hue to go over the word with, on a scheme with marker pens.
     property string mark: ""
     readonly property bool hovered: hover.containsMouse
     signal pressed(var event)

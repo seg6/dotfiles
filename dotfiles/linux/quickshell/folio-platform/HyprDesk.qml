@@ -3,15 +3,11 @@ import Quickshell
 import Quickshell.Hyprland
 import ".."
 
-// The desks and windows as Hyprland has them. What it reads goes into the desk
-// state it is given.
 QtObject {
     id: hypr
     required property DeskState desk
-    // Special workspaces (the scratchpad) are no desks.
     readonly property var workspaces: Hyprland.workspaces.values.filter(w => w.id > 0)
     readonly property string focusedOutput: Hyprland.focusedMonitor?.name ?? ""
-    // Hyprland's dispatchers are Lua; names go in as string literals.
     function dispatch(code: string): void {
         Hyprland.dispatch(code);
     }
@@ -67,13 +63,10 @@ QtObject {
                 title: String(toplevel.title || ipc.title || ""),
                 workspace: workspace,
                 focused: lit,
-                // A floating window leaves the desk behind it to be seen.
                 floating: !!ipc.floating,
                 urgent: !!toplevel.urgent,
                 order: ipc.focusHistoryID ?? 1e9
             });
-            // The ring goes round the border too, not only what the window
-            // draws.
             if (lit && ipc.at && ipc.size) {
                 const border = 1;
                 inFocus = {
@@ -86,7 +79,6 @@ QtObject {
                 };
             }
         }
-        // Most recently used first.
         windows.sort((a, b) => a.order - b.order);
         for (const window of windows)
             delete window.order;
@@ -113,8 +105,6 @@ QtObject {
     }
     property Connections events: Connections {
         target: Hyprland
-        // Which desk each monitor shows is known the moment the event is: it
-        // is read at once, and the windows once the list is back.
         function onRawEvent(event): void {
             if (event.name === "activewindowv2")
                 hypr.active = event.data ? "0x" + event.data.replace(/^0x/, "") : "";

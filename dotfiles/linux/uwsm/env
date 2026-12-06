@@ -1,4 +1,3 @@
-# What uwsm sets for every Wayland session it starts, before the compositor.
 export XCURSOR_THEME=Adwaita
 export XCURSOR_SIZE=24
 # GTK opens files through the portal too, so its picker is the terminal's.

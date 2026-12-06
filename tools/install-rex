@@ -1,9 +1,4 @@
 #!/usr/bin/env bash
-# Rex on the Mac, which its maker builds but packages for no Mac package
-# manager. Its stable channel names the current build, with its checksum, in
-# the sources.json of the channel's Nix tarball; that build goes into
-# ~/.local/bin. Run again to update: it does nothing when the version is there.
-# On Linux, Rex comes from its maker's pacman repository instead (bootstrap).
 
 set -euo pipefail
 

@@ -1,14 +1,4 @@
 #!/usr/bin/env bash
-# Makes a machine this repository's: its packages, its system, its home. Run
-# it from the checkout, as yourself, on a fresh CachyOS or macOS install; it is
-# safe to run again whenever something here changes that `dot switch` does
-# not cover (packages, services, the system files).
-#
-#   git clone git@github.com:seg6/dotfiles ~/workspace/personal/dotfiles
-#   ~/workspace/personal/dotfiles/bootstrap
-#
-# What the machine is called picks what it gets: packages/<host>.txt,
-# system/<host>, the <host> package in .dotter/global.toml.
 
 set -euo pipefail
 
@@ -25,7 +15,6 @@ fi
 step() { printf '\n\033[1m==> %s\033[0m\n' "$*"; }
 note() { printf '    %s\n' "$*"; }
 
-# A list's names, without its comments.
 names() {
     local list
     for list in "$@"; do
@@ -34,14 +23,10 @@ names() {
     return 0
 }
 
-# ---------------------------------------------------------------- Linux
-
 linux_packages() {
     step "Packages"
     mapfile -t repo < <(names packages/arch.txt)
     mapfile -t aur < <(names packages/aur.txt)
-    # A machine's own list mixes both: whatever the repositories have comes
-    # from them, the rest from the AUR.
     local name
     while read -r name; do
         if pacman -Si "$name" >/dev/null 2>&1; then repo+=("$name"); else aur+=("$name"); fi
@@ -50,7 +35,6 @@ linux_packages() {
     sudo pacman -Syu --needed --noconfirm base-devel paru "${repo[@]}"
     paru -S --needed --noconfirm "${aur[@]}"
 
-    # Rex, from its maker's repository, which its installer adds to pacman.
     if ! command -v rex >/dev/null 2>&1; then
         curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
     fi
@@ -69,14 +53,11 @@ linux_system() {
     # 1Password reads its list of allowed browsers only when no one but root
     # can change it.
     sudo chmod 755 /etc/1password/custom_allowed_browsers
-    # smartd runs it, as root, when a drive reports trouble.
     sudo chmod 755 /usr/local/bin/smart-notify
     sudo sysctl --system >/dev/null
     sudo udevadm control --reload
     sudo udevadm trigger --subsystem-match=block
 
-    # Volumes a machine names in its tree mount on first use: each automount
-    # among the units just put in place is started.
     sudo systemctl daemon-reload
     local unit
     for unit in system/linux/etc/systemd/system/*.automount "system/$HOST"/etc/systemd/system/*.automount; do
@@ -100,16 +81,12 @@ linux_system() {
         getent group "$group" >/dev/null && sudo usermod -aG "$group" "$USER"
     done
 
-    # A btrfs root is snapshotted before and after every pacman transaction
-    # (snap-pac), to roll back an update that went wrong. No hourly timeline:
-    # only those pairs, the last twenty kept.
     if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
         sudo snapper -c root create-config /
         sudo snapper -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10
         note "snapper: root"
     fi
     sudo systemctl enable --now snapper-cleanup.timer
-    # And read through once a month, to find what has quietly gone bad.
     [[ $(findmnt -no FSTYPE /) == btrfs ]] && sudo systemctl enable --now btrfs-scrub@-.timer
 
     install -d -m 700 ~/.ssh
@@ -119,7 +96,6 @@ linux_system() {
     fi
 }
 
-# ilo ships only as a Flatpak, from its own repository, and updates itself.
 linux_browser() {
     step "ilo"
     sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -164,20 +140,14 @@ EOF
 }
 
 linux_after() {
-    # What the shell writes and the configs include: seeded, never linked.
     [[ -e ~/.config/hypr/face.lua ]] || install -D -m 644 /dev/null ~/.config/hypr/face.lua
 
-    # The volumes that mount on first use, in the file manager's sidebar. The
-    # file is the file manager's own to change, so lines are only added.
     local bookmarks=~/.config/gtk-3.0/bookmarks mount
     for mount in /mnt/*; do
         [[ -d $mount ]] || continue
         grep -qs "^file://$mount " "$bookmarks" || printf 'file://%s %s\n' "$mount" "${mount#/mnt/}" >>"$bookmarks"
     done
 
-    # The home's folders in lower case, as user-dirs.dirs names them. A folder
-    # of the old name is renamed; one that would land on a folder already
-    # there is left for you to merge.
     local old new
     while read -r old new; do
         if [[ -d ~/$old && ! -L ~/$old ]]; then
@@ -200,15 +170,9 @@ Templates templates
 Videos videos
 EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
-    # The shell and the night light come up with the graphical session, which
-    # uwsm starts with Hyprland.
     systemctl --user enable desktop-shell.service hyprsunset.service
-    # Hex, the dictation, waits in the background from login; its keys are
-    # in hyprland.lua.
     systemctl --user enable hex.service
 
-    # The nightly backup, where the machine has a disk for it: its password
-    # comes from 1Password once, and the repository is made on first run.
     if [[ -e ~/.config/systemd/user/backup.timer ]]; then
         if [[ ! -s ~/.config/restic/password ]]; then
             install -d -m 700 ~/.config/restic
@@ -225,8 +189,6 @@ EOF
     gsettings set org.gnome.desktop.interface cursor-theme Adwaita || true
 }
 
-# ---------------------------------------------------------------- macOS
-
 mac_packages() {
     step "Packages"
     if ! command -v brew >/dev/null 2>&1; then
@@ -240,7 +202,6 @@ mac_packages() {
     PATH=$(brew --prefix rustup)/bin:$PATH
     brew bundle --file=packages/Brewfile
     [[ -f packages/Brewfile.$HOST ]] && brew bundle --file="packages/Brewfile.$HOST"
-    # Rex, which no Mac package manager carries: its own build, checked.
     tools/install-rex
 }
 
@@ -253,7 +214,6 @@ mac_system() {
         ln -sfn "$(brew --prefix)/opt/rift/Rift.app" /Applications/Rift.app
     fi
 
-    # ilo updates itself, so it is fetched once and left to keep current.
     if [[ ! -d /Applications/ilo.app ]]; then
         step "ilo"
         local image volume
@@ -314,7 +274,6 @@ mac_signing_keychain() {
         /usr/bin/openssl pkcs12 -export -name "$SIGNER" -inkey "$scratch/key.pem" -in "$scratch/certificate.pem" \
             -out "$scratch/identity.p12" -passout pass:transfer
         security create-keychain -p "$(<"$password")" "$keychain"
-        # No timeout: it only ever unlocks to sign a build.
         security set-keychain-settings "$keychain"
         security unlock-keychain -p "$(<"$password")" "$keychain"
         security import "$scratch/identity.p12" -k "$keychain" -P transfer -T /usr/bin/codesign >/dev/null
@@ -364,10 +323,6 @@ mac_after() {
     done
 }
 
-# ---------------------------------------------------------------- both
-
-# The headline of the shell says where the machine is: the city its time zone
-# is named for.
 write_who() {
     local zone city
     zone=$(readlink /etc/localtime)
@@ -377,7 +332,6 @@ write_who() {
     printf '{"city":"%s","place":"%s"}\n' "$city" "$city" >~/.config/quickshell/folio/who.json
 }
 
-# The SSH agent is 1Password's, wherever it keeps its socket on this system.
 write_agent() {
     local socket=$1
     install -d -m 700 ~/.ssh/config.d
@@ -398,8 +352,6 @@ home() {
     printf '# Written by bootstrap for %s.\npackages = [%s]\n' "$HOST" "$packages" >.dotter/local.toml
     note "packages: $packages"
 
-    # Whole files where links are to go (a distribution's own fish config, say)
-    # are moved aside first, as name.before-dotfiles.
     local target
     while read -r target; do
         target=${target/#\~/$HOME}
@@ -428,7 +380,6 @@ home() {
     fish=$(command -v fish)
     grep -qxF "$fish" /etc/shells || printf '%s\n' "$fish" | sudo tee -a /etc/shells >/dev/null
     [[ $(basename "${SHELL:-}") == fish ]] || chsh -s "$fish"
-    # The plugins are named in fish_plugins; fisher keeps them.
     if ! fish -lc 'functions -q fisher'; then
         fish -lc 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source; fisher install jorgebucaran/fisher@4.4.8'
     fi
@@ -436,7 +387,6 @@ home() {
     # shellcheck disable=SC2016 # $nvm_default_version is fish's.
     fish -lc 'nvm install $nvm_default_version' || note "could not install Node; run 'nvm install' later"
 
-    # Rex's terminfo entry and ssh guard, for this account.
     if command -v rex >/dev/null 2>&1 || [[ -x ~/.local/bin/rex ]]; then
         PATH=~/.local/bin:$PATH rex terminfo setup || note "could not set up Rex's terminfo; run 'rex terminfo setup' later"
     fi

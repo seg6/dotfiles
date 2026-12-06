@@ -1,4 +1,3 @@
-# From the AUR, through paru, on every Linux machine.
 1password
 1password-cli
 anydesk-bin

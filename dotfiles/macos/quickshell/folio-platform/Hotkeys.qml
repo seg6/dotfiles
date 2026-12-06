@@ -3,8 +3,6 @@ import Quickshell
 import Quickshell.Macos
 import ".."
 
-// The shell's own shortcuts. Hyprland binds these on Linux; here the shell asks
-// macOS for them itself.
 Scope {
     GlobalShortcut {
         shortcut: "cmd+space"

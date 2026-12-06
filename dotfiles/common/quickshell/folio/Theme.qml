@@ -13,8 +13,6 @@ QtObject {
     readonly property color dim: colors.dim || "#8b877d"
     readonly property color faint: colors.surface_alt || "#343330"
     readonly property color signal: colors.red || "#ff4a2b"
-    // A scheme with tints has marker pens: for each hue a pale wash to go over
-    // a word with, and an ink for the word itself (Marker.qml).
     readonly property var tints: colors.tints ?? null
     readonly property bool tinted: tints !== null
     function wash(hue: string): color {
@@ -23,8 +21,6 @@ QtObject {
     function ink(hue: string): color {
         return tints?.[hue]?.ink ?? fg;
     }
-    // In colour, the pictures go from the ground through two of the scheme's
-    // hues to the ink, instead of from the ground straight to the ink.
     property bool colour: false
     function hue(name: string): color {
         return colors[name] || fg;
@@ -63,8 +59,6 @@ QtObject {
             }
         }
     }
-    // The colour schemes there are, each {name, mode}, and which is worn. The
-    // worn one is learnt when `scheme` changes it and says so over IPC.
     property var schemes: []
     property string scheme: ""
     property FileView schemesFile: FileView {

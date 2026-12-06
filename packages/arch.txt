@@ -1,5 +1,3 @@
-# From the CachyOS and Arch repositories, on every Linux machine. `dot add <name>`
-# puts a name here (or in aur.txt, if only the AUR has it); `dot rm <name>` takes it out.
 7zip
 adw-gtk-theme
 adwaita-fonts

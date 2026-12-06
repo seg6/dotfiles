@@ -146,7 +146,6 @@ Surface {
             screen: line.screen
             width: Math.min(implicitWidth, line.width * 0.5)
             elide: Text.ElideRight
-            // The summary is plain text; the body may be marked up (Logic.styled).
             textFormat: Text.StyledText
             text: line.note ? Logic.escaped(line.note.appName || "notice") + ": " + Logic.escaped(Logic.plain(line.note.summary)) + (line.note.body ? " — " + Logic.styled(line.note.body) : "") : ""
         }

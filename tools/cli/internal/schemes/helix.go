@@ -2,8 +2,6 @@ package schemes
 
 import "maps"
 
-// A Helix theme is a table of scopes. A value is a palette name, or a table
-// of fg, bg, modifiers and underline.
 type style = map[string]any
 
 func bold(fg, bg string) style {
@@ -20,7 +18,6 @@ func with(base style, extra style) style {
 	return out
 }
 
-// What every scheme's theme has: the editor around the code.
 func helixFrame() style {
 	return style{
 		"ui.background":          style{"bg": "bg"},
@@ -68,7 +65,6 @@ func helixFrame() style {
 	}
 }
 
-// Code marked by the colour of its letters, nearly all of them shades of one.
 func helixInked() style {
 	return style{
 		"comment":            style{"fg": "dim", "modifiers": []string{"italic"}},
@@ -101,8 +97,6 @@ func helixInked() style {
 	}
 }
 
-// Flatwhite's way: the letters stay the text colour, and what matters sits on
-// a wash of its hue. Names and calls are only bolder.
 func helixTinted() style {
 	on := func(hue string) style { return style{"fg": hue + "_ink", "bg": hue + "_wash"} }
 	return style{
@@ -131,9 +125,6 @@ func helixTinted() style {
 		"markup.quote":      on("teal"),
 		"markup.list":       on("purple"),
 
-		// The frame as Flatwhite draws it: the gutter a band of its own, the
-		// cursor and the statusline the text colour turned over, the modes on
-		// a wash.
 		"ui.text.focus":          style{"fg": "fg", "modifiers": []string{"bold"}},
 		"ui.gutter":              style{"bg": "surface"},
 		"ui.linenr":              style{"fg": "dim", "bg": "surface"},
@@ -146,21 +137,19 @@ func helixTinted() style {
 		"ui.statusline.insert":   bold("purple_ink", "purple_wash"),
 		"ui.statusline.select":   bold("teal_ink", "teal_wash"),
 		"ui.menu.selected":       bold("purple_ink", "purple_wash"),
-		// What is selected is gone over with the orange marker.
-		"ui.selection":          on("orange"),
-		"ui.selection.primary":  on("orange"),
-		"ui.virtual.ruler":      style{"bg": "surface"},
-		"ui.virtual.whitespace": "surface_alt",
-		"ui.virtual.jump-label": bold("orange_ink", "orange_wash"),
-		"diff.delta":            "yellow",
-		"warning":               on("orange"),
-		"info":                  on("orange"),
-		"diagnostic.warning":    curl("yellow"),
-		"diagnostic.info":       curl("yellow"),
+		"ui.selection":           on("orange"),
+		"ui.selection.primary":   on("orange"),
+		"ui.virtual.ruler":       style{"bg": "surface"},
+		"ui.virtual.whitespace":  "surface_alt",
+		"ui.virtual.jump-label":  bold("orange_ink", "orange_wash"),
+		"diff.delta":             "yellow",
+		"warning":                on("orange"),
+		"info":                   on("orange"),
+		"diagnostic.warning":     curl("yellow"),
+		"diagnostic.info":        curl("yellow"),
 	}
 }
 
-// helixTheme is the scheme's theme, or the bundled one it names.
 func helixTheme(s Scheme) style {
 	if s.Helix != "" {
 		return style{"inherits": s.Helix}

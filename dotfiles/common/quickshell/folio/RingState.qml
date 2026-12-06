@@ -16,7 +16,6 @@ QtObject {
     property real travel: 1
     property real bloom: 1
     property real time: 0
-    // What the dots in flight are drawn from: how many, from where to where, and what makes this flight unlike the last.
     property var flight: null
     readonly property real nowGain: (doing === "flock" ? ease(ramp(0.72, 1, travel)) : (doing === "gather" ? ease(ramp(0.5, 1, travel)) : (doing === "out" ? 0 : 1))) * bloom
     readonly property real wasGain: doing === "flock" ? 1 - ease(ramp(0, 0.3, travel)) : (doing === "out" ? 1 - ease(travel) : 0)
@@ -62,7 +61,6 @@ QtObject {
         const nx = clamp(ax, b.x, b.x + b.width), ny = clamp(ay, b.y, b.y + b.height);
         const sa = whereOn(ax, ay, a), sb = whereOn(nx, ny, b);
         const ra = 2 * (a.width + a.height), rb = 2 * (b.width + b.height);
-        // The dot with furthest to go sets off last; look round the window they leave for how far that is.
         let far = 1;
         for (let i = 0; i < 64; i++) {
             const from = edge(sa + (i / 64 - 0.5) * ra, a, 3.5);

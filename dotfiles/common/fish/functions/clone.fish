@@ -1,7 +1,5 @@
-# `clone OWNER/REPO` clones from GitHub through the `seg6` SSH host. Another
-# config can add prefixes of its own to clone_prefixes, as pairs of a prefix
-# and where its repositories are: with `work host:Org` there, `clone work/REPO`
-# clones host:Org/REPO.
+# Another config can add pairs of a prefix and where its repositories are to
+# clone_prefixes: with `work host:Org` there, `clone work/REPO` clones host:Org/REPO.
 function clone --description "Clone a git repository"
     if test (count $argv) -lt 1
         echo "usage: clone OWNER/REPO [git-clone-options]" >&2

@@ -1,5 +1,3 @@
-# The desk only: its processor, its NVIDIA card and what is used there.
-# Repository and AUR names alike; whichever has it installs it.
 amd-ucode
 discord
 lib32-nvidia-utils

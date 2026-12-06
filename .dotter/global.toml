@@ -1,12 +1,3 @@
-# What dotter links where. A machine picks its packages in .dotter/local.toml,
-# which `bootstrap` writes and git ignores: common, then linux or macos, then
-# the machine's own (workstation) when there is one.
-#
-# Every file is linked, not copied, so an edit in the checkout is live at once.
-# A folder maps to a folder: each file in it is linked on its own, and a new
-# file needs `dot switch`. What leads into the worn colour scheme is linked by
-# `schemes` instead (tools/cli/internal/schemes/write.go), after each deploy.
-
 [settings]
 default_target_type = "symbolic"
 

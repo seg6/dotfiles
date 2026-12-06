@@ -6,7 +6,6 @@ import (
 	"strings"
 )
 
-// "#rrggbb" as "r, g, b", for rgba().
 func rgb(hex string) string {
 	parts := make([]string, 3)
 	for i := range parts {
@@ -16,7 +15,6 @@ func rgb(hex string) string {
 	return strings.Join(parts, ", ")
 }
 
-// adw-gtk3 recoloured: GTK 3's named colours, which GTK 4 reads as well.
 func gtkDefine(s Scheme) string {
 	c := s.C
 	shade := "rgba(0, 0, 0, 0.20)"
@@ -111,9 +109,6 @@ func gtkProperties(s Scheme) string {
 	return b.String()
 }
 
-// A tinted scheme marks what matters as a pen would: what is chosen sits on
-// the purple wash, what is selected under the orange marker, and a heading on
-// a stroke across the lower part of its letters.
 func gtkMarked(s Scheme) string {
 	if !s.Tinted() {
 		return ""
@@ -145,7 +140,6 @@ label selection {
 `, purple.Wash, purple.Ink, orange.Wash, orange.Ink)
 }
 
-// libadwaita reads the accent from these as well.
 func gtkMarkedRoot(s Scheme) string {
 	if !s.Tinted() {
 		return ""

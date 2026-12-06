@@ -7,9 +7,6 @@ import (
 	"testing"
 )
 
-// The files each scheme is written as, kept in testdata: checked against what
-// Nix wrote when the schemes moved here. `go test ./internal/schemes -update`
-// writes them again after a change meant to alter them.
 var update = flag.Bool("update", false, "write testdata from what is generated now")
 
 func TestFiles(t *testing.T) {
@@ -47,8 +44,6 @@ func TestFiles(t *testing.T) {
 	}
 }
 
-// The checkout's schemes are the ones under test, so the test says so when
-// they drift apart.
 func TestTestdataIsTheRepo(t *testing.T) {
 	for _, pair := range [][2]string{
 		{"testdata/schemes.toml", "../../../../theme/schemes.toml"},

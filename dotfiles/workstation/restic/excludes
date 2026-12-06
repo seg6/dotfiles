@@ -1,8 +1,3 @@
-# What the nightly backup leaves out: whatever can be downloaded or built
-# again, and what changes too fast to be worth keeping. A pattern with no
-# slash is a name, matched anywhere.
-
-# Caches, and the trash.
 /home/*/.cache
 /home/*/.local/share/Trash
 /home/*/.var/app/*/cache
@@ -14,19 +9,16 @@ GrShaderCache
 ShaderCache
 CacheStorage
 
-# Games, and models for AI and dictation: large, and downloaded again.
 /home/*/.local/share/Steam
 /home/*/.local/share/hex/models
 /home/*/.ollama/models
 /home/*/.lmstudio/models
 
-# Programs that install and update themselves.
 /home/*/.config/Claude/claude-code
 /home/*/.config/discord/app-*
 /home/*/.local/share/spotify-launcher/install
 /home/*/.local/share/containers
 
-# Toolchains and package stores.
 /home/*/.rustup
 /home/*/.cargo/registry
 /home/*/.cargo/git
@@ -37,7 +29,6 @@ CacheStorage
 /home/*/.local/share/pnpm/store
 /home/*/.local/share/pnpm/package-manager-store
 
-# What a project builds or installs for itself.
 node_modules
 target
 .direnv

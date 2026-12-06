@@ -1,14 +1,8 @@
--- Hyprland: the desk's keys, gaps, borders and rules. uwsm starts
--- it (ly's "Hyprland (uwsm-managed)"), and with it graphical-session.target,
--- which the shell and the rest of the session hang on.
-
 local mod = "SUPER"
 local term = "kitty"
 local menu = "desktop-menu"
 local browser = "flatpak run app.ilo.browser"
 
--- Started from here, but in units of their own, so restarting Hyprland's
--- config does not take them down.
 local function app(command)
     return "uwsm app -- " .. command
 end
@@ -16,7 +10,6 @@ end
 hl.on("hyprland.start", function()
     hl.exec_cmd("uwsm finalize HYPRLAND_INSTANCE_SIGNATURE XDG_CURRENT_DESKTOP")
     hl.exec_cmd(app("wl-paste --watch cliphist store"))
-    -- What was copied stays copied when the window it came from closes.
     hl.exec_cmd(app("wl-clip-persist --clipboard regular"))
     hl.exec_cmd(app("nm-applet"))
     hl.exec_cmd(app("blueman-applet"))
@@ -24,35 +17,22 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(app("polkit-agent"))
 end)
 
----------------------------------------------------------------- outputs
-
--- Any screen at its best; a machine names its own in machine.lua.
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
 
----------------------------------------------------------------- permissions
-
--- Only these may read the screen: the region and window shots, the colour
--- picker, the window recorder, and the portal, which asks before any
--- application shares the screen. Anything else that tries is asked about
--- first, and no plugin loads. Read once, when Hyprland starts.
+-- Read once, when Hyprland starts.
 hl.config({ ecosystem = { enforce_permissions = true } })
 for _, binary in ipairs({ "/usr/bin/grim", "/usr/bin/hyprpicker", "/usr/bin/wf-recorder", "/usr/lib/xdg-desktop-portal-hyprland" }) do
     hl.permission({ binary = "^" .. binary .. "$", type = "screencopy", mode = "allow" })
 end
 hl.permission({ binary = ".*", type = "plugin", mode = "deny" })
 
----------------------------------------------------------------- look
-
 hl.config({
     general = {
-        -- 12 between windows (each side keeps 6), and at the edges the same 12
-        -- inside 36 more at the left and right.
         gaps_in = 6,
         gaps_out = { top = 12, right = 48, bottom = 12, left = 48 },
         border_size = 1,
         layout = "dwindle",
         resize_on_border = false,
-        -- Only where a game asks for it (the rules below).
         allow_tearing = true,
     },
     decoration = {
@@ -73,28 +53,29 @@ hl.config({
     animations = { enabled = true },
     dwindle = {
         preserve_split = true,
-        -- A new window opens to the right of, or below, the one in focus,
-        -- wherever the pointer is.
         force_split = 2,
     },
     misc = {
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
-        -- Variable refresh only while a game or video is fullscreen.
-        vrr = 2,
+        -- The driver reports DP-1 as not VRR-capable: Adaptive-Sync is off in
+        -- the monitor's own menu.
+        vrr = 0,
         focus_on_activate = true,
         enable_anr_dialog = false,
-        -- A picture or video opened from a terminal takes the terminal's
-        -- place, and gives it back when it closes.
         enable_swallow = true,
         swallow_regex = "^kitty$",
     },
     binds = {
         workspace_back_and_forth = true,
     },
+    render = {
+        -- Switching the monitor into HDR for a fullscreen video blanks it for a second
+        -- each way.
+        cm_auto_hdr = 0,
+    },
     cursor = {
-        -- The pointer stays where it is when the keyboard moves focus.
         no_warps = true,
     },
     ecosystem = {
@@ -106,12 +87,8 @@ hl.config({
     },
 })
 
--- Quick, and never floaty. Windows open from a little smaller and leave the
--- same way; desks slide past, the next in from its side, fading as they go.
--- The slide is over before the shell's ring has gathered round the window on
--- the new desk (it takes a third of a second to show), so they never part.
--- Moves stay short, as the ring flies straight to where a window ends up.
--- The shell's own surfaces stay still (the layer rule below).
+-- The workspace slide must finish before the shell's ring gathers (about a
+-- third of a second), or they part.
 hl.curve("out", { type = "bezier", points = { { 0.23, 1 }, { 0.32, 1 } } })
 hl.curve("in", { type = "bezier", points = { { 0.55, 0 }, { 1, 0.45 } } })
 hl.animation({ leaf = "global", enabled = true, speed = 2, bezier = "out" })
@@ -127,10 +104,7 @@ hl.animation({ leaf = "fadeLayers", enabled = false })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 2.5, bezier = "out", style = "slidefade 20%" })
 hl.animation({ leaf = "specialWorkspace", enabled = true, speed = 2, bezier = "out", style = "slidefadevert 12%" })
 
--- The shell is drawn as it is, without the compositor's say.
 hl.layer_rule({ name = "folio", match = { namespace = "^folio" }, no_anim = true })
-
----------------------------------------------------------------- input
 
 hl.config({
     input = {
@@ -139,12 +113,9 @@ hl.config({
         repeat_rate = 50,
         accel_profile = "flat",
         sensitivity = 0,
-        -- Focus goes where you click, not where the pointer passes.
         follow_mouse = 0,
     },
 })
-
----------------------------------------------------------------- keys
 
 local function bind(keys, dispatcher, options)
     hl.bind(keys, dispatcher, options)
@@ -168,7 +139,6 @@ end
 bind(mod .. " + SHIFT + minus", hl.dsp.window.move({ workspace = "special:scratch", follow = false }))
 bind(mod .. " + minus", hl.dsp.workspace.toggle_special("scratch"))
 
--- Where the next window opens: beside this one, or under it.
 bind(mod .. " + b", hl.dsp.layout("preselect r"))
 bind(mod .. " + v", hl.dsp.layout("preselect d"))
 bind(mod .. " + f", hl.dsp.window.fullscreen())
@@ -191,7 +161,6 @@ hl.define_submap("resize", function()
 end)
 bind(mod .. " + r", hl.dsp.submap("resize"))
 
--- Tabs back and forth in whatever has them, by the keys of the editor.
 exec("ALT + SHIFT + h", "wtype -M alt -M shift -k Left -m shift -m alt")
 exec("ALT + SHIFT + j", "wtype -M ctrl -k Tab -m ctrl")
 exec("ALT + SHIFT + k", "wtype -M ctrl -M shift -k Tab -m shift -m ctrl")
@@ -209,18 +178,12 @@ exec(mod .. " + slash", "desktop-menu keys")
 exec(mod .. " + t", "scheme next")
 exec(mod .. " + SHIFT + t", "desktop-menu colour")
 
--- A screenshot of a region straight to the folder; with shift, into Satty
--- first, to mark it up, save it there or copy it.
 local shots = "$HOME/pictures/screenshots"
 exec(mod .. " + s", "sh -c 'mkdir -p \"" .. shots .. "\" && grim -g \"$(slurp)\" \"" .. shots .. "/$(date +%Y%m%d_%H%M%S).png\"'")
 exec(mod .. " + SHIFT + s", "sh -c 'mkdir -p \"" .. shots .. "\" && grim -g \"$(slurp)\" - | satty --filename -'")
--- A colour from anywhere on the screen, copied as hex.
 exec(mod .. " + p", "hyprpicker --autocopy --format=hex")
 
--- Hex, the dictation: hold F9 and speak; when F9 comes up, what was said is
--- typed where the cursor is. F9 has no modifier, so none is held into the
--- paste, and the bind does not repeat, or holding it would start the
--- dictation over and over. super F9 throws the take away.
+-- Not repeating: holding F9 would start the dictation over and over.
 exec("F9", "hex dictation start")
 exec("F9", "hex dictation stop", { release = true })
 exec(mod .. " + F9", "hex dictation cancel")
@@ -237,14 +200,10 @@ exec("XF86AudioPlay", "playerctl play-pause", { locked = true })
 exec("XF86AudioNext", "playerctl next", { locked = true })
 exec("XF86AudioPrev", "playerctl previous", { locked = true })
 exec("XF86AudioStop", "playerctl stop", { locked = true })
--- The screen brighter or darker: the brightness keys, or super ] and [ on a
--- keyboard without them.
 exec("XF86MonBrightnessUp", "brightness up", { locked = true, repeating = true })
 exec("XF86MonBrightnessDown", "brightness down", { locked = true, repeating = true })
 exec(mod .. " + bracketright", "brightness up", { repeating = true })
 exec(mod .. " + bracketleft", "brightness down", { repeating = true })
-
----------------------------------------------------------------- windows
 
 local floating = {
     { class = "^pavucontrol$" },
@@ -263,21 +222,13 @@ hl.window_rule({ name = "file-chooser", match = { class = "^file-chooser$" }, si
 hl.window_rule({ name = "localsend", match = { class = "^LocalSend$" }, float = true, size = "800 600" })
 hl.window_rule({ name = "scrcpy", match = { class = "^scrcpy$" }, float = true, move = "monitor_w-window_w-48 72" })
 
--- Nothing goes idle under a fullscreen window.
 hl.window_rule({ name = "idle", match = { class = ".*" }, idle_inhibit = "fullscreen" })
 
--- Games may tear, for the lowest latency: Steam's, by their class, and
--- anything that says it is a game.
 hl.window_rule({ name = "steam-games", match = { class = "^steam_app_.*" }, immediate = true })
 hl.window_rule({ name = "games", match = { content = "game" }, immediate = true })
 
--- Ignore maximize requests: the layout decides.
 hl.window_rule({ name = "no-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 
----------------------------------------------------------------- the rest
-
--- The scheme's colours (schemes links it), the shell's face, and the
--- machine's own lines: each may be missing.
 for _, name in ipairs({ "theme", "face", "machine" }) do
     pcall(require, name)
 end

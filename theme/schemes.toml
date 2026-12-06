@@ -1,24 +1,12 @@
-# The colour schemes. Everything with a colour in it is written from these by
-# `schemes` (tools/cli/cmd/schemes), every scheme at once, into
-# ~/.config/dotfiles/schemes/<name>/; `scheme NAME` changes which one is worn,
-# with nothing rebuilt.
-#
-# A scheme has
-#   title   its full name, which the Ask shows and finds it by;
-#   mode    dark or light, for what asks the system (GTK, macOS);
-#   line    fg laid a third of the way toward bg, for window borders;
-#   helix   (optional) a theme bundled with Helix, worn whole in place of one
-#           written from the roles;
-#   colors  the roles, the same in every scheme;
-#   ansi    the terminal's sixteen;
-#   tints   (optional) a wash and an ink for each of five hues. A scheme with
-#           tints marks code the way Flatwhite does: most of it in the text
-#           colour, what matters on a pale ground of its hue.
-#
-# `default` is worn on a fresh machine.
+# title   full name, which the Ask shows and finds it by
+# mode    dark or light, for what asks the system (GTK, macOS)
+# line    fg a third of the way toward bg, for window borders
+# helix   (optional) a bundled Helix theme worn whole instead
+# colors  the roles, the same in every scheme
+# ansi    the terminal's sixteen
+# tints   (optional) a wash and an ink for each of five hues
 default = "mono"
 
-# The one there was first: black, bone and one red.
 [mono]
 title = "Mono"
 mode = "dark"
@@ -57,7 +45,6 @@ bright_magenta = "#d9d4c7"
 bright_cyan = "#e6e1d5"
 bright_white = "#ffffff"
 
-# Mono turned over: ink on paper, the same red.
 [paper]
 title = "Paper"
 mode = "light"
@@ -96,7 +83,6 @@ bright_magenta = "#5a574f"
 bright_cyan = "#504d46"
 bright_white = "#e6e2d8"
 
-# Flatwhite, after Dmitry Biletskyy's theme for Atom, which Helix carries too.
 [flatwhite]
 title = "Flatwhite"
 mode = "light"
@@ -142,8 +128,6 @@ teal = { ink = "#465953", wash = "#c9dad5" }
 blue = { ink = "#4c5361", wash = "#d3d8e3" }
 purple = { ink = "#614c61", wash = "#e2d3e2" }
 
-# Flatwhite's way of marking, after dark: the washes deepened, the inks
-# lightened, on roasted brown.
 [longblack]
 title = "Long Black"
 mode = "dark"
@@ -189,9 +173,6 @@ teal = { ink = "#c4e3d8", wash = "#1f3530" }
 blue = { ink = "#d3dcef", wash = "#262f42" }
 purple = { ink = "#ecd3ec", wash = "#3a2639" }
 
-# Protesilaos Stavrou's Modus Operandi, the tinted variant: black ink on
-# warm paper, every colour chosen to read at the highest contrast. Helix
-# wears its own port of it whole, not one written from these roles.
 [operandi]
 title = "Modus Operandi Tinted"
 mode = "light"
@@ -231,7 +212,6 @@ bright_magenta = "#531ab6"
 bright_cyan = "#005f5f"
 bright_white = "#c9b9b0"
 
-# Modus Vivendi, the tinted variant: Operandi's partner for the dark, white on deep blue-black.
 [vivendi]
 title = "Modus Vivendi Tinted"
 mode = "dark"
@@ -271,7 +251,6 @@ bright_magenta = "#f78fe7"
 bright_cyan = "#6ae4b9"
 bright_white = "#ffffff"
 
-# Catppuccin Mocha: soft pastels on dark blue-grey.
 [mocha]
 title = "Catppuccin Mocha"
 mode = "dark"
@@ -311,7 +290,6 @@ bright_magenta = "#f5c2e7"
 bright_cyan = "#94e2d5"
 bright_white = "#a6adc8"
 
-# Catppuccin Latte: Mocha's pastels, deepened, on milky white.
 [latte]
 title = "Catppuccin Latte"
 mode = "light"
@@ -351,7 +329,6 @@ bright_magenta = "#ea76cb"
 bright_cyan = "#179299"
 bright_white = "#bcc0cc"
 
-# Gruvbox: retro warm earth tones on brown-black.
 [gruvbox]
 title = "Gruvbox"
 mode = "dark"
@@ -391,7 +368,6 @@ bright_magenta = "#d3869b"
 bright_cyan = "#8ec07c"
 bright_white = "#ebdbb2"
 
-# Kanagawa: the colours of Hokusai's Great Wave, on ink.
 [kanagawa]
 title = "Kanagawa"
 mode = "dark"
@@ -431,7 +407,6 @@ bright_magenta = "#938aa9"
 bright_cyan = "#7aa89f"
 bright_white = "#dcd7ba"
 
-# Rosé Pine: muted rose, gold and foam on dusky violet.
 [rosepine]
 title = "Rosé Pine"
 mode = "dark"
@@ -471,7 +446,6 @@ bright_magenta = "#c4a7e7"
 bright_cyan = "#ebbcba"
 bright_white = "#e0def4"
 
-# Rosé Pine Dawn: the same, on warm morning paper.
 [dawn]
 title = "Rosé Pine Dawn"
 mode = "light"
@@ -511,7 +485,6 @@ bright_magenta = "#907aa9"
 bright_cyan = "#d7827e"
 bright_white = "#575279"
 
-# Tokyo Night: neon blues and violets on the night sky.
 [tokyonight]
 title = "Tokyo Night"
 mode = "dark"
@@ -551,7 +524,6 @@ bright_magenta = "#bb9af7"
 bright_cyan = "#7dcfff"
 bright_white = "#c0caf5"
 
-# Everforest: forest greens and soft parchment.
 [everforest]
 title = "Everforest"
 mode = "dark"

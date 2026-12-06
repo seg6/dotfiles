@@ -6,13 +6,7 @@ import Quickshell.Io
 QtObject {
     id: dress
     readonly property string config: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")
-    // What each face asks for. `hypr` is Lua written to hypr/face.lua, which
-    // hyprland.lua requires; a reload puts every setting back to what the
-    // config and the face say, the windows and desks already there included.
-    // `terminal` is a kitty theme laid over the terminal's own colours, or
-    // empty for none. Folio is what the configs themselves say. Both files are
-    // the shell's own to write: the configs include them, and nothing else
-    // puts them there.
+    // Both files are the shell's own to write; the configs include them.
     readonly property var asks: ({
             folio: {
                 hypr: [],

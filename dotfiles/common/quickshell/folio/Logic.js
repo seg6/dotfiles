@@ -2,9 +2,6 @@
 
 var numbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
-// A notification's text as plain words. The shell offers no markup, but some
-// senders (Blueman, for one) mark their bodies up anyway: the tags go, the
-// entities are read, and line breaks become spaces.
 function plain(text) {
     return String(text || "")
         .replace(/<br\s*\/?>/gi, " ")
@@ -15,7 +12,6 @@ function plain(text) {
         .trim();
 }
 
-// Plain text made safe to show as StyledText.
 function escaped(text) {
     return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 }
@@ -298,7 +294,6 @@ function ask(query, sources, now, limit) {
     });
     var found = rows.filter(function(r) { return isFinite(r.score); })
         .sort(function(a, b) { return a.score - b.score; });
-    // Asked for a scheme, every scheme that fits is listed, not the first few.
     var most = limit || 7;
     if (found.length > 0 && found[0].kind === "scheme") {
         most = Math.max(most, 14);

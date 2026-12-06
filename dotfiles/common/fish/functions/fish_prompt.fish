@@ -43,9 +43,6 @@ function fish_prompt
     set_color normal
 end
 
-# One part of the prompt. A tinted scheme sets fish_prompt_mark_<part> to the
-# colours of a marker stroke, and the part is written on it, a cell wider each
-# side; otherwise it is written plain, in the colour given.
 function __prompt_part --argument-names part plain text
     set -l mark fish_prompt_mark_$part
     if set -q $mark

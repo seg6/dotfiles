@@ -21,7 +21,6 @@ function trayTip(item) {
     return trayName(item) + (detail && detail.indexOf("<") === -1 ? " · " + detail : "");
 }
 
-// ISO 8601: weeks start on Monday and week 1 holds the year's first Thursday.
 function isoWeek(date) {
     var day = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
     day.setUTCDate(day.getUTCDate() + 4 - (day.getUTCDay() || 7));

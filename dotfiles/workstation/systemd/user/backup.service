@@ -1,7 +1,5 @@
-# The home folder, backed up to the sata disk with restic, encrypted. The
-# password is in 1Password ("restic: workstation backup"); bootstrap copies
-# it to ~/.config/restic/password. Kept: a week of days, a month of weeks,
-# a year of months.
+# The password is in 1Password ("restic: workstation backup"); bootstrap copies
+# it to ~/.config/restic/password.
 [Unit]
 Description=Back up the home folder to the sata disk
 ConditionPathExists=%h/.config/restic/password

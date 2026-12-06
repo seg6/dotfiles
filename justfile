@@ -1,7 +1,3 @@
-# What is done to these machines from the command line. `dot` runs these from
-# any directory (`dot switch`, `dot add ripgrep`); `just` does in this one.
-# Every recipe works on whichever machine runs it.
-
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 mac := if os() == "macos" { "true" } else { "" }
@@ -72,7 +68,6 @@ add name list="":
             echo "{{ name }} is already in packages/Brewfile" >&2; exit 1
         fi
         brew install $([[ $kind == cask ]] && echo --cask) '{{ name }}'
-        # After the last line of its kind, so the file keeps its sections.
         awk -v line="$kind \"{{ name }}\"" -v kind="$kind " '
             { lines[NR] = $0; if (index($0, kind) == 1) last = NR }
             END { for (i = 1; i <= NR; i++) { print lines[i]; if (i == last) print line } if (!last) print line }
@@ -93,7 +88,6 @@ add name list="":
     file=packages/$list.txt
     [[ -f $file ]] || { echo "the lists are: $(basename -s .txt packages/*.txt | tr '\n' ' ')" >&2; exit 1; }
     paru -S --needed '{{ name }}'
-    # The comment at the top stays; the names under it stay in order.
     awk '/^#/ && !body { print; next } { body = 1 }' "$file" > "$file.new"
     { grep -v '^#' "$file" | grep -v '^$' || true; echo '{{ name }}'; } | sort >> "$file.new"
     mv "$file.new" "$file"

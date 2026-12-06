@@ -8,7 +8,6 @@ fish_add_path -g ~/.local/bin ~/.cargo/bin
 set -gx EDITOR hx
 set -q DOTFILES; or set -gx DOTFILES ~/workspace/personal/dotfiles
 set -gx FZF_DEFAULT_OPTS_FILE ~/.config/dotfiles/current/fzf
-# The SSH keys stay in 1Password; its agent hands them out.
 switch (uname)
     case Darwin
         set -gx SSH_AUTH_SOCK ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
@@ -21,7 +20,6 @@ if status is-interactive
     # variable, set once, lets each machine change it.
     set -q nvm_default_version; or set -U nvm_default_version 26
 
-    # The worn scheme's colours, now and whenever `scheme` changes it.
     function __scheme_colours --on-variable dotfiles_scheme
         set -l file ~/.config/dotfiles/current/fish
         test -r $file; and source $file

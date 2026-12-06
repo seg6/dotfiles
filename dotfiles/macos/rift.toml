@@ -1,5 +1,4 @@
 [settings]
-# Windows are where they go at once.
 animate = false
 animation_duration = 0.24
 animation_fps = 0.0
@@ -58,8 +57,6 @@ enabled = false
 [settings.ui.stack_line]
 enabled = false
 
-# Three fingers across the trackpad go to the next or last desk that has
-# something on it, as they would between Spaces.
 [settings.gestures]
 enabled = true
 fingers = 3
@@ -90,8 +87,6 @@ prevent_wrapping = false
 reapply_app_rules_on_title_change = false
 workspace_names = ["1", "2", "3", "4", "5", "6", "7", "8", "9", "10"]
 
-# Desks 7 to 9 live on the laptop's own screen while another is plugged in,
-# and the rest on that other one.
 workspace_rules = [
 	{ workspace = 0, display = ["DELL U2724DE", "top"] },
 	{ workspace = 1, display = ["DELL U2724DE", "top"] },
@@ -119,10 +114,6 @@ app_rules = [
 send = "Meta + Shift"
 hold = "Meta + Ctrl"
 
-# The same keys as under Hyprland, with Command for its modifier. Where Command
-# and a key already mean something everywhere on macOS (copy, paste, find,
-# select all, reload), Control is held as well. Option is left alone: tmux
-# and the editor have it.
 [keys]
 "Meta + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
 "send + F" = { exec = ["/usr/bin/open", "-a", "ilo"] }

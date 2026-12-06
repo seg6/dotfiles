@@ -33,7 +33,6 @@ QtObject {
             Quickshell.execDetached(["/usr/bin/osascript", "-e", 'tell application "System Events" to ' + events[what]]);
     }
 
-    // Kept in memory only, and what a password manager marks as private never arrives.
     property var copied: []
     readonly property var clips: copied.map((text, index) => ({
                 id: String(index),

@@ -12,8 +12,6 @@
 	program = ~/.local/bin/op-ssh-sign
 
 [alias]
-	# diff, log -p and show, compared as code by its syntax rather than line
-	# by line (difftastic). Plain diff stays git's own, for patches and tools.
 	dft = -c diff.external=difft diff
 	dlog = -c diff.external=difft log -p --ext-diff
 	dshow = -c diff.external=difft show --ext-diff

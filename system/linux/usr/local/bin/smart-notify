@@ -1,6 +1,4 @@
 #!/bin/sh
-# smartd runs this, as root, when a drive reports trouble: whoever is logged
-# in is told on their desktop, and it goes to the journal too.
 logger -t smart-notify "${SMARTD_DEVICESTRING:-a drive}: ${SMARTD_MESSAGE:-trouble}"
 loginctl list-users --no-legend | while read -r _ user _; do
     systemd-run --quiet --machine="$user@.host" --user --collect \

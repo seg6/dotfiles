@@ -1,5 +1,3 @@
--- The workstation: the LG at its full rate, and the TV beside it.
-
 hl.monitor({ output = "DP-1", mode = "2560x1440@164.958", position = "0x0", scale = 1 })
 
 -- The TV is off unless asked for (super F12). Its state lives where a reboot

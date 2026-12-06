@@ -59,7 +59,6 @@ for required_command in hyprctl jq slurp wf-recorder; do
   fi
 done
 
-# The windows on the desks each monitor shows.
 record_boxes="$(
   hyprctl -j clients |
     jq -r --argjson shown "$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]')" '.[] |

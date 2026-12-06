@@ -1,8 +1,3 @@
-// Package schemes writes every colour scheme of theme/schemes.toml out whole,
-// a folder each, under ~/.config/dotfiles/schemes. ~/.config/dotfiles/current
-// leads to the one being worn; `scheme NAME` (dotfiles/common/bin/scheme)
-// moves it and tells what is running to look again. Each program's config
-// links to its file under current.
 package schemes
 
 import (
@@ -14,14 +9,11 @@ import (
 	"github.com/BurntSushi/toml"
 )
 
-// Tint is one of a tinted scheme's marker pens: a pale wash to go over a word
-// with, and an ink for the word itself.
 type Tint struct {
 	Ink  string `toml:"ink" json:"ink"`
 	Wash string `toml:"wash" json:"wash"`
 }
 
-// Scheme is one scheme of the file, its name filled in from its table.
 type Scheme struct {
 	Name   string            `toml:"-"`
 	Title  string            `toml:"title"`
@@ -33,16 +25,12 @@ type Scheme struct {
 	Tints  map[string]Tint   `toml:"tints"`
 }
 
-// Tinted says whether the scheme marks things the way Flatwhite does.
 func (s Scheme) Tinted() bool { return len(s.Tints) > 0 }
 
-// C is a colour role, as "#rrggbb".
 func (s Scheme) C(role string) string { return s.Colors[role] }
 
-// On is a hue's tint.
 func (s Scheme) On(hue string) Tint { return s.Tints[hue] }
 
-// File is the whole of theme/schemes.toml.
 type File struct {
 	Default string
 	Schemes []Scheme // by name
@@ -58,7 +46,6 @@ var (
 	hexColor = regexp.MustCompile(`^#[0-9a-fA-F]{6}$`)
 )
 
-// Load reads and checks theme/schemes.toml.
 func Load(path string) (File, error) {
 	var raw map[string]toml.Primitive
 	meta, err := toml.DecodeFile(path, &raw)
@@ -92,7 +79,6 @@ func Load(path string) (File, error) {
 	return file, nil
 }
 
-// Find is the scheme of that name.
 func (f File) Find(name string) (Scheme, bool) {
 	for _, scheme := range f.Schemes {
 		if scheme.Name == name {

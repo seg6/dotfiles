@@ -1,15 +1,10 @@
 import QtQuick
 
-// A marker pen's stroke behind a word: low on its letters, a little past both
-// ends, a little askew, drawn on from left to right. Put it inside the Text it
-// marks. Only a scheme with tints has marker pens; without one, or with no hue
-// given, there is no stroke.
 Item {
     id: stroke
     property string hue: ""
     readonly property bool on: Theme.tinted && hue !== ""
     readonly property Item word: parent
-    // A word's stroke leans its own way, the same each time it is drawn.
     readonly property real tilt: (String(word.text ?? "").length * 37 % 17) / 10 - 1.2
     readonly property real reach: height * 0.42
     z: -1
@@ -33,7 +28,6 @@ Item {
         antialiasing: true
         color: Theme.wash(stroke.hue)
     }
-    // Where the felt went over twice the ink pooled, a little lower.
     Rectangle {
         x: parent.height * 0.5
         y: parent.height * 0.5
