@@ -25,6 +25,10 @@ Scope {
         onPressed: ShellState.show("prev")
     }
     GlobalShortcut {
+        shortcut: "alt+t"
+        onPressed: Quickshell.execDetached(["/usr/bin/env", "PATH=" + System.path, Quickshell.env("HOME") + "/.local/bin/scheme", "next"])
+    }
+    GlobalShortcut {
         shortcut: "alt+shift+t"
         onPressed: Theme.paint("toggle")
     }

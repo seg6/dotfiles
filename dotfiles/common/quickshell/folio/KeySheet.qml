@@ -15,7 +15,7 @@ Surface {
     readonly property var parts: [
         {
             name: "anywhere",
-            rows: [[sheet.mac ? "cmd space" : "super space", "Ask for something"]].concat([["tab", "The same"], ["shift v", "Ask for something you copied"], ["`", "Turn the empty desk to its next view"], ["shift `", "Turn it back"], ["shift t", "The pictures in colour, or not"], ["escape", "Lock the screen"], ["/", "This sheet"]].map(r => [sheet.mod + " " + r[0], r[1]]))
+            rows: [[sheet.mac ? "cmd space" : "super space", "Ask for something"]].concat([["tab", "The same"], ["shift v", "Ask for something you copied"], ["`", "Turn the empty desk to its next view"], ["shift `", "Turn it back"], ["t", "The next colour scheme"], ["shift t", "The pictures in colour, or not"], ["escape", "Lock the screen"], ["/", "This sheet"]].map(r => [sheet.mod + " " + r[0], r[1]]))
         },
         {
             name: "asking",

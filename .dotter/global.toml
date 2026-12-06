@@ -50,6 +50,7 @@ depends = ["common"]
 # launchd wants its agents as files of their own, with the home spelled out.
 "dotfiles/macos/launchd/space.seg6.folio.plist" = { target = "~/Library/LaunchAgents/space.seg6.folio.plist", type = "template" }
 "dotfiles/macos/launchd/space.seg6.rift.plist" = { target = "~/Library/LaunchAgents/space.seg6.rift.plist", type = "template" }
+"dotfiles/macos/launchd/space.seg6.capslock.plist" = { target = "~/Library/LaunchAgents/space.seg6.capslock.plist", type = "template" }
 
 [workstation]
 depends = ["linux"]
