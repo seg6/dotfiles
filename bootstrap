@@ -326,9 +326,11 @@ mac_after() {
     local agent domain
     domain=gui/$(id -u)
     for agent in rift folio capslock; do
-        launchctl bootout "$domain/space.seg6.$agent" 2>/dev/null || true
-        launchctl bootstrap "$domain" ~/Library/LaunchAgents/space.seg6.$agent.plist ||
-            note "could not start $agent; it starts at the next login"
+        if launchctl print "$domain/space.seg6.$agent" >/dev/null 2>&1; then
+            launchctl kickstart -k "$domain/space.seg6.$agent"
+        else
+            launchctl bootstrap "$domain" ~/Library/LaunchAgents/space.seg6.$agent.plist
+        fi || note "could not start $agent; it starts at the next login"
     done
 }
 
