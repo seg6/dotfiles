@@ -18,6 +18,7 @@ CacheStorage
 /home/*/.config/discord/app-*
 /home/*/.local/share/spotify-launcher/install
 /home/*/.local/share/containers
+/home/*/.local/share/docker
 
 /home/*/.rustup
 /home/*/.cargo/registry

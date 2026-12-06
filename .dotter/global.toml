@@ -60,5 +60,4 @@ depends = ["linux"]
 "dotfiles/workstation/uwsm" = "~/.config/uwsm"
 "dotfiles/workstation/pipewire" = "~/.config/pipewire"
 "dotfiles/workstation/restic" = "~/.config/restic"
-"dotfiles/workstation/systemd" = "~/.config/systemd"
 "dotfiles/workstation/wireplumber" = "~/.config/wireplumber"

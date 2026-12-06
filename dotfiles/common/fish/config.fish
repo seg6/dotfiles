@@ -13,6 +13,7 @@ switch (uname)
         set -gx SSH_AUTH_SOCK ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock
     case '*'
         set -gx SSH_AUTH_SOCK ~/.1password/agent.sock
+        set -gx DOCKER_HOST unix://$XDG_RUNTIME_DIR/docker.sock
 end
 
 if status is-interactive

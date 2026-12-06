@@ -4,6 +4,7 @@ anydesk-bin
 beekeeper-studio-bin
 claude-code
 claude-desktop
+docker-rootless-extras
 dotter-rs-bin
 helix-git
 hex-bin

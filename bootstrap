@@ -55,6 +55,7 @@ linux_system() {
     sudo chmod 755 /etc/1password/custom_allowed_browsers
     sudo chmod 755 /usr/local/bin/smart-notify
     sudo sysctl --system >/dev/null
+    sudo systemctl try-restart systemd-resolved
     sudo udevadm control --reload
     sudo udevadm trigger --subsystem-match=block
 
@@ -67,7 +68,7 @@ linux_system() {
     done
 
     step "Services"
-    local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager fwupd-refresh.timer keyd smartd scx_loader)
+    local units=(sshd tailscaled libvirtd bluetooth NetworkManager fwupd-refresh.timer keyd smartd scx_loader)
     sudo systemctl enable --now "${units[@]}"
     if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
         note "a display manager is already enabled; ly was left off"
@@ -77,9 +78,18 @@ linux_system() {
     fi
 
     local group
-    for group in docker libvirt kvm video audio gamemode informant; do
+    # docker and libvirt are left out: either group is root without a password.
+    for group in kvm video audio gamemode informant; do
         getent group "$group" >/dev/null && sudo usermod -aG "$group" "$USER"
     done
+
+    if command -v ufw >/dev/null 2>&1; then
+        sudo ufw allow in on tailscale0 to any port 22 proto tcp >/dev/null
+        local rule
+        for rule in ssh 22 22/tcp; do
+            sudo ufw delete allow "$rule" >/dev/null 2>&1 || true
+        done
+    fi
 
     if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
         sudo snapper -c root create-config /
@@ -172,17 +182,18 @@ EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
     systemctl --user enable desktop-shell.service hyprsunset.service
     systemctl --user enable hex.service
+    systemctl --user enable --now docker.socket
 
-    if [[ -e ~/.config/systemd/user/backup.timer ]]; then
-        if [[ ! -s ~/.config/restic/password ]]; then
-            install -d -m 700 ~/.config/restic
-            (umask 077 && op item get "restic: workstation backup" --account my.1password.com --vault "Keys & Secrets" --fields password --reveal >~/.config/restic/password) ||
+    if [[ -e /etc/systemd/system/backup@.timer ]]; then
+        if ! sudo test -s /etc/restic/password; then
+            op item get "restic: workstation backup" --account my.1password.com --vault "Keys & Secrets" --fields password --reveal |
+                sudo install -D -m 600 -o root -g root /dev/stdin /etc/restic/password ||
                 note "restic: the password could not be read from 1Password; the backup stays off"
         fi
-        if [[ -s ~/.config/restic/password ]] && ! RESTIC_PASSWORD_FILE=~/.config/restic/password restic -r /mnt/sata/restic cat config >/dev/null 2>&1; then
-            RESTIC_PASSWORD_FILE=~/.config/restic/password restic -r /mnt/sata/restic init
+        if sudo test -s /etc/restic/password && ! sudo RESTIC_PASSWORD_FILE=/etc/restic/password restic -r /mnt/sata/restic cat config >/dev/null 2>&1; then
+            sudo RESTIC_PASSWORD_FILE=/etc/restic/password restic -r /mnt/sata/restic init
         fi
-        systemctl --user enable --now backup.timer
+        sudo systemctl enable --now "backup@$USER.timer"
     fi
     gsettings set org.gnome.desktop.interface icon-theme Folio || true
     gsettings set org.gnome.desktop.interface monospace-font-name 'Fantasque Sans Mono 12' || true

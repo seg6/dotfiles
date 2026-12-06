@@ -1,5 +1,5 @@
 [Unit]
-Description=Back up the home folder every day
+Description=Back up %i's home folder every day
 
 [Timer]
 OnCalendar=daily
