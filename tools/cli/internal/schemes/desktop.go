@@ -11,7 +11,7 @@ import (
 const iconIndex = `[Icon Theme]
 Name=Folio
 Comment=Folio folders and Papirus desktop icons
-Inherits=Papirus-Dark,Papirus,Adwaita,hicolor
+Inherits=%s,Papirus,Adwaita,hicolor
 Directories=scalable/places
 
 [scalable/places]
@@ -35,7 +35,13 @@ var folderMarks = map[string]string{
 }
 
 func icons(s Scheme) map[string]string {
-	files := map[string]string{"index.theme": iconIndex}
+	// Papirus draws its panel icons light for a dark panel, and dark in its
+	// Light variant: the tray's icons follow the scheme's mode.
+	papirus := "Papirus-Dark"
+	if s.Mode == "light" {
+		papirus = "Papirus-Light"
+	}
+	files := map[string]string{"index.theme": fmt.Sprintf(iconIndex, papirus)}
 	for name, mark := range folderMarks {
 		svg := `<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">` +
 			`<path fill="` + s.C("surface_alt") + `" d="M6 11h14l4 5h19v27H6z"/>` +

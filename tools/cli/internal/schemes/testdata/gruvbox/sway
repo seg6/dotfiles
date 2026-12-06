@@ -13,3 +13,7 @@ set $nagstyle "background=#3c3836; border=#fb4934; border-bottom=#504945; button
 # Windows out of focus fade toward the ground: black on a dark
 # scheme, the paper on a light one.
 dim_inactive_colors.unfocused #000000FF
+
+# Shadows deep on a dark scheme, faint on paper.
+shadow_color #0000008C
+shadow_inactive_color #0000004D

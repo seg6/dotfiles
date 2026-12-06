@@ -39,7 +39,8 @@ QtObject {
     function power(what: string): void {
         const commands = {
             sleep: ["systemctl", "suspend"],
-            logout: ["swaymsg", "exit"],
+            // uwsm started Hyprland, and takes the session down with it.
+            logout: Desktop.hyprland ? ["uwsm", "stop"] : ["swaymsg", "exit"],
             restart: ["systemctl", "reboot"],
             shutdown: ["systemctl", "poweroff"]
         };

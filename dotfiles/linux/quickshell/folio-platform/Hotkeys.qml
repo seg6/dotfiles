@@ -1,4 +1,4 @@
 import Quickshell
 
-// Sway binds the shell's shortcuts, see the sway config.
+// The compositor binds the shell's shortcuts, see hyprland.lua.
 Scope {}

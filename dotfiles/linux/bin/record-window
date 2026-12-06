@@ -5,7 +5,7 @@ usage() {
   printf '%s\n' \
     'usage: record-window [-a] [-o FILE]' \
     '' \
-    'Select a visible Sway window and record it.' \
+    'Select a visible window and record it.' \
     '' \
     '  -o FILE  output file (default: window-YYYY-MM-DD-HHMMSS.mp4)' \
     '  -a       record audio from the default source' \
@@ -52,19 +52,29 @@ if [[ -e $record_output || -L $record_output ]]; then
   exit 1
 fi
 
-for required_command in swaymsg jq slurp wf-recorder; do
+for required_command in jq slurp wf-recorder; do
   if ! command -v "$required_command" >/dev/null 2>&1; then
     printf 'record-window: missing command: %s\n' "$required_command" >&2
     exit 1
   fi
 done
 
-record_boxes="$(
-  swaymsg -t get_tree -r |
-    jq -r '.. | objects |
-      select(.pid? != null and .visible? == true) |
-      "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height) \((.name // "window") | gsub("[\\r\\n]"; " "))"'
-)"
+if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then
+  # The windows on the desks each monitor shows.
+  record_boxes="$(
+    hyprctl -j clients |
+      jq -r --argjson shown "$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]')" '.[] |
+        select(.mapped and (.hidden | not) and (.workspace.id as $id | $shown | index($id))) |
+        "\(.at[0]),\(.at[1]) \(.size[0])x\(.size[1]) \((.title // "window") | gsub("[\\r\\n]"; " "))"'
+  )"
+else
+  record_boxes="$(
+    swaymsg -t get_tree -r |
+      jq -r '.. | objects |
+        select(.pid? != null and .visible? == true) |
+        "\(.rect.x),\(.rect.y) \(.rect.width)x\(.rect.height) \((.name // "window") | gsub("[\\r\\n]"; " "))"'
+  )"
+fi
 
 if [[ -z $record_boxes ]]; then
   printf 'record-window: no visible windows found\n' >&2

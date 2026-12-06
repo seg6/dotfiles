@@ -27,6 +27,11 @@ depends = ["common"]
 
 [linux.files]
 "dotfiles/linux/sway/config" = "~/.config/sway/config"
+"dotfiles/linux/hypr" = "~/.config/hypr"
+"dotfiles/linux/uwsm" = "~/.config/uwsm"
+"dotfiles/linux/satty" = "~/.config/satty"
+"dotfiles/linux/lazygit" = "~/.config/lazygit"
+"dotfiles/linux/xdg-desktop-portal-termfilechooser" = "~/.config/xdg-desktop-portal-termfilechooser"
 "dotfiles/linux/kitty" = "~/.config/kitty"
 "dotfiles/linux/tmux" = "~/.config/tmux"
 "dotfiles/linux/quickshell/folio-platform" = "~/.config/quickshell/folio/platform"
@@ -59,4 +64,9 @@ depends = ["linux"]
 
 [workstation.files]
 "dotfiles/workstation/sway/conf.d" = "~/.config/sway/conf.d"
+"dotfiles/workstation/hypr/machine.lua" = "~/.config/hypr/machine.lua"
+"dotfiles/workstation/uwsm" = "~/.config/uwsm"
+"dotfiles/workstation/pipewire" = "~/.config/pipewire"
+"dotfiles/workstation/restic" = "~/.config/restic"
+"dotfiles/workstation/systemd" = "~/.config/systemd"
 "dotfiles/workstation/wireplumber" = "~/.config/wireplumber"

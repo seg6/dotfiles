@@ -69,7 +69,11 @@ linux_system() {
     # 1Password reads its list of allowed browsers only when no one but root
     # can change it.
     sudo chmod 755 /etc/1password/custom_allowed_browsers
+    # smartd runs it, as root, when a drive reports trouble.
+    sudo chmod 755 /usr/local/bin/smart-notify
     sudo sysctl --system >/dev/null
+    sudo udevadm control --reload
+    sudo udevadm trigger --subsystem-match=block
 
     # Volumes a machine names in its tree mount on first use: each automount
     # among the units just put in place is started.
@@ -82,7 +86,7 @@ linux_system() {
     done
 
     step "Services"
-    local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager)
+    local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager fwupd-refresh.timer keyd smartd scx_loader)
     sudo systemctl enable --now "${units[@]}"
     if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
         note "a display manager is already enabled; ly was left off"
@@ -92,9 +96,21 @@ linux_system() {
     fi
 
     local group
-    for group in docker libvirt kvm video audio; do
+    for group in docker libvirt kvm video audio gamemode informant; do
         getent group "$group" >/dev/null && sudo usermod -aG "$group" "$USER"
     done
+
+    # A btrfs root is snapshotted before and after every pacman transaction
+    # (snap-pac), to roll back an update that went wrong. No hourly timeline:
+    # only those pairs, the last twenty kept.
+    if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
+        sudo snapper -c root create-config /
+        sudo snapper -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10
+        note "snapper: root"
+    fi
+    sudo systemctl enable --now snapper-cleanup.timer
+    # And read through once a month, to find what has quietly gone bad.
+    [[ $(findmnt -no FSTYPE /) == btrfs ]] && sudo systemctl enable --now btrfs-scrub@-.timer
 
     install -d -m 700 ~/.ssh
     if ! grep -qxF "$(cat dotfiles/common/ssh/seg6.pub)" ~/.ssh/authorized_keys 2>/dev/null; then
@@ -150,6 +166,15 @@ EOF
 linux_after() {
     # What the shell writes and the configs include: seeded, never linked.
     [[ -e ~/.config/sway/face ]] || install -D -m 644 /dev/null ~/.config/sway/face
+    [[ -e ~/.config/hypr/face.lua ]] || install -D -m 644 /dev/null ~/.config/hypr/face.lua
+
+    # The volumes that mount on first use, in the file manager's sidebar. The
+    # file is the file manager's own to change, so lines are only added.
+    local bookmarks=~/.config/gtk-3.0/bookmarks mount
+    for mount in /mnt/*; do
+        [[ -d $mount ]] || continue
+        grep -qs "^file://$mount " "$bookmarks" || printf 'file://%s %s\n' "$mount" "${mount#/mnt/}" >>"$bookmarks"
+    done
 
     # The home's folders in lower case, as user-dirs.dirs names them. A folder
     # of the old name is renamed; one that would land on a folder already
@@ -176,10 +201,26 @@ Templates templates
 Videos videos
 EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
-    systemctl --user enable desktop-shell.service
+    # The shell and the night light come up with the graphical session, which
+    # uwsm starts with Hyprland.
+    systemctl --user enable desktop-shell.service hyprsunset.service
     # Hex, the dictation, waits in the background from login; its keys are
-    # in the sway config.
+    # in hyprland.lua.
     systemctl --user enable hex.service
+
+    # The nightly backup, where the machine has a disk for it: its password
+    # comes from 1Password once, and the repository is made on first run.
+    if [[ -e ~/.config/systemd/user/backup.timer ]]; then
+        if [[ ! -s ~/.config/restic/password ]]; then
+            install -d -m 700 ~/.config/restic
+            (umask 077 && op item get "restic: workstation backup" --account my.1password.com --vault "Keys & Secrets" --fields password --reveal >~/.config/restic/password) ||
+                note "restic: the password could not be read from 1Password; the backup stays off"
+        fi
+        if [[ -s ~/.config/restic/password ]] && ! RESTIC_PASSWORD_FILE=~/.config/restic/password restic -r /mnt/sata/restic cat config >/dev/null 2>&1; then
+            RESTIC_PASSWORD_FILE=~/.config/restic/password restic -r /mnt/sata/restic init
+        fi
+        systemctl --user enable --now backup.timer
+    fi
     gsettings set org.gnome.desktop.interface icon-theme Folio || true
     gsettings set org.gnome.desktop.interface monospace-font-name 'Fantasque Sans Mono 12' || true
     gsettings set org.gnome.desktop.interface cursor-theme Adwaita || true

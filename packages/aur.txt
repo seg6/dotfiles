@@ -12,3 +12,4 @@ localsend-bin
 noto-color-emoji-fontconfig
 opencode-bin
 spicetify-cli
+xdg-desktop-portal-termfilechooser

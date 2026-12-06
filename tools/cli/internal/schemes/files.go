@@ -27,6 +27,7 @@ func Files(s Scheme, spotifyCSS string) (map[string]Output, error) {
 	text("fzf", fzf(s))
 	text("fish", fish(s))
 	text("sway", sway(s))
+	text("hypr.lua", hypr(s))
 	files["lock"] = Output{Data: []byte("#!/bin/sh\nexec " + lock(s) + "\n"), Executable: true}
 	text("gtk3.css", gtkDefine(s)+gtkMarked(s))
 	text("gtk4.css", gtkDefine(s)+gtkProperties(s)+gtkMarked(s)+gtkMarkedRoot(s))
@@ -250,9 +251,9 @@ func lock(s Scheme) string {
 }
 
 func sway(s Scheme) string {
-	ground := "#000000"
+	ground, shadow, shadowInactive := "#000000", "#0000008C", "#0000004D"
 	if s.Mode == "light" {
-		ground = s.C("bg")
+		ground, shadow, shadowInactive = s.C("bg"), "#00000030", "#00000018"
 	}
 	return fmt.Sprintf(`set $bg %s
 set $fg %s
@@ -269,8 +270,42 @@ set $nagstyle "background=%s; border=%s; border-bottom=%s; button-background=%s;
 # Windows out of focus fade toward the ground: black on a dark
 # scheme, the paper on a light one.
 dim_inactive_colors.unfocused %sFF
+
+# Shadows deep on a dark scheme, faint on paper.
+shadow_color %s
+shadow_inactive_color %s
 `, s.C("bg"), s.C("fg"), s.C("surface"), s.C("surface_alt"), s.Line, s.C("accent"), s.C("dim"), s.C("red"),
-		lock(s), s.C("surface"), s.C("red"), s.C("surface_alt"), s.C("bg"), s.C("fg"), s.C("fg"), ground)
+		lock(s), s.C("surface"), s.C("red"), s.C("surface_alt"), s.C("bg"), s.C("fg"), s.C("fg"), ground, shadow, shadowInactive)
+}
+
+// Hyprland's share of the scheme, a Lua file its config requires.
+func hypr(s Scheme) string {
+	// Hyprland dims only toward black, so the paper of a light scheme is
+	// dimmed less, or it turns grey.
+	dim, shadow, shadowInactive := "0.22", "rgba(0000008c)", "rgba(0000004d)"
+	if s.Mode == "light" {
+		dim, shadow, shadowInactive = "0.1", "rgba(00000030)", "rgba(00000018)"
+	}
+	return fmt.Sprintf(`-- Written by schemes for the worn scheme; hyprland.lua requires it.
+hl.config({
+    general = {
+        col = {
+            active_border = "rgb(%s)",
+            inactive_border = "rgb(%s)",
+        },
+    },
+    decoration = {
+        dim_strength = %s,
+        shadow = {
+            color = "%s",
+            color_inactive = "%s",
+        },
+    },
+    misc = {
+        background_color = "rgb(%s)",
+    },
+})
+`, bare(s.Line), bare(s.C("surface_alt")), dim, shadow, shadowInactive, bare(s.C("bg")))
 }
 
 // Folio's palette. The tints ride along under their own key, for the marker

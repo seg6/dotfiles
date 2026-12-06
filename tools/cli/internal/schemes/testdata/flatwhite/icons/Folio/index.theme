@@ -1,7 +1,7 @@
 [Icon Theme]
 Name=Folio
 Comment=Folio folders and Papirus desktop icons
-Inherits=Papirus-Dark,Papirus,Adwaita,hicolor
+Inherits=Papirus-Light,Papirus,Adwaita,hicolor
 Directories=scalable/places
 
 [scalable/places]

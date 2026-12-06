@@ -1,0 +1,5 @@
+# The CPU scheduler: LAVD, from sched-ext, which favours what is waiting on
+# you (input, audio, a game's frames) over what can wait. Started at boot;
+# `scxctl` switches it, or back to the kernel's own.
+default_sched = "scx_lavd"
+default_mode = "Auto"

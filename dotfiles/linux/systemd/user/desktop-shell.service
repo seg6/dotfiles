@@ -7,11 +7,11 @@ StartLimitBurst=5
 
 [Service]
 ExecStart=/usr/bin/qs -c folio --no-duplicate
-# Qt on Sway has no desktop to ask which icon theme is in use.
+# Qt outside a full desktop has none to ask which icon theme is in use.
 Environment=QS_ICON_THEME=Folio
 Restart=on-failure
 RestartSec=2
 KillMode=process
 
 [Install]
-WantedBy=sway-session.target
+WantedBy=graphical-session.target

@@ -1,0 +1,8 @@
+; The file picker every application gets through the portal: yazi, in a kitty
+; of its own class, which hyprland.lua floats in the middle. Enter picks.
+[filechooser]
+cmd=yazi-wrapper.sh
+default_dir=$HOME/downloads
+env=TERMCMD=kitty --class file-chooser
+open_mode=suggested
+save_mode=last

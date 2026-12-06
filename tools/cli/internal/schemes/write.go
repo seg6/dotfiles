@@ -137,6 +137,7 @@ func Links(p Paths) map[string]string {
 	}
 	if runtime.GOOS == "linux" {
 		links[config("sway/theme")] = of("sway")
+		links[config("hypr/theme.lua")] = of("hypr.lua")
 		links[config("dotfiles/lock")] = of("lock")
 		links[config("gtk-3.0/gtk.css")] = of("gtk3.css")
 		links[config("gtk-4.0/gtk.css")] = of("gtk4.css")

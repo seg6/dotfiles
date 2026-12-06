@@ -6,7 +6,9 @@ import "platform"
 QtObject {
     id: ring
     readonly property var seen: Desktop.inFocus
-    property int shown: 0
+    // The window ringed, by its id: a number on Sway and the Mac, an address
+    // on Hyprland, and empty for none.
+    property string shown: ""
     property string desk: ""
     property rect now: Qt.rect(0, 0, 0, 0)
     property rect was: Qt.rect(0, 0, 0, 0)
@@ -104,7 +106,7 @@ QtObject {
         return area / Math.max(1, w.width * w.height);
     }
     function follow(): void {
-        const w = seen && onScreen(seen) > 0.3 ? seen : null, id = w ? w.id : 0;
+        const w = seen && onScreen(seen) > 0.3 ? seen : null, id = w ? String(w.id) : "";
         const target = w ? Qt.rect(w.x, w.y, w.width, w.height) : Qt.rect(0, 0, 0, 0);
         if (id === shown) {
             if (w)
@@ -119,17 +121,17 @@ QtObject {
         if (!w) {
             was = from;
             now = Qt.rect(0, 0, 0, 0);
-            go("out", 300);
+            go("out", 180);
         } else if (from.width <= 0 || !sameDesk) {
             was = Qt.rect(0, 0, 0, 0);
             now = target;
             gatherOn(now);
-            go("gather", 650);
+            go("gather", 380);
         } else {
             was = from;
             now = target;
             flockTo(was, now);
-            go("flock", 950);
+            go("flock", 520);
         }
     }
     // A desk that is no longer showing takes its ring with it at once. Fading it
@@ -139,7 +141,7 @@ QtObject {
         journey.stop();
         arrive.stop();
         leave.stop();
-        shown = 0;
+        shown = "";
         desk = "";
         was = Qt.rect(0, 0, 0, 0);
         now = Qt.rect(0, 0, 0, 0);
@@ -173,7 +175,7 @@ QtObject {
         }
     }
     property Timer leave: Timer {
-        interval: 90
+        interval: 60
         onTriggered: ring.follow()
     }
     property NumberAnimation journey: NumberAnimation {
@@ -194,7 +196,7 @@ QtObject {
         property: "bloom"
         from: 1.8
         to: 1
-        duration: 520
+        duration: 320
         easing.type: Easing.OutCubic
     }
     property Timer slowly: Timer {

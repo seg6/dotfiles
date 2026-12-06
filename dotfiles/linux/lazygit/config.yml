@@ -1,0 +1,6 @@
+# Diffs are compared as code, by its syntax, rather than line by line
+# (difftastic); | turns back to git's own.
+git:
+    diffRenderers:
+        - type: extDiff
+          command: difft --color=always

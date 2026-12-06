@@ -21,13 +21,20 @@ client.focused_inactive $surface_alt $surface_alt $fg $surface_alt $surface_alt
 client.unfocused        $surface_alt $surface_alt $fg $surface_alt $surface_alt
 client.urgent           $urgent $urgent $bg $urgent $urgent
 
-corner_radius 0
+# Rounded where gaps show round a window; the focus ring in the shell
+# follows the same radius (Desktop.qml).
+corner_radius 10
 smart_corner_radius enable
-shadows disable
+# Shadows lift each window off the desk; their colour is the scheme's
+# (~/.config/sway/theme). A window that draws its own frame is left without,
+# as its shadow would not follow its shape.
+shadows enable
 shadows_on_csd disable
+shadow_blur_radius 18
+shadow_offset 0 4
 blur disable
 default_dim_inactive 0.22
-animation_duration_ms 0
+animation_duration_ms 90
 
 layer_effects "folio" shadows disable
 layer_effects "folio" blur disable

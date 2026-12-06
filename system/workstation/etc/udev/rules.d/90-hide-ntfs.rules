@@ -1,0 +1,5 @@
+# The NTFS partitions stay out of file managers' device lists: the two data
+# volumes mount on first use at /mnt/backup and /mnt/sata, and the Windows
+# system and recovery partitions are never to be mounted. Through udisks, a
+# click on one would mount it a second time, behind a password.
+ENV{ID_FS_UUID}=="12545BEB545BD059|1AB26D57B26D3881|FE2C4A242C49D7F3|02E2B5C1E2B5B8ED", ENV{UDISKS_IGNORE}="1"

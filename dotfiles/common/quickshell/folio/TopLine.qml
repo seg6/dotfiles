@@ -89,8 +89,8 @@ Surface {
                         radius: width / 2
                         color: Theme.signal
                         // Fades to a quarter and back every 1.8 s, stepped on the
-                        // shell's tick: an animation would redraw the line, and Sway
-                        // the screen under it, on every refresh for as long as a
+                        // shell's tick: an animation would redraw the line, and the
+                        // compositor the screen under it, on every refresh for as long as a
                         // desk asks to be looked at, which can be all day.
                         property real phase: 0
                         opacity: 0.625 + 0.375 * Math.cos(phase / 1.8 * 2 * Math.PI)
