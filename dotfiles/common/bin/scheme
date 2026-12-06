@@ -93,6 +93,7 @@ case $(uname) in
         # it looked up until it starts again, and Hex draws its own once, at
         # start, from light or dark.
         if [ "$mode" != "$was" ]; then
+            systemctl --user reset-failed desktop-shell.service hex.service 2>/dev/null || true
             systemctl --user try-restart desktop-shell.service hex.service 2>/dev/null || true
         fi
         if command -v spicetify >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/spicetify/config-xpui.ini" ]; then

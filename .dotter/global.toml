@@ -21,6 +21,7 @@ depends = ["common"]
 "dotfiles/linux/uwsm" = "~/.config/uwsm"
 "dotfiles/linux/satty" = "~/.config/satty"
 "dotfiles/linux/lazygit" = "~/.config/lazygit"
+"dotfiles/linux/autostart" = "~/.config/autostart"
 "dotfiles/linux/xdg-desktop-portal-termfilechooser" = "~/.config/xdg-desktop-portal-termfilechooser"
 "dotfiles/linux/kitty" = "~/.config/kitty"
 "dotfiles/linux/tmux" = "~/.config/tmux"
