@@ -54,7 +54,6 @@ depends = ["common"]
 "dotfiles/macos/launchd/space.seg6.folio.plist" = { target = "~/Library/LaunchAgents/space.seg6.folio.plist", type = "template" }
 "dotfiles/macos/launchd/space.seg6.rift.plist" = { target = "~/Library/LaunchAgents/space.seg6.rift.plist", type = "template" }
 
-# The desk: its displays, and what starts with its session.
 [workstation]
 depends = ["linux"]
 

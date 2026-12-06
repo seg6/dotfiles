@@ -44,7 +44,6 @@ DeskState {
         return 0;
     }
     property string message: ""
-    // The last tree that was read through, and the one being read now.
     property string lastText: ""
     property string reading: ""
     function heard(data: string): void {

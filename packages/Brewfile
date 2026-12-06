@@ -41,7 +41,6 @@ brew "watch"
 brew "wget"
 brew "yq"
 brew "zoxide"
-# Rift, the tiling window manager.
 brew "acsandmann/tap/rift"
 # What the Quickshell fork's build needs; `bootstrap` builds it.
 brew "cli11"

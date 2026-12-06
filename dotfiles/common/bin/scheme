@@ -58,7 +58,6 @@ mode=$(cat "$schemes/$name/mode")
 ln -sfn "schemes/$name" "$here/current"
 
 # The terminal, the editor and the multiplexer each read their colours again.
-# Kitty runs as .kitty-wrapped where it is wrapped (it was, under Nix).
 pkill -USR1 -x 'kitty|\.kitty-wrapped' 2>/dev/null || true
 pkill -USR1 -x hx 2>/dev/null || true
 # Every fish has a handler on this variable; each takes the new colours at its

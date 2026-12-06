@@ -1,15 +1,12 @@
-# Homebrew first on the Mac, then what is installed into the home.
 if test -x /opt/homebrew/bin/brew
     /opt/homebrew/bin/brew shellenv | source
     # Homebrew keeps rustup out of its bin, so as not to clash with its rust.
     fish_add_path -g /opt/homebrew/opt/rustup/bin
 end
-# Rust's toolchains come from rustup, on both systems.
 fish_add_path -g ~/.local/bin ~/.cargo/bin
 
 set -gx EDITOR hx
 set -q DOTFILES; or set -gx DOTFILES ~/workspace/personal/dotfiles
-# fzf reads the worn scheme's colours each time it starts.
 set -gx FZF_DEFAULT_OPTS_FILE ~/.config/dotfiles/current/fzf
 # The SSH keys stay in 1Password; its agent hands them out.
 switch (uname)

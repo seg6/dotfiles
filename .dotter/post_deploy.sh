@@ -9,7 +9,6 @@ for tool in ws schemes; do
     (cd tools/cli && CGO_ENABLED=0 go build -trimpath -o "$HOME/.local/bin/$tool" "./cmd/$tool")
 done
 
-# Every colour scheme written out, and the links into the worn one.
 DOTFILES=$PWD "$HOME/.local/bin/schemes"
 
 if [[ $(uname -s) == Linux ]]; then

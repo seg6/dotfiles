@@ -84,7 +84,6 @@ linux_system() {
     step "Services"
     local units=(sshd tailscaled docker libvirtd bluetooth NetworkManager)
     sudo systemctl enable --now "${units[@]}"
-    # ly is the login screen, unless another one is already set up.
     if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
         note "a display manager is already enabled; ly was left off"
     else
@@ -97,7 +96,6 @@ linux_system() {
         getent group "$group" >/dev/null && sudo usermod -aG "$group" "$USER"
     done
 
-    # Signed in to by key, the one in 1Password.
     install -d -m 700 ~/.ssh
     if ! grep -qxF "$(cat dotfiles/common/ssh/seg6.pub)" ~/.ssh/authorized_keys 2>/dev/null; then
         cat dotfiles/common/ssh/seg6.pub >>~/.ssh/authorized_keys
@@ -351,7 +349,6 @@ home() {
     rustup default stable
 
     step "Home"
-    # Which of .dotter/global.toml's packages this machine gets.
     local packages='"common"'
     case $(uname -s) in
         Linux) packages+=', "linux"' ;;

@@ -67,7 +67,7 @@ func encodeTOML(value any) ([]byte, error) {
 	return buffer.Bytes(), err
 }
 
-// sorted runs over a map's keys in order, as Nix did.
+// sorted runs over a map's keys in order.
 func sorted[V any](m map[string]V, each func(key string, value V)) {
 	keys := make([]string, 0, len(m))
 	for key := range m {
@@ -140,7 +140,6 @@ func wsTheme(s Scheme) map[string]any {
 		"error":               s.C("red"),
 		"selected_foreground": s.C("bg"),
 	}
-	// The row chosen, marked.
 	if s.Tinted() {
 		colors["selected_foreground"] = s.On("purple").Ink
 		colors["selected_background"] = s.On("purple").Wash

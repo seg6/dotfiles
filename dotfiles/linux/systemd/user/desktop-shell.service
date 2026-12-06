@@ -1,4 +1,3 @@
-# Folio, the desktop shell. The sway session starts it.
 [Unit]
 Description=Desktop shell
 PartOf=graphical-session.target

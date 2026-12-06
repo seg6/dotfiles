@@ -7,7 +7,6 @@ import ".."
 
 DeskState {
     id: desktop
-    // Rift keeps the desks.
     property RiftDesk via: RiftDesk {}
     Component.onCompleted: read()
     readonly property var workspaces: via?.workspaces ?? []
