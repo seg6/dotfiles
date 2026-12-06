@@ -1,2 +1,9 @@
+# ilo talks to Flatpak to start the 1Password bridge on the host (bootstrap).
+# It may not reach the Secret Service directly: there it asks for "Chromium
+# Safe Storage" and would be handed the key of whichever Chromium made it
+# first (Spotify, here). Kept off it, ilo takes the Secret portal instead,
+# which vaultd answers with a key of ilo's own (`vaultctl audit tail` shows
+# its reads "via portal"); `vaultctl setup` points the portal at vaultd.
 [Session Bus Policy]
 org.freedesktop.Flatpak=talk
+org.freedesktop.secrets=none

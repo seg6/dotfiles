@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "platform"
+import "Logic.js" as Logic
 import "RailLogic.js" as RailLogic
 
 Surface {
@@ -145,7 +146,9 @@ Surface {
             screen: line.screen
             width: Math.min(implicitWidth, line.width * 0.5)
             elide: Text.ElideRight
-            text: line.note ? (line.note.appName || "notice") + ": " + line.note.summary + (line.note.body ? " — " + line.note.body.replace(/\s+/g, " ") : "") : ""
+            // The summary is plain text; the body may be marked up (Logic.styled).
+            textFormat: Text.StyledText
+            text: line.note ? Logic.escaped(line.note.appName || "notice") + ": " + Logic.escaped(Logic.plain(line.note.summary)) + (line.note.body ? " — " + Logic.styled(line.note.body) : "") : ""
         }
         Repeater {
             model: line.note ? line.note.actions : []
@@ -371,7 +374,8 @@ Surface {
                         color: past.modelData.critical ? Theme.signal : Theme.fg
                         width: 640 * line.u
                         elide: Text.ElideRight
-                        text: past.modelData.app + ": " + past.modelData.summary + (past.modelData.body ? " — " + past.modelData.body.replace(/\s+/g, " ") : "")
+                        textFormat: Text.StyledText
+                        text: Logic.escaped(past.modelData.app) + ": " + Logic.escaped(Logic.plain(past.modelData.summary)) + (past.modelData.body ? " — " + Logic.styled(past.modelData.body) : "")
                     }
                     Small {
                         screen: line.screen

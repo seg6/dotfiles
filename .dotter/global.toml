@@ -60,3 +60,4 @@ depends = ["linux"]
 
 [workstation.files]
 "dotfiles/workstation/sway/conf.d" = "~/.config/sway/conf.d"
+"dotfiles/workstation/wireplumber" = "~/.config/wireplumber"

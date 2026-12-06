@@ -74,6 +74,38 @@ function frameUpdates(tree) {
 
 var numbers = ["no", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
+// A notification's text as plain words. The shell offers no markup, but some
+// senders (Blueman, for one) mark their bodies up anyway: the tags go, the
+// entities are read, and line breaks become spaces.
+function plain(text) {
+    return String(text || "")
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<\/?[a-zA-Z][a-zA-Z0-9]*(\s[^<>]*)?\/?>/g, "")
+        .replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, "\"")
+        .replace(/&#39;|&apos;/g, "'").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
+// Plain text made safe to show as StyledText.
+function escaped(text) {
+    return String(text || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+// A notification's body for StyledText. Bold, italic and underline are kept;
+// every other tag goes, links and images above all, which would have the
+// shell fetch whatever a sender names. Line breaks become spaces.
+function styled(text) {
+    return String(text || "")
+        .replace(/<br\s*\/?>/gi, " ")
+        .replace(/<(\/?)([biu])\s*>/gi, "\u0001$1$2\u0002")
+        .replace(/<\/?[a-zA-Z][a-zA-Z0-9]*(\s[^<>]*)?\/?>/g, "")
+        .replace(/</g, "&lt;").replace(/>/g, "&gt;")
+        .replace(/\u0001/g, "<").replace(/\u0002/g, ">")
+        .replace(/\s+/g, " ")
+        .trim();
+}
+
 function count(n) { return numbers[n] || String(n); }
 
 var names = { "app.ilo.browser": "ilo", "kitty": "Kitty", "com.anthropic.claude": "Claude", "org.gnome.nautilus": "Files", "thunar": "Thunar", "teams-for-linux": "Teams" };

@@ -151,6 +151,14 @@ bindsym $mod+Shift+grave exec desktop-menu view prev
 bindsym $mod+s exec sh -lc 'directory="$HOME/pictures/screenshots"; mkdir -p "$directory"; grim -g "$(slurp)" "$directory/$(date +%Y%m%d_%H%M%S).png"'
 bindsym $mod+Shift+s exec flameshot gui
 
+# Hex, the dictation: hold F9 and speak; when F9 comes up, what was said is
+# typed where the cursor is. Sway lets Hex bind no keys of its own. F9 has no
+# modifier, so none is held into the paste, and it does not repeat, or holding
+# it would start the dictation over and over. super F9 throws the take away.
+bindsym --no-repeat F9 exec hex dictation start
+bindsym --release F9 exec hex dictation stop
+bindsym $mod+F9 exec hex dictation cancel
+
 bindsym $mod+Escape exec desktop-menu lock
 bindsym $mod+Shift+e exec swaynag -t warning -m 'Exit Sway?' -B 'Yes' 'swaymsg exit' -s "$nagstyle"
 bindsym $mod+Shift+c reload
@@ -175,6 +183,7 @@ for_window [window_role="pop-up"] floating enable
 for_window [window_role="dialog"] floating enable
 for_window [app_id="LocalSend"] floating enable, resize set 800 600
 for_window [app_id="scrcpy"] floating enable, move position right
+for_window [app_id="anomaly.hex"] floating enable
 
 for_window [class=".*"] inhibit_idle fullscreen
 for_window [app_id=".*"] inhibit_idle fullscreen

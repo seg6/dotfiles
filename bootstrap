@@ -179,6 +179,9 @@ Videos videos
 EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
     systemctl --user enable desktop-shell.service
+    # Hex, the dictation, waits in the background from login; its keys are
+    # in the sway config.
+    systemctl --user enable hex.service
     gsettings set org.gnome.desktop.interface icon-theme Folio || true
     gsettings set org.gnome.desktop.interface monospace-font-name 'Fantasque Sans Mono 12' || true
     gsettings set org.gnome.desktop.interface cursor-theme Adwaita || true

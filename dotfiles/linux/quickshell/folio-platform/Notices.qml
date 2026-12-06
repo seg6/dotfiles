@@ -24,6 +24,9 @@ QtObject {
         keepOnReload: true
         actionsSupported: true
         bodySupported: true
+        // Bold, italic and underline are shown; links and images are not
+        // offered, and BottomLine drops them if they come anyway.
+        bodyMarkupSupported: true
         imageSupported: true
         onNotification: notification => {
             const critical = notification.urgency === NotificationUrgency.Critical;
