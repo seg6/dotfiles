@@ -210,6 +210,13 @@ mac_packages() {
 mac_system() {
     step "macOS settings"
     tools/macos-defaults
+    # Touch ID for sudo; pam_reattach lets it reach the fingerprint reader from
+    # inside tmux, and leaves SSH sessions to the password.
+    local pam
+    pam=$(printf 'auth       optional       %s/lib/pam/pam_reattach.so ignore_ssh\nauth       sufficient     pam_tid.so\n' "$(brew --prefix)")
+    if [[ $(cat /etc/pam.d/sudo_local 2>/dev/null) != "$pam" ]]; then
+        printf '%s\n' "$pam" | sudo tee /etc/pam.d/sudo_local >/dev/null
+    fi
     # macOS lets an app be allowed under Accessibility only where its file
     # picker can reach it, and Homebrew keeps Rift out of sight.
     if [[ -d $(brew --prefix)/opt/rift/Rift.app ]]; then
