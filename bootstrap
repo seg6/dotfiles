@@ -217,6 +217,8 @@ mac_system() {
     if [[ $(cat /etc/pam.d/sudo_local 2>/dev/null) != "$pam" ]]; then
         printf '%s\n' "$pam" | sudo tee /etc/pam.d/sudo_local >/dev/null
     fi
+    # Only this build of Tailscale, not the app, serves Tailscale SSH.
+    pgrep -qx tailscaled || sudo brew services start tailscale
     # macOS lets an app be allowed under Accessibility only where its file
     # picker can reach it, and Homebrew keeps Rift out of sight.
     if [[ -d $(brew --prefix)/opt/rift/Rift.app ]]; then
@@ -460,6 +462,7 @@ step "Done"
 note "log out and back in: the groups, the shell and the session start fresh then"
 if [[ $(uname -s) == Darwin ]]; then
     note "allow Rift and Quickshell under Privacy & Security, Accessibility"
+    tailscale status >/dev/null 2>&1 || note "join the tailnet: sudo tailscale up --ssh"
     [[ -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ]] ||
         note "turn on 1Password's SSH agent and CLI integration, then run this again for the work checkout"
 fi
