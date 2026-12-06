@@ -17,6 +17,9 @@ ShaderEffect {
     property size size: Qt.size(640, Math.max(1, Math.round(640 * height / Math.max(1, width))))
     property color ink: Theme.fg
     property color paper: Theme.bg
+    property color low: Theme.hue("blue")
+    property color high: Theme.hue("cyan")
+    property real colour: Theme.colour ? 1 : 0
     function disturb(): void {
         settle.restart();
     }

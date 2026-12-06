@@ -43,6 +43,9 @@ DotView {
         property size size: numeral.dots
         property color ink: Theme.fg
         property color paper: Theme.bg
+        property color low: Theme.hue("magenta")
+        property color high: Theme.hue("yellow")
+        property real colour: Theme.colour ? 1 : 0
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("Numeral.frag.qsb")
         Behavior on reach {

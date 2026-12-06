@@ -1,60 +1,60 @@
 @define-color accent_bg_color #605a52;
 @define-color accent_color #605a52;
-@define-color accent_fg_color #f7f3ee;
-@define-color borders #dcd3c6;
-@define-color card_bg_color #f1ece4;
+@define-color accent_fg_color #e3e0db;
+@define-color borders #c8c3bc;
+@define-color card_bg_color #dcd8d3;
 @define-color card_fg_color #605a52;
 @define-color card_shade_color rgba(0, 0, 0, 0.20);
-@define-color destructive_bg_color #e5372a;
-@define-color destructive_color #e5372a;
-@define-color destructive_fg_color #f7f3ee;
-@define-color dialog_bg_color #f1ece4;
+@define-color destructive_bg_color #c94f46;
+@define-color destructive_color #c94f46;
+@define-color destructive_fg_color #e3e0db;
+@define-color dialog_bg_color #dcd8d3;
 @define-color dialog_fg_color #605a52;
-@define-color error_bg_color #e5372a;
-@define-color error_color #e5372a;
-@define-color error_fg_color #f7f3ee;
+@define-color error_bg_color #c94f46;
+@define-color error_color #c94f46;
+@define-color error_fg_color #e3e0db;
 @define-color headerbar_backdrop_color @window_bg_color;
-@define-color headerbar_bg_color #f1ece4;
-@define-color headerbar_border_color rgba(220, 211, 198, 0.80);
+@define-color headerbar_bg_color #dcd8d3;
+@define-color headerbar_border_color rgba(200, 195, 188, 0.80);
 @define-color headerbar_fg_color #605a52;
 @define-color headerbar_shade_color rgba(0, 0, 0, 0.20);
-@define-color popover_bg_color #f1ece4;
+@define-color popover_bg_color #dcd8d3;
 @define-color popover_fg_color #605a52;
-@define-color scrollbar_outline_color rgba(220, 211, 198, 0.50);
+@define-color scrollbar_outline_color rgba(200, 195, 188, 0.50);
 @define-color shade_color rgba(0, 0, 0, 0.20);
-@define-color sidebar_backdrop_color #fcfaf7;
-@define-color sidebar_bg_color #fcfaf7;
+@define-color sidebar_backdrop_color #eae7e2;
+@define-color sidebar_bg_color #eae7e2;
 @define-color sidebar_fg_color #605a52;
 @define-color sidebar_shade_color rgba(0, 0, 0, 0.20);
-@define-color success_bg_color #81895d;
-@define-color success_color #81895d;
-@define-color success_fg_color #f7f3ee;
-@define-color theme_base_color #fcfaf7;
-@define-color theme_bg_color #f7f3ee;
+@define-color success_bg_color #7d8264;
+@define-color success_color #7d8264;
+@define-color success_fg_color #e3e0db;
+@define-color theme_base_color #eae7e2;
+@define-color theme_bg_color #e3e0db;
 @define-color theme_fg_color #605a52;
 @define-color theme_selected_bg_color #605a52;
-@define-color theme_selected_fg_color #f7f3ee;
+@define-color theme_selected_fg_color #e3e0db;
 @define-color theme_text_color #605a52;
-@define-color unfocused_borders #f1ece4;
-@define-color view_bg_color #fcfaf7;
+@define-color unfocused_borders #dcd8d3;
+@define-color view_bg_color #eae7e2;
 @define-color view_fg_color #605a52;
-@define-color warning_bg_color #c08a24;
-@define-color warning_color #c08a24;
-@define-color warning_fg_color #f7f3ee;
-@define-color window_bg_color #f7f3ee;
+@define-color warning_bg_color #a9833b;
+@define-color warning_color #a9833b;
+@define-color warning_fg_color #e3e0db;
+@define-color window_bg_color #e3e0db;
 @define-color window_fg_color #605a52;
 
-@define-color accent_bg_color #f1ddf1;
+@define-color accent_bg_color #e2d3e2;
 @define-color accent_fg_color #614c61;
 @define-color accent_color #614c61;
-@define-color theme_selected_bg_color #f1ddf1;
+@define-color theme_selected_bg_color #e2d3e2;
 @define-color theme_selected_fg_color #614c61;
 
 selection,
 *:selected selection,
 text selection,
 label selection {
-  background-color: #f7e0c3;
+  background-color: #e2d2be;
   color: #5b5143;
 }
 
@@ -63,6 +63,6 @@ label selection {
 .title-3,
 .title-4,
 .heading {
-  background-image: linear-gradient(to bottom, transparent 40%, #f1ddf1 40%, #f1ddf1 92%, transparent 92%);
+  background-image: linear-gradient(to bottom, transparent 40%, #e2d3e2 40%, #e2d3e2 92%, transparent 92%);
   padding: 0 4px;
 }

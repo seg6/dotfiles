@@ -1,0 +1,2 @@
+#!/bin/sh
+exec swaylock -f --color 1f1f28 --bs-hl-color e46876 --inside-color 1f1f28 --inside-clear-color 1f1f28 --inside-ver-color 1f1f28 --inside-wrong-color 1f1f28 --key-hl-color dcd7ba --line-color 1f1f28 --ring-color 7e9cd8 --ring-clear-color e6c384 --ring-ver-color 7aa89f --ring-wrong-color e46876 --separator-color 1f1f28 --text-color dcd7ba --text-clear-color dcd7ba --text-ver-color dcd7ba --text-wrong-color dcd7ba

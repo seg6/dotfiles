@@ -4,6 +4,7 @@
 # with nothing rebuilt.
 #
 # A scheme has
+#   title   its full name, which the Ask shows and finds it by;
 #   mode    dark or light, for what asks the system (GTK, macOS);
 #   line    fg laid a third of the way toward bg, for window borders;
 #   helix   (optional) a theme bundled with Helix, worn whole in place of one
@@ -19,6 +20,7 @@ default = "mono"
 
 # The one there was first: black, bone and one red.
 [mono]
+title = "Mono"
 mode = "dark"
 line = "#99968f"
 
@@ -57,6 +59,7 @@ bright_white = "#ffffff"
 
 # Mono turned over: ink on paper, the same red.
 [paper]
+title = "Paper"
 mode = "light"
 line = "#64625e"
 
@@ -95,52 +98,54 @@ bright_white = "#e6e2d8"
 
 # Flatwhite, after Dmitry Biletskyy's theme for Atom, which Helix carries too.
 [flatwhite]
+title = "Flatwhite"
 mode = "light"
-line = "#938d85"
+line = "#8c8780"
 
 [flatwhite.colors]
-bg = "#f7f3ee"
-bg_alt = "#fcfaf7"
-surface = "#f1ece4"
-surface_alt = "#dcd3c6"
+bg = "#e3e0db"
+bg_alt = "#eae7e2"
+surface = "#dcd8d3"
+surface_alt = "#c8c3bc"
 fg = "#605a52"
 dim = "#93836c"
 accent = "#605a52"
-red = "#e5372a"
-green = "#81895d"
-yellow = "#c08a24"
-blue = "#7382a0"
-magenta = "#9c739c"
-cyan = "#5f8c7d"
+red = "#c94f46"
+green = "#7d8264"
+yellow = "#a9833b"
+blue = "#7a8499"
+magenta = "#967996"
+cyan = "#66857b"
 
 [flatwhite.ansi]
 black = "#605a52"
-red = "#c4321f"
-green = "#6d7a3a"
-yellow = "#9a6a0c"
-blue = "#4f6493"
-magenta = "#8a5a8a"
-cyan = "#3f7a69"
-white = "#b9a992"
+red = "#ab4538"
+green = "#677044"
+yellow = "#856321"
+blue = "#596889"
+magenta = "#836183"
+cyan = "#487165"
+white = "#aba091"
 bright_black = "#93836c"
-bright_red = "#e5372a"
-bright_green = "#81895d"
-bright_yellow = "#c08a24"
-bright_blue = "#7382a0"
-bright_magenta = "#9c739c"
-bright_cyan = "#5f8c7d"
-bright_white = "#dcd3c6"
+bright_red = "#c94f46"
+bright_green = "#7d8264"
+bright_yellow = "#a9833b"
+bright_blue = "#7a8499"
+bright_magenta = "#967996"
+bright_cyan = "#66857b"
+bright_white = "#c8c3bc"
 
 [flatwhite.tints]
-orange = { ink = "#5b5143", wash = "#f7e0c3" }
-green = { ink = "#525643", wash = "#e2e9c1" }
-teal = { ink = "#465953", wash = "#d2ebe3" }
-blue = { ink = "#4c5361", wash = "#dde4f2" }
-purple = { ink = "#614c61", wash = "#f1ddf1" }
+orange = { ink = "#5b5143", wash = "#e2d2be" }
+green = { ink = "#525643", wash = "#d1d5bb" }
+teal = { ink = "#465953", wash = "#c9dad5" }
+blue = { ink = "#4c5361", wash = "#d3d8e3" }
+purple = { ink = "#614c61", wash = "#e2d3e2" }
 
 # Flatwhite's way of marking, after dark: the washes deepened, the inks
 # lightened, on roasted brown.
 [longblack]
+title = "Long Black"
 mode = "dark"
 line = "#9b958c"
 
@@ -188,6 +193,7 @@ purple = { ink = "#ecd3ec", wash = "#3a2639" }
 # warm paper, every colour chosen to read at the highest contrast. Helix
 # wears its own port of it whole, not one written from these roles.
 [operandi]
+title = "Modus Operandi Tinted"
 mode = "light"
 line = "#9f9690"
 helix = "modus_operandi_tinted"
@@ -224,3 +230,363 @@ bright_blue = "#3548cf"
 bright_magenta = "#531ab6"
 bright_cyan = "#005f5f"
 bright_white = "#c9b9b0"
+
+# Modus Vivendi, the tinted variant: Operandi's partner for the dark, white on deep blue-black.
+[vivendi]
+title = "Modus Vivendi Tinted"
+mode = "dark"
+line = "#aeafb3"
+helix = "modus_vivendi_tinted"
+
+[vivendi.colors]
+bg = "#0d0e1c"
+bg_alt = "#1d2235"
+surface = "#1d2235"
+surface_alt = "#2b3045"
+fg = "#ffffff"
+dim = "#989898"
+accent = "#79a8ff"
+red = "#ff5f59"
+green = "#44bc44"
+yellow = "#d0bc00"
+blue = "#2fafff"
+magenta = "#feacd0"
+cyan = "#00d3d0"
+
+[vivendi.ansi]
+black = "#1d2235"
+red = "#ff5f59"
+green = "#44bc44"
+yellow = "#d0bc00"
+blue = "#2fafff"
+magenta = "#feacd0"
+cyan = "#00d3d0"
+white = "#989898"
+bright_black = "#61647a"
+bright_red = "#ff6b55"
+bright_green = "#11c777"
+bright_yellow = "#fec43f"
+bright_blue = "#79a8ff"
+bright_magenta = "#f78fe7"
+bright_cyan = "#6ae4b9"
+bright_white = "#ffffff"
+
+# Catppuccin Mocha: soft pastels on dark blue-grey.
+[mocha]
+title = "Catppuccin Mocha"
+mode = "dark"
+line = "#9399b2"
+helix = "catppuccin_mocha"
+
+[mocha.colors]
+bg = "#1e1e2e"
+bg_alt = "#181825"
+surface = "#313244"
+surface_alt = "#45475a"
+fg = "#cdd6f4"
+dim = "#9399b2"
+accent = "#cba6f7"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+blue = "#89b4fa"
+magenta = "#cba6f7"
+cyan = "#94e2d5"
+
+[mocha.ansi]
+black = "#45475a"
+red = "#f38ba8"
+green = "#a6e3a1"
+yellow = "#f9e2af"
+blue = "#89b4fa"
+magenta = "#f5c2e7"
+cyan = "#94e2d5"
+white = "#bac2de"
+bright_black = "#585b70"
+bright_red = "#f38ba8"
+bright_green = "#a6e3a1"
+bright_yellow = "#f9e2af"
+bright_blue = "#89b4fa"
+bright_magenta = "#f5c2e7"
+bright_cyan = "#94e2d5"
+bright_white = "#a6adc8"
+
+# Catppuccin Latte: Mocha's pastels, deepened, on milky white.
+[latte]
+title = "Catppuccin Latte"
+mode = "light"
+line = "#828598"
+helix = "catppuccin_latte"
+
+[latte.colors]
+bg = "#eff1f5"
+bg_alt = "#e6e9ef"
+surface = "#ccd0da"
+surface_alt = "#bcc0cc"
+fg = "#4c4f69"
+dim = "#7c7f93"
+accent = "#8839ef"
+red = "#d20f39"
+green = "#40a02b"
+yellow = "#df8e1d"
+blue = "#1e66f5"
+magenta = "#8839ef"
+cyan = "#179299"
+
+[latte.ansi]
+black = "#5c5f77"
+red = "#d20f39"
+green = "#40a02b"
+yellow = "#df8e1d"
+blue = "#1e66f5"
+magenta = "#ea76cb"
+cyan = "#179299"
+white = "#acb0be"
+bright_black = "#6c6f85"
+bright_red = "#d20f39"
+bright_green = "#40a02b"
+bright_yellow = "#df8e1d"
+bright_blue = "#1e66f5"
+bright_magenta = "#ea76cb"
+bright_cyan = "#179299"
+bright_white = "#bcc0cc"
+
+# Gruvbox: retro warm earth tones on brown-black.
+[gruvbox]
+title = "Gruvbox"
+mode = "dark"
+line = "#aa9f84"
+helix = "gruvbox"
+
+[gruvbox.colors]
+bg = "#282828"
+bg_alt = "#1d2021"
+surface = "#3c3836"
+surface_alt = "#504945"
+fg = "#ebdbb2"
+dim = "#928374"
+accent = "#fe8019"
+red = "#fb4934"
+green = "#b8bb26"
+yellow = "#fabd2f"
+blue = "#83a598"
+magenta = "#d3869b"
+cyan = "#8ec07c"
+
+[gruvbox.ansi]
+black = "#282828"
+red = "#cc241d"
+green = "#98971a"
+yellow = "#d79921"
+blue = "#458588"
+magenta = "#b16286"
+cyan = "#689d6a"
+white = "#a89984"
+bright_black = "#928374"
+bright_red = "#fb4934"
+bright_green = "#b8bb26"
+bright_yellow = "#fabd2f"
+bright_blue = "#83a598"
+bright_magenta = "#d3869b"
+bright_cyan = "#8ec07c"
+bright_white = "#ebdbb2"
+
+# Kanagawa: the colours of Hokusai's Great Wave, on ink.
+[kanagawa]
+title = "Kanagawa"
+mode = "dark"
+line = "#9d9a89"
+helix = "kanagawa"
+
+[kanagawa.colors]
+bg = "#1f1f28"
+bg_alt = "#16161d"
+surface = "#2a2a37"
+surface_alt = "#363646"
+fg = "#dcd7ba"
+dim = "#727169"
+accent = "#7e9cd8"
+red = "#e46876"
+green = "#98bb6c"
+yellow = "#e6c384"
+blue = "#7e9cd8"
+magenta = "#957fb8"
+cyan = "#7aa89f"
+
+[kanagawa.ansi]
+black = "#16161d"
+red = "#c34043"
+green = "#76946a"
+yellow = "#c0a36e"
+blue = "#7e9cd8"
+magenta = "#957fb8"
+cyan = "#6a9589"
+white = "#c8c093"
+bright_black = "#727169"
+bright_red = "#e82424"
+bright_green = "#98bb6c"
+bright_yellow = "#e6c384"
+bright_blue = "#7fb4ca"
+bright_magenta = "#938aa9"
+bright_cyan = "#7aa89f"
+bright_white = "#dcd7ba"
+
+# Rosé Pine: muted rose, gold and foam on dusky violet.
+[rosepine]
+title = "Rosé Pine"
+mode = "dark"
+line = "#9e9caf"
+helix = "rose_pine"
+
+[rosepine.colors]
+bg = "#191724"
+bg_alt = "#1f1d2e"
+surface = "#26233a"
+surface_alt = "#403d52"
+fg = "#e0def4"
+dim = "#908caa"
+accent = "#ebbcba"
+red = "#eb6f92"
+green = "#31748f"
+yellow = "#f6c177"
+blue = "#9ccfd8"
+magenta = "#c4a7e7"
+cyan = "#ebbcba"
+
+[rosepine.ansi]
+black = "#26233a"
+red = "#eb6f92"
+green = "#31748f"
+yellow = "#f6c177"
+blue = "#9ccfd8"
+magenta = "#c4a7e7"
+cyan = "#ebbcba"
+white = "#e0def4"
+bright_black = "#6e6a86"
+bright_red = "#eb6f92"
+bright_green = "#31748f"
+bright_yellow = "#f6c177"
+bright_blue = "#9ccfd8"
+bright_magenta = "#c4a7e7"
+bright_cyan = "#ebbcba"
+bright_white = "#e0def4"
+
+# Rosé Pine Dawn: the same, on warm morning paper.
+[dawn]
+title = "Rosé Pine Dawn"
+mode = "light"
+line = "#8d88a0"
+helix = "rose_pine_dawn"
+
+[dawn.colors]
+bg = "#faf4ed"
+bg_alt = "#fffaf3"
+surface = "#f2e9e1"
+surface_alt = "#dfdad9"
+fg = "#575279"
+dim = "#797593"
+accent = "#d7827e"
+red = "#b4637a"
+green = "#286983"
+yellow = "#ea9d34"
+blue = "#56949f"
+magenta = "#907aa9"
+cyan = "#d7827e"
+
+[dawn.ansi]
+black = "#f2e9e1"
+red = "#b4637a"
+green = "#286983"
+yellow = "#ea9d34"
+blue = "#56949f"
+magenta = "#907aa9"
+cyan = "#d7827e"
+white = "#575279"
+bright_black = "#9893a5"
+bright_red = "#b4637a"
+bright_green = "#286983"
+bright_yellow = "#ea9d34"
+bright_blue = "#56949f"
+bright_magenta = "#907aa9"
+bright_cyan = "#d7827e"
+bright_white = "#575279"
+
+# Tokyo Night: neon blues and violets on the night sky.
+[tokyonight]
+title = "Tokyo Night"
+mode = "dark"
+line = "#8990b0"
+helix = "tokyonight"
+
+[tokyonight.colors]
+bg = "#1a1b26"
+bg_alt = "#16161e"
+surface = "#292e42"
+surface_alt = "#3b4261"
+fg = "#c0caf5"
+dim = "#737aa2"
+accent = "#7aa2f7"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+magenta = "#bb9af7"
+cyan = "#7dcfff"
+
+[tokyonight.ansi]
+black = "#15161e"
+red = "#f7768e"
+green = "#9ece6a"
+yellow = "#e0af68"
+blue = "#7aa2f7"
+magenta = "#bb9af7"
+cyan = "#7dcfff"
+white = "#a9b1d6"
+bright_black = "#414868"
+bright_red = "#f7768e"
+bright_green = "#9ece6a"
+bright_yellow = "#e0af68"
+bright_blue = "#7aa2f7"
+bright_magenta = "#bb9af7"
+bright_cyan = "#7dcfff"
+bright_white = "#c0caf5"
+
+# Everforest: forest greens and soft parchment.
+[everforest]
+title = "Everforest"
+mode = "dark"
+line = "#9c9685"
+helix = "everforest_dark"
+
+[everforest.colors]
+bg = "#2d353b"
+bg_alt = "#232a2e"
+surface = "#343f44"
+surface_alt = "#475258"
+fg = "#d3c6aa"
+dim = "#859289"
+accent = "#a7c080"
+red = "#e67e80"
+green = "#a7c080"
+yellow = "#dbbc7f"
+blue = "#7fbbb3"
+magenta = "#d699b6"
+cyan = "#83c092"
+
+[everforest.ansi]
+black = "#475258"
+red = "#e67e80"
+green = "#a7c080"
+yellow = "#dbbc7f"
+blue = "#7fbbb3"
+magenta = "#d699b6"
+cyan = "#83c092"
+white = "#d3c6aa"
+bright_black = "#859289"
+bright_red = "#e67e80"
+bright_green = "#a7c080"
+bright_yellow = "#dbbc7f"
+bright_blue = "#7fbbb3"
+bright_magenta = "#d699b6"
+bright_cyan = "#83c092"
+bright_white = "#d3c6aa"

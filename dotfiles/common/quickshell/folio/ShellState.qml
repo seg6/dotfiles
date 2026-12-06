@@ -117,6 +117,9 @@ QtObject {
             Theme.reread(name);
             Dress.wear(root.face);
         }
+        function colour(mode: string): void {
+            Theme.paint(mode);
+        }
         function keys(): void {
             root.asking = false;
             root.menuItem = null;

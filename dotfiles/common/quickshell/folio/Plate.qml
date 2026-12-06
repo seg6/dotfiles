@@ -40,6 +40,9 @@ DotView {
         property size size: plate.dots
         property color ink: Theme.fg
         property color paper: Theme.bg
+        property color low: Theme.hue("blue")
+        property color high: Theme.hue("magenta")
+        property real colour: Theme.colour ? 1 : 0
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("Plate.frag.qsb")
         Timer {

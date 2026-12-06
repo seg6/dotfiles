@@ -1,90 +1,90 @@
 @define-color accent_bg_color #605a52;
 @define-color accent_color #605a52;
-@define-color accent_fg_color #f7f3ee;
-@define-color borders #dcd3c6;
-@define-color card_bg_color #f1ece4;
+@define-color accent_fg_color #e3e0db;
+@define-color borders #c8c3bc;
+@define-color card_bg_color #dcd8d3;
 @define-color card_fg_color #605a52;
 @define-color card_shade_color rgba(0, 0, 0, 0.20);
-@define-color destructive_bg_color #e5372a;
-@define-color destructive_color #e5372a;
-@define-color destructive_fg_color #f7f3ee;
-@define-color dialog_bg_color #f1ece4;
+@define-color destructive_bg_color #c94f46;
+@define-color destructive_color #c94f46;
+@define-color destructive_fg_color #e3e0db;
+@define-color dialog_bg_color #dcd8d3;
 @define-color dialog_fg_color #605a52;
-@define-color error_bg_color #e5372a;
-@define-color error_color #e5372a;
-@define-color error_fg_color #f7f3ee;
+@define-color error_bg_color #c94f46;
+@define-color error_color #c94f46;
+@define-color error_fg_color #e3e0db;
 @define-color headerbar_backdrop_color @window_bg_color;
-@define-color headerbar_bg_color #f1ece4;
-@define-color headerbar_border_color rgba(220, 211, 198, 0.80);
+@define-color headerbar_bg_color #dcd8d3;
+@define-color headerbar_border_color rgba(200, 195, 188, 0.80);
 @define-color headerbar_fg_color #605a52;
 @define-color headerbar_shade_color rgba(0, 0, 0, 0.20);
-@define-color popover_bg_color #f1ece4;
+@define-color popover_bg_color #dcd8d3;
 @define-color popover_fg_color #605a52;
-@define-color scrollbar_outline_color rgba(220, 211, 198, 0.50);
+@define-color scrollbar_outline_color rgba(200, 195, 188, 0.50);
 @define-color shade_color rgba(0, 0, 0, 0.20);
-@define-color sidebar_backdrop_color #fcfaf7;
-@define-color sidebar_bg_color #fcfaf7;
+@define-color sidebar_backdrop_color #eae7e2;
+@define-color sidebar_bg_color #eae7e2;
 @define-color sidebar_fg_color #605a52;
 @define-color sidebar_shade_color rgba(0, 0, 0, 0.20);
-@define-color success_bg_color #81895d;
-@define-color success_color #81895d;
-@define-color success_fg_color #f7f3ee;
-@define-color theme_base_color #fcfaf7;
-@define-color theme_bg_color #f7f3ee;
+@define-color success_bg_color #7d8264;
+@define-color success_color #7d8264;
+@define-color success_fg_color #e3e0db;
+@define-color theme_base_color #eae7e2;
+@define-color theme_bg_color #e3e0db;
 @define-color theme_fg_color #605a52;
 @define-color theme_selected_bg_color #605a52;
-@define-color theme_selected_fg_color #f7f3ee;
+@define-color theme_selected_fg_color #e3e0db;
 @define-color theme_text_color #605a52;
-@define-color unfocused_borders #f1ece4;
-@define-color view_bg_color #fcfaf7;
+@define-color unfocused_borders #dcd8d3;
+@define-color view_bg_color #eae7e2;
 @define-color view_fg_color #605a52;
-@define-color warning_bg_color #c08a24;
-@define-color warning_color #c08a24;
-@define-color warning_fg_color #f7f3ee;
-@define-color window_bg_color #f7f3ee;
+@define-color warning_bg_color #a9833b;
+@define-color warning_color #a9833b;
+@define-color warning_fg_color #e3e0db;
+@define-color window_bg_color #e3e0db;
 @define-color window_fg_color #605a52;
 :root {
   --accent-bg-color: #605a52;
   --accent-color: #605a52;
-  --accent-fg-color: #f7f3ee;
-  --card-bg-color: #f1ece4;
+  --accent-fg-color: #e3e0db;
+  --card-bg-color: #dcd8d3;
   --card-fg-color: #605a52;
-  --destructive-bg-color: #e5372a;
-  --destructive-fg-color: #f7f3ee;
-  --dialog-bg-color: #f1ece4;
+  --destructive-bg-color: #c94f46;
+  --destructive-fg-color: #e3e0db;
+  --dialog-bg-color: #dcd8d3;
   --dialog-fg-color: #605a52;
-  --error-bg-color: #e5372a;
-  --error-fg-color: #f7f3ee;
-  --headerbar-backdrop-color: #f1ece4;
-  --headerbar-bg-color: #f1ece4;
-  --headerbar-border-color: #dcd3c6;
+  --error-bg-color: #c94f46;
+  --error-fg-color: #e3e0db;
+  --headerbar-backdrop-color: #dcd8d3;
+  --headerbar-bg-color: #dcd8d3;
+  --headerbar-border-color: #c8c3bc;
   --headerbar-fg-color: #605a52;
-  --popover-bg-color: #f1ece4;
+  --popover-bg-color: #dcd8d3;
   --popover-fg-color: #605a52;
-  --sidebar-backdrop-color: #fcfaf7;
-  --sidebar-bg-color: #fcfaf7;
+  --sidebar-backdrop-color: #eae7e2;
+  --sidebar-bg-color: #eae7e2;
   --sidebar-fg-color: #605a52;
-  --success-bg-color: #81895d;
-  --success-fg-color: #f7f3ee;
-  --view-bg-color: #fcfaf7;
+  --success-bg-color: #7d8264;
+  --success-fg-color: #e3e0db;
+  --view-bg-color: #eae7e2;
   --view-fg-color: #605a52;
-  --warning-bg-color: #c08a24;
-  --warning-fg-color: #f7f3ee;
-  --window-bg-color: #f7f3ee;
+  --warning-bg-color: #a9833b;
+  --warning-fg-color: #e3e0db;
+  --window-bg-color: #e3e0db;
   --window-fg-color: #605a52;
 }
 
-@define-color accent_bg_color #f1ddf1;
+@define-color accent_bg_color #e2d3e2;
 @define-color accent_fg_color #614c61;
 @define-color accent_color #614c61;
-@define-color theme_selected_bg_color #f1ddf1;
+@define-color theme_selected_bg_color #e2d3e2;
 @define-color theme_selected_fg_color #614c61;
 
 selection,
 *:selected selection,
 text selection,
 label selection {
-  background-color: #f7e0c3;
+  background-color: #e2d2be;
   color: #5b5143;
 }
 
@@ -93,11 +93,11 @@ label selection {
 .title-3,
 .title-4,
 .heading {
-  background-image: linear-gradient(to bottom, transparent 40%, #f1ddf1 40%, #f1ddf1 92%, transparent 92%);
+  background-image: linear-gradient(to bottom, transparent 40%, #e2d3e2 40%, #e2d3e2 92%, transparent 92%);
   padding: 0 4px;
 }
 :root {
-  --accent-bg-color: #f1ddf1;
+  --accent-bg-color: #e2d3e2;
   --accent-fg-color: #614c61;
   --accent-color: #614c61;
 }

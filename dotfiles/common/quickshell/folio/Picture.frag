@@ -5,6 +5,7 @@ layout(location = 0) out vec4 fragColor;
 layout(std140, binding = 0) uniform buf {
     mat4 qt_Matrix;
     float qt_Opacity;
+    float colour;
     float time;
     float clock;
     float light;
@@ -15,7 +16,22 @@ layout(std140, binding = 0) uniform buf {
     vec2 size;
     vec4 ink;
     vec4 paper;
+    vec4 low;
+    vec4 high;
 };
+
+// One dot's colour: ink or ground, or in colour a dither between two
+// neighbours of ground, low, high and ink.
+vec4 shade(float tone, float order) {
+    if (colour < 0.5)
+        return tone > order ? ink : paper;
+    float t = clamp(tone, 0.0, 1.0) * 3.0;
+    if (t < 1.0)
+        return t > order ? low : paper;
+    if (t < 2.0)
+        return t - 1.0 > order ? high : low;
+    return t - 2.0 > order ? ink : high;
+}
 
 float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -58,7 +74,7 @@ void main() {
     tone *= 1.0 - exp(-far * far / 260.0) * reach * 0.85;
 
     float order = fract(dot(dot_, vec2(0.7548776662, 0.5698402910)));
-    vec4 color = tone > order ? ink : paper;
+    vec4 color = shade(tone, order);
 
     float dark = 1.0 - light;
     float star = hash(dot_ * 0.731 + 3.0);

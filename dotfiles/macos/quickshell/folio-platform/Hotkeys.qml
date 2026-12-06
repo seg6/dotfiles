@@ -23,6 +23,10 @@ Scope {
         onPressed: ShellState.show("prev")
     }
     GlobalShortcut {
+        shortcut: "ctrl+cmd+t"
+        onPressed: Theme.paint("toggle")
+    }
+    GlobalShortcut {
         shortcut: "cmd+/"
         onPressed: {
             ShellState.asking = false;

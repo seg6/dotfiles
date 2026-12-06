@@ -23,6 +23,21 @@ QtObject {
     function ink(hue: string): color {
         return tints?.[hue]?.ink ?? fg;
     }
+    // In colour, the pictures go from the ground through two of the scheme's
+    // hues to the ink, instead of from the ground straight to the ink.
+    property bool colour: false
+    function hue(name: string): color {
+        return colors[name] || fg;
+    }
+    function paint(mode: string): void {
+        colour = mode === "on" ? true : mode === "off" ? false : !colour;
+        colourFile.setText(colour ? "on" : "off");
+    }
+    property FileView colourFile: FileView {
+        path: Quickshell.statePath("colour")
+        printErrors: false
+        onLoaded: root.colour = text().trim() === "on"
+    }
     readonly property string mono: "Departure Mono"
     readonly property string serif: "Newsreader"
     readonly property string configHome: Quickshell.env("XDG_CONFIG_HOME") || (Quickshell.env("HOME") + "/.config")

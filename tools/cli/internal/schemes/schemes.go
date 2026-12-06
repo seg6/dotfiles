@@ -24,6 +24,7 @@ type Tint struct {
 // Scheme is one scheme of the file, its name filled in from its table.
 type Scheme struct {
 	Name   string            `toml:"-"`
+	Title  string            `toml:"title"`
 	Mode   string            `toml:"mode"`
 	Line   string            `toml:"line"`
 	Helix  string            `toml:"helix"`

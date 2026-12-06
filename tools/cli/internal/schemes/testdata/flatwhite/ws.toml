@@ -1,11 +1,11 @@
 [ui]
   [ui.colors]
     accent = "#605a52"
-    branch = "#5f8c7d"
-    error = "#e5372a"
+    branch = "#66857b"
+    error = "#c94f46"
     foreground = "#605a52"
     muted = "#93836c"
-    selected_background = "#f1ddf1"
+    selected_background = "#e2d3e2"
     selected_foreground = "#614c61"
-    session = "#81895d"
-    warning = "#c08a24"
+    session = "#7d8264"
+    warning = "#a9833b"

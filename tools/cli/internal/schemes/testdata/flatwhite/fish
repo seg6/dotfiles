@@ -1,28 +1,28 @@
 set -g fish_color_autosuggestion 93836c
 set -g fish_color_cancel 93836c
 set -g fish_color_command 605a52 --bold
-set -g fish_color_comment 93836c --background=f1ece4
+set -g fish_color_comment 93836c --background=dcd8d3
 set -g fish_color_end 93836c
-set -g fish_color_error e5372a
-set -g fish_color_escape 5b5143 --background=f7e0c3
-set -g fish_color_keyword 614c61 --background=f1ddf1
+set -g fish_color_error c94f46
+set -g fish_color_escape 5b5143 --background=e2d2be
+set -g fish_color_keyword 614c61 --background=e2d3e2
 set -g fish_color_normal 605a52
 set -g fish_color_operator 93836c
-set -g fish_color_option 4c5361 --background=dde4f2
+set -g fish_color_option 4c5361 --background=d3d8e3
 set -g fish_color_param 605a52
-set -g fish_color_quote 525643 --background=e2e9c1
+set -g fish_color_quote 525643 --background=d1d5bb
 set -g fish_color_redirection 93836c
-set -g fish_color_search_match --background=f7e0c3
-set -g fish_color_selection --background=f7e0c3
+set -g fish_color_search_match --background=e2d2be
+set -g fish_color_selection --background=e2d2be
 set -g fish_color_valid_path --underline
 set -g fish_pager_color_completion 605a52
 set -g fish_pager_color_description 93836c
 set -g fish_pager_color_prefix 605a52 --bold
 set -g fish_pager_color_progress 93836c
-set -g fish_pager_color_selected_background --background=f1ddf1
-set -g fish_prompt_mark_branch 525643 --background=e2e9c1
-set -g fish_prompt_mark_dir 465953 --background=d2ebe3
-set -g fish_prompt_mark_mode_insert 614c61 --background=f1ddf1
-set -g fish_prompt_mark_mode_normal 5b5143 --background=f7e0c3
-set -g fish_prompt_mark_ssh 4c5361 --background=dde4f2
-set -g fish_prompt_mark_status e5372a --background=f7e0c3
+set -g fish_pager_color_selected_background --background=e2d3e2
+set -g fish_prompt_mark_branch 525643 --background=d1d5bb
+set -g fish_prompt_mark_dir 465953 --background=c9dad5
+set -g fish_prompt_mark_mode_insert 614c61 --background=e2d3e2
+set -g fish_prompt_mark_mode_normal 5b5143 --background=e2d2be
+set -g fish_prompt_mark_ssh 4c5361 --background=d3d8e3
+set -g fish_prompt_mark_status c94f46 --background=e2d2be

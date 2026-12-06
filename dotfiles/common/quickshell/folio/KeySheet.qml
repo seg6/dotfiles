@@ -13,7 +13,7 @@ Surface {
     readonly property var parts: [
         {
             name: "anywhere",
-            rows: [["super space", "Ask for something"], ["super tab", "The same"], ["super shift v", "Ask for something you copied"], ["super `", "Turn the empty desk to its next view"], ["super shift `", "Turn it back"], ["super escape", "Lock the screen"], ["super /", "This sheet"]]
+            rows: [["super space", "Ask for something"], ["super tab", "The same"], ["super shift v", "Ask for something you copied"], ["super `", "Turn the empty desk to its next view"], ["super shift `", "Turn it back"], ["super shift t", "The pictures in colour, or not"], ["super escape", "Lock the screen"], ["super /", "This sheet"]]
         },
         {
             name: "asking",

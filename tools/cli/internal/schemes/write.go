@@ -45,8 +45,9 @@ func Write(p Paths) (string, error) {
 	}
 
 	type entry struct {
-		Name string `json:"name"`
-		Mode string `json:"mode"`
+		Name  string `json:"name"`
+		Title string `json:"title,omitempty"`
+		Mode  string `json:"mode"`
 	}
 	var index []entry
 	for _, scheme := range file.Schemes {
@@ -67,7 +68,7 @@ func Write(p Paths) (string, error) {
 				return "", err
 			}
 		}
-		index = append(index, entry{scheme.Name, scheme.Mode})
+		index = append(index, entry{scheme.Name, scheme.Title, scheme.Mode})
 	}
 	data, err := json.Marshal(index)
 	if err != nil {

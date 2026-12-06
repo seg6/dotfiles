@@ -37,7 +37,7 @@ Surface {
         property size size: Qt.size(ring.width, ring.height)
         property vector4d now: ring.here(RingState.now)
         property vector4d was: ring.here(RingState.was)
-        property color ink: Theme.fg
+        property color ink: Theme.colour ? Theme.hue("cyan") : Theme.fg
         anchors.fill: parent
         visible: RingState.lit && ring.mine
         fragmentShader: Qt.resolvedUrl("Ring.frag.qsb")
@@ -73,7 +73,7 @@ Surface {
             property point near: flight?.near ?? Qt.point(0, 0)
             property vector4d from: ring.whole(flight?.from)
             property vector4d to: ring.whole(flight?.to)
-            property color ink: Theme.fg
+            property color ink: Theme.colour ? Theme.hue("cyan") : Theme.fg
             anchors.fill: parent
             visible: RingState.flying
             mesh: GridMesh {

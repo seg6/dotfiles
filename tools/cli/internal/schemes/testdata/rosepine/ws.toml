@@ -1,0 +1,10 @@
+[ui]
+  [ui.colors]
+    accent = "#ebbcba"
+    branch = "#ebbcba"
+    error = "#eb6f92"
+    foreground = "#e0def4"
+    muted = "#908caa"
+    selected_foreground = "#191724"
+    session = "#31748f"
+    warning = "#f6c177"

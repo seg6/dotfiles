@@ -1,0 +1,19 @@
+:root {
+  --font-family: "Newsreader", serif;
+  --encore-body-font-stack: "Newsreader", serif;
+  --encore-title-font-stack: "Newsreader", serif;
+  --encore-corner-radius-base: 0px;
+  --encore-corner-radius-larger: 0px;
+  --encore-corner-radius-small: 0px;
+}
+body, button, input { font-family: "Newsreader", serif !important; }
+.Root__main-view, .Root__nav-bar, .Root__right-sidebar { border: 1px solid #45475a; border-radius: 0 !important; }
+.main-nowPlayingBar-container { border-top: 1px solid #45475a; background: #1e1e2e; }
+.main-trackList-trackListRow { border-radius: 0; }
+.main-trackList-trackListRow:hover, .main-trackList-trackListRow.main-trackList-selected { background: #45475a !important; }
+.main-playButton-PlayButton, [data-testid="play-button"] {
+  background: #cba6f7 !important; color: #1e1e2e !important; border-radius: 999px !important;
+}
+.progress-bar__fg { background-color: #cba6f7 !important; }
+.main-topBar-background { background-color: #1e1e2e !important; }
+::selection { background: #cba6f7; color: #1e1e2e; }

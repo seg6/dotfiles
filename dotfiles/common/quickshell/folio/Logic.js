@@ -276,7 +276,9 @@ var commands = [
     { id: "view-dial", verb: "Show", name: "the dial", words: "view dial day hours", face: "folio" },
     { id: "view-numeral", verb: "Show", name: "the numeral", words: "view numeral number", face: "folio" },
     { id: "view-plate", verb: "Show", name: "the plate", words: "view plate rings", face: "folio" },
-    { id: "view-words", verb: "Show", name: "the words", words: "view words lyrics sentence", face: "folio" }
+    { id: "view-words", verb: "Show", name: "the words", words: "view words lyrics sentence", face: "folio" },
+    { id: "colour-on", verb: "Colour", name: "the pictures", words: "colour color pictures shaders hues", colour: false },
+    { id: "colour-off", verb: "Draw", name: "the pictures plain", words: "plain mono colour color pictures shaders", colour: true }
 ];
 
 function sum(query) {
@@ -357,18 +359,27 @@ function ask(query, sources, now, limit) {
     });
     commands.forEach(function(c) {
         if (c.face && sources.face && c.face !== sources.face) return;
+        if (c.colour !== undefined && c.colour !== !!sources.colour) return;
         rows.push({ kind: "command", verb: c.verb, name: c.name, detail: "", command: c.id, confirm: !!c.confirm, score: score([c.words]) + 8 });
     });
     (sources.schemes || []).forEach(function(s) {
         if (s.name === sources.scheme) return;
-        rows.push({ kind: "command", verb: "Wear", name: s.name, detail: s.mode + " colours", command: "scheme-" + s.name,
-            score: score([s.name, "scheme theme colours colors " + s.mode]) + 8 });
+        var title = s.title || s.name;
+        rows.push({ kind: "scheme", verb: "Wear", name: title, detail: s.mode, scheme: s.name,
+            score: score([s.name + " " + title + " " + (title.normalize ? title.normalize("NFD").replace(/[\u0300-\u036f]/g, "") : ""), "scheme theme colours colors " + s.mode]) + 8 });
     });
     var found = rows.filter(function(r) { return isFinite(r.score); })
-        .sort(function(a, b) { return a.score - b.score; }).slice(0, limit || 7);
+        .sort(function(a, b) { return a.score - b.score; });
+    // Asked for a scheme, every scheme that fits is listed, not the first few.
+    var most = limit || 7;
+    if (found.length > 0 && found[0].kind === "scheme") {
+        most = Math.max(most, 14);
+        found = found.filter(function(r) { return r.kind === "scheme"; });
+    }
+    found = found.slice(0, most);
     var worked = sum(query);
     if (worked) found.unshift({ kind: "sum", verb: "Copy", name: worked.value, detail: "is " + worked.text, value: worked.value });
-    return found.slice(0, limit || 7);
+    return found.slice(0, most);
 }
 
 function rest(query, name) {

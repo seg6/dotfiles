@@ -115,6 +115,9 @@ DotView {
         property vector4d p11: orbit.drawn(11)
         property color ink: Theme.fg
         property color paper: Theme.bg
+        property color low: Theme.hue("magenta")
+        property color high: Theme.hue("cyan")
+        property real colour: Theme.colour ? 1 : 0
         property color signal: Theme.signal
         anchors.fill: parent
         fragmentShader: Qt.resolvedUrl("Orbit.frag.qsb")

@@ -1,0 +1,2 @@
+fish_config theme choose default
+set -e -g fish_prompt_mark_status fish_prompt_mark_ssh fish_prompt_mark_dir fish_prompt_mark_branch fish_prompt_mark_mode_insert fish_prompt_mark_mode_normal
