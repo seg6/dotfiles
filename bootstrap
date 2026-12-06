@@ -230,13 +230,19 @@ mac_system() {
 
 # Helix is built from its main branch: the configuration here uses what no
 # release has yet. Its runtime, grammars included, stays in the checkout.
+# Public sources, fetched without the personal config's rewrite of GitHub to
+# SSH, so no SSH agent is needed.
+public_git() {
+    GIT_CONFIG_GLOBAL=/dev/null git "$@"
+}
+
 mac_helix() {
     step "Helix"
     local source=~/.local/share/helix-source stamp built
     if [[ ! -d $source/.git ]]; then
-        git clone https://github.com/helix-editor/helix "$source"
+        public_git clone https://github.com/helix-editor/helix "$source"
     else
-        git -C "$source" pull --ff-only || note "could not update Helix; building what is there"
+        public_git -C "$source" pull --ff-only || note "could not update Helix; building what is there"
     fi
     stamp=$source/.built
     built=$(git -C "$source" rev-parse HEAD)
@@ -291,12 +297,13 @@ mac_quickshell() {
     step "Quickshell"
     local source=~/.local/share/quickshell-source app=~/Applications/Quickshell.app stamp built
     if [[ ! -d $source/.git ]]; then
-        if ! git clone --branch macos git@seg6:seg6/quickshell.git "$source"; then
+        if ! public_git clone --branch macos https://github.com/seg6/quickshell.git "$source"; then
             note "could not clone the Quickshell fork; the desktop shell was not installed"
             return 0
         fi
     else
-        git -C "$source" pull --ff-only || note "could not update the Quickshell fork; building what is there"
+        public_git -C "$source" remote set-url origin https://github.com/seg6/quickshell.git
+        public_git -C "$source" pull --ff-only || note "could not update the Quickshell fork; building what is there"
     fi
     stamp=$source/.built
     built="$(git -C "$source" rev-parse HEAD) $(brew list --versions qtbase)"
