@@ -114,6 +114,8 @@ app_rules = [
 send = "Alt + Shift"
 hold = "Alt + Ctrl"
 
+# Option for windows and Command for desks, so tmux keeps Option+1-0 and
+# applications keep Command+H/J/K/L.
 [keys]
 "Alt + Enter" = { exec = ["/bin/sh", "-c", "open -na kitty --args --single-instance --directory=\"$HOME\""] }
 "send + F" = { exec = ["/usr/bin/open", "-a", "ilo"] }
@@ -128,41 +130,41 @@ hold = "Alt + Ctrl"
 "send + K" = { move_node = "up" }
 "send + L" = { move_node = "right" }
 
+"send + C" = "toggle_orientation"
+"send + V" = "toggle_orientation"
+
 "hold + A" = "ascend"
 "hold + Shift + A" = "descend"
 
-"hold + B" = "toggle_orientation"
-"hold + V" = "toggle_orientation"
+"Alt + F" = "toggle_fullscreen_within_gaps"
 
-"hold + F" = "toggle_fullscreen_within_gaps"
+"Meta + Shift + Space" = "toggle_window_floating"
 
-"send + Space" = "toggle_window_floating"
+"Meta + 1" = { switch_to_workspace = 0 }
+"Meta + 2" = { switch_to_workspace = 1 }
+"Meta + 3" = { switch_to_workspace = 2 }
+"Meta + 4" = { switch_to_workspace = 3 }
+"Meta + 5" = { switch_to_workspace = 4 }
+"Meta + 6" = { switch_to_workspace = 5 }
+"Meta + 7" = { switch_to_workspace = 6 }
+"Meta + 8" = { switch_to_workspace = 7 }
+"Meta + 9" = { switch_to_workspace = 8 }
+"Meta + 0" = { switch_to_workspace = 9 }
 
-"Alt + 1" = { switch_to_workspace = 0 }
-"Alt + 2" = { switch_to_workspace = 1 }
-"Alt + 3" = { switch_to_workspace = 2 }
-"Alt + 4" = { switch_to_workspace = 3 }
-"Alt + 5" = { switch_to_workspace = 4 }
-"Alt + 6" = { switch_to_workspace = 5 }
-"Alt + 7" = { switch_to_workspace = 6 }
-"Alt + 8" = { switch_to_workspace = 7 }
-"Alt + 9" = { switch_to_workspace = 8 }
-"Alt + 0" = { switch_to_workspace = 9 }
+"Meta + Shift + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
+"Meta + Shift + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
+"Meta + Shift + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
+"Meta + Shift + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
+"Meta + Shift + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
+"Meta + Shift + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
+"Meta + Shift + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
+"Meta + Shift + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
+"Meta + Shift + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
+"Meta + Shift + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
 
-"send + 1" = { move_window_to_workspace = { workspace = 0, follow = true } }
-"send + 2" = { move_window_to_workspace = { workspace = 1, follow = true } }
-"send + 3" = { move_window_to_workspace = { workspace = 2, follow = true } }
-"send + 4" = { move_window_to_workspace = { workspace = 3, follow = true } }
-"send + 5" = { move_window_to_workspace = { workspace = 4, follow = true } }
-"send + 6" = { move_window_to_workspace = { workspace = 5, follow = true } }
-"send + 7" = { move_window_to_workspace = { workspace = 6, follow = true } }
-"send + 8" = { move_window_to_workspace = { workspace = 7, follow = true } }
-"send + 9" = { move_window_to_workspace = { workspace = 8, follow = true } }
-"send + 0" = { move_window_to_workspace = { workspace = 9, follow = true } }
+"Meta + Alt + Shift + C" = "reload_config"
 
-"send + C" = "reload_config"
-
-"hold + R" = { binding_mode = "resize" }
+"Alt + R" = { binding_mode = "resize" }
 
 [binding_modes.resize]
 "H" = { resize_window_shrink = "horizontal" }
@@ -171,4 +173,4 @@ hold = "Alt + Ctrl"
 "L" = { resize_window_grow = "horizontal" }
 "Enter" = { binding_mode = "default" }
 "Escape" = { binding_mode = "default" }
-"Alt + Ctrl + R" = { binding_mode = "default" }
+"Alt + R" = { binding_mode = "default" }
