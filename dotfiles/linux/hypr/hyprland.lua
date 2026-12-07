@@ -140,6 +140,7 @@ bind(mod .. " + b", hl.dsp.layout("preselect r"))
 bind(mod .. " + v", hl.dsp.layout("preselect d"))
 bind(mod .. " + f", hl.dsp.window.fullscreen())
 bind(mod .. " + SHIFT + space", hl.dsp.window.float({ action = "toggle" }))
+exec(mod .. " + CTRL + space", "focus-mode")
 bind(mod .. " + c", hl.dsp.window.center())
 bind(mod .. " + q", hl.dsp.window.close())
 

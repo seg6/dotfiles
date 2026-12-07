@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Moves focus between the floating and the tiled windows of the current desk,
+# to the one of the other kind that was focused last.
+set -euo pipefail
+
+target=$(jq -nr --argjson active "$(hyprctl activewindow -j)" --argjson clients "$(hyprctl clients -j)" '
+    ($active.floating // false) as $floating
+    | $clients
+    | map(select(.workspace.id == $active.workspace.id and .mapped and .floating != $floating))
+    | min_by(.focusHistoryID)
+    | .address // empty')
+[[ -n $target ]] || exit 0
+hyprctl eval "hl.dispatch(hl.dsp.focus({ window = \"address:$target\" }))" >/dev/null
