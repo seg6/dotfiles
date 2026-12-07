@@ -39,11 +39,12 @@ Surface {
         property vector4d was: ring.here(RingState.was)
         property color ink: Theme.colour ? Theme.hue("cyan") : Theme.fg
         anchors.fill: parent
-        visible: RingState.lit && ring.mine
+        visible: RingState.lit && ring.mine && !RingState.afloat
         fragmentShader: Qt.resolvedUrl("Ring.frag.qsb")
     }
-    // The dots in flight cross over the windows, so they have a surface of their
-    // own above them, covering the screen only while they fly: a surface over
+    // The dots in flight cross over the windows, and a floating window's ring
+    // would be hidden by those under it, so both have a surface of their own
+    // above the windows, covering the screen only while needed: a surface over
     // everything costs the compositor on every frame of what is under it. At
     // rest it shrinks to a pixel rather than closing, because Hyprland hands
     // focus to the window under the pointer when a surface closes, and that
@@ -56,13 +57,27 @@ Surface {
         implicitHeight: 1
         anchors {
             left: true
-            right: RingState.flying
+            right: RingState.flying || RingState.afloat
             top: true
-            bottom: RingState.flying
+            bottom: RingState.flying || RingState.afloat
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
         mask: Region {}
+        ShaderEffect {
+            property real time: RingState.time
+            property real cell: ring.dot
+            property real nowGain: RingState.nowGain
+            property real wasGain: RingState.wasGain
+            property real corner: Desktop.windowCorner
+            property size size: Qt.size(ring.width, ring.height)
+            property vector4d now: ring.here(RingState.now)
+            property vector4d was: ring.here(RingState.was)
+            property color ink: Theme.colour ? Theme.hue("cyan") : Theme.fg
+            anchors.fill: parent
+            visible: RingState.lit && ring.mine && RingState.afloat && !RingState.flying
+            fragmentShader: Qt.resolvedUrl("Ring.frag.qsb")
+        }
         ShaderEffect {
             readonly property var flight: RingState.flight
             property real most: 620

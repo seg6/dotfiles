@@ -21,6 +21,9 @@ QtObject {
     readonly property real wasGain: doing === "flock" ? 1 - ease(ramp(0, 0.3, travel)) : (doing === "out" ? 1 - ease(travel) : 0)
     readonly property bool lit: now.width > 0 || doing !== "rest"
     readonly property bool flying: doing === "flock" || doing === "gather"
+    // A floating window stands over others, which would hide a ring drawn
+    // below the windows, so its ring is drawn above them.
+    readonly property bool afloat: !!seen?.floating
     function ramp(from: real, to: real, value: real): real {
         return Math.max(0, Math.min(1, (value - from) / (to - from)));
     }

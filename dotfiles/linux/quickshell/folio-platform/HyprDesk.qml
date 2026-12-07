@@ -75,7 +75,8 @@ QtObject {
                     y: ipc.at[1] - border,
                     width: ipc.size[0] + 2 * border,
                     height: ipc.size[1] + 2 * border,
-                    desk: workspace
+                    desk: workspace,
+                    floating: !!ipc.floating
                 };
             }
         }
