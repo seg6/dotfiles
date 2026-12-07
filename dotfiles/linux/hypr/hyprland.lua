@@ -71,6 +71,9 @@ hl.config({
         -- Switching the monitor into HDR for a fullscreen video blanks it for a second
         -- each way.
         cm_auto_hdr = 0,
+        -- A fullscreen window alone on its monitor is shown as it is, without
+        -- a compositing pass per frame.
+        direct_scanout = 1,
     },
     cursor = {
         no_warps = true,
