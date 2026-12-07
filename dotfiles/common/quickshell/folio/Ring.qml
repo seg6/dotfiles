@@ -43,17 +43,22 @@ Surface {
         fragmentShader: Qt.resolvedUrl("Ring.frag.qsb")
     }
     // The dots in flight cross over the windows, so they have a surface of their
-    // own above them, up only while they fly: a surface over everything costs the
-    // compositor on every frame of what is under it. It lets every click through.
+    // own above them, covering the screen only while they fly: a surface over
+    // everything costs the compositor on every frame of what is under it. At
+    // rest it shrinks to a pixel rather than closing, because Hyprland hands
+    // focus to the window under the pointer when a surface closes, and that
+    // shut 1Password's Quick Access as it opened. It lets every click through.
     property var sky: Surface {
         screen: ring.screen
         layer: "above"
-        visible: RingState.flying && ring.mine
+        visible: ring.mine
+        implicitWidth: 1
+        implicitHeight: 1
         anchors {
             left: true
-            right: true
+            right: RingState.flying
             top: true
-            bottom: true
+            bottom: RingState.flying
         }
         exclusionMode: ExclusionMode.Ignore
         color: "transparent"
