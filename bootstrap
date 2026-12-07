@@ -32,6 +32,16 @@ linux_packages() {
         if pacman -Si "$name" >/dev/null 2>&1; then repo+=("$name"); else aur+=("$name"); fi
     done < <(names "packages/$HOST.txt")
 
+    # A preset without PRESETS builds no boot image, so an upgraded kernel
+    # would boot as the old one with its modules gone.
+    local preset
+    for preset in /etc/mkinitcpio.d/*.preset; do
+        [[ -e $preset ]] || continue
+        if ! grep -q '^[[:space:]]*PRESETS=' "$preset"; then
+            printf 'bootstrap: %s builds no boot image; fix it before upgrading\n' "$preset" >&2
+            exit 1
+        fi
+    done
     sudo pacman -Syu --needed --noconfirm base-devel paru "${repo[@]}"
     paru -S --needed --noconfirm "${aur[@]}"
 
@@ -42,7 +52,8 @@ linux_packages() {
 
 linux_system() {
     step "System files"
-    local tree file
+    local tree file presets
+    presets=$(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum)
     for tree in system/linux "system/$HOST"; do
         [[ -d $tree ]] || continue
         while IFS= read -r -d '' file; do
@@ -54,6 +65,9 @@ linux_system() {
     # can change it.
     sudo chmod 755 /etc/1password/custom_allowed_browsers
     sudo chmod 755 /usr/local/bin/smart-notify
+    if [[ $(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum) != "$presets" ]]; then
+        sudo mkinitcpio -P
+    fi
     sudo sysctl --system >/dev/null
     sudo systemctl try-restart systemd-resolved
     sudo udevadm control --reload
@@ -91,7 +105,7 @@ linux_system() {
         done
     fi
 
-    if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! sudo snapper list-configs 2>/dev/null | grep -q '^root '; then
+    if [[ $(findmnt -no FSTYPE /) == btrfs ]] && ! grep -q '^root ' <<<"$(sudo snapper list-configs 2>/dev/null)"; then
         sudo snapper -c root create-config /
         sudo snapper -c root set-config TIMELINE_CREATE=no NUMBER_LIMIT=20 NUMBER_LIMIT_IMPORTANT=10
         note "snapper: root"

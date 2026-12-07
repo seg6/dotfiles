@@ -1,0 +1,5 @@
+# mkinitcpio preset file for the 'linux-cachyos' package
+
+ALL_kver="/boot/vmlinuz-linux-cachyos"
+PRESETS=('default')
+default_uki="/boot/EFI/Linux/arch-linux-cachyos.efi"
