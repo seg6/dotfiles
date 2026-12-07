@@ -225,6 +225,7 @@ hl.window_rule({ name = "idle", match = { class = ".*" }, idle_inhibit = "fullsc
 
 hl.window_rule({ name = "steam-games", match = { class = "^steam_app_.*" }, immediate = true })
 hl.window_rule({ name = "games", match = { content = "game" }, immediate = true })
+hl.window_rule({ name = "osu", match = { class = "^osu!$" }, immediate = true })
 
 hl.window_rule({ name = "no-maximize", match = { class = ".*" }, suppress_event = "maximize" })
 
