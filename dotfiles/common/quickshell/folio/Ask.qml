@@ -39,6 +39,9 @@ Surface {
         }
     }
     color: "transparent"
+    // Kept open at rest so it opens at once, except over a fullscreen window:
+    // any surface above one makes Hyprland composite it, no tearing.
+    visible: shown > 0 || !Desktop.fullscreenOn(ShellState.screen || Quickshell.screens[0])
     mask: ShellState.asking ? null : nothing
     Region {
         id: nothing

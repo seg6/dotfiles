@@ -1,6 +1,7 @@
 pragma Singleton
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import ".."
 
 DeskState {
@@ -19,6 +20,9 @@ DeskState {
     }
     function merge(from: string, onto: string): void {
         via.merge(from, onto);
+    }
+    function fullscreenOn(screen): bool {
+        return !!Hyprland.monitorFor(screen)?.activeWorkspace?.hasFullscreen;
     }
     function refresh(): void {
         via.refresh();

@@ -10,6 +10,9 @@ QtObject {
     // value, so that which window it is and where it is never disagree.
     property var inFocus: null
     property real windowCorner: 0
+    function fullscreenOn(screen): bool {
+        return false;
+    }
     property var windows: []
     property var showing: ({})
     readonly property var occupied: Array.from(new Set(windows.map(w => w.workspace)))
