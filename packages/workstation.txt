@@ -10,4 +10,5 @@ linux-cachyos-lts-headers
 linux-cachyos-lts-nvidia-open
 nvidia-settings
 nvidia-utils
+opentabletdriver
 opencl-nvidia

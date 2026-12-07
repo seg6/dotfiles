@@ -207,6 +207,9 @@ EOF
     systemctl --user enable desktop-shell.service hyprsunset.service
     systemctl --user enable hex.service
     systemctl --user enable --now docker.socket
+    if systemctl --user cat opentabletdriver.service >/dev/null 2>&1; then
+        systemctl --user enable --now opentabletdriver.service
+    fi
 
     if [[ -e /etc/systemd/system/backup@.timer ]]; then
         if ! sudo test -s /etc/restic/password; then
