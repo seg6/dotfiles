@@ -1,9 +1,10 @@
-# ilo talks to Flatpak to start the 1Password bridge on the host (bootstrap).
-# It may not reach the Secret Service directly: there it asks for "Chromium
+# ilo may not reach the Secret Service directly: there it asks for "Chromium
 # Safe Storage" and would be handed the key of whichever Chromium made it
-# first (Spotify, here). Kept off it, ilo takes the Secret portal instead,
-# which vaultd answers with a key of ilo's own (`vaultctl audit tail` shows
-# its reads "via portal"); `vaultctl setup` points the portal at vaultd.
+# first. Kept off it, ilo takes the Secret portal instead, which vaultd
+# answers with a key of ilo's own; `vaultctl setup` points the portal at
+# vaultd. The other browsers' profiles were there for importing only.
+[Context]
+filesystems=!~/.var/app/org.chromium.Chromium/config/chromium;!~/snap/chromium/common/chromium;!xdg-config/opera;!~/.mozilla/firefox;!~/snap/firefox/common/.mozilla/firefox;!xdg-config/mozilla/firefox;!~/.var/app/com.opera.Opera/config/opera;!~/.var/app/io.github.ungoogled_software.ungoogled_chromium/config/chromium;!~/snap/opera/current/.config/opera;!xdg-config/google-chrome;!~/.var/app/org.mozilla.firefox/.mozilla/firefox;!xdg-config/chromium;!~/snap/vivaldi/current/.config/vivaldi;!xdg-config/net.imput.helium;!xdg-config/BraveSoftware/Brave-Browser;!~/snap/brave/current/.config/BraveSoftware/Brave-Browser;!~/.var/app/app.zen_browser.zen/.zen;!xdg-config/librewolf/librewolf;!~/.var/app/com.microsoft.Edge/config/microsoft-edge;!xdg-config/vivaldi;!~/.var/app/com.vivaldi.Vivaldi/config/vivaldi;!~/.var/app/com.brave.Browser/config/BraveSoftware/Brave-Browser;!~/.zen;!~/.librewolf;!~/.var/app/app.zen_browser.zen/config/zen;!~/.var/app/io.gitlab.librewolf-community/.librewolf;!~/.var/app/com.google.Chrome/config/google-chrome;!xdg-config/zen;!~/.var/app/org.mozilla.firefox/config/mozilla/firefox;!xdg-config/microsoft-edge;
+
 [Session Bus Policy]
-org.freedesktop.Flatpak=talk
 org.freedesktop.secrets=none

@@ -1,0 +1,4 @@
+com.discordapp.Discord
+com.github.IsmaelMartinez.teams_for_linux
+com.spotify.Client
+io.beekeeperstudio.Studio

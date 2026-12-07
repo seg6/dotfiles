@@ -99,7 +99,6 @@ slurp
 snap-pac
 swaylock
 tailscale
-teams-for-linux
 thunar
 thunar-archive-plugin
 thunar-volman

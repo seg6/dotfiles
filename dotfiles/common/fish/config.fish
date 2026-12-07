@@ -14,6 +14,15 @@ switch (uname)
     case '*'
         set -gx SSH_AUTH_SOCK ~/.1password/agent.sock
         set -gx DOCKER_HOST unix://$XDG_RUNTIME_DIR/docker.sock
+        # What runs other people's build code goes through jail; `command
+        # cargo` gets the bare one.
+        if status is-interactive; and command -q jail
+            for tool in cargo go npm npx pnpm bun bunx
+                function $tool --inherit-variable tool
+                    jail $tool $argv
+                end
+            end
+        end
 end
 
 if status is-interactive

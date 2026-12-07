@@ -1,5 +1,4 @@
 amd-ucode
-discord
 lib32-nvidia-utils
 lib32-opencl-nvidia
 libva-nvidia-driver
@@ -12,4 +11,3 @@ linux-cachyos-lts-nvidia-open
 nvidia-settings
 nvidia-utils
 opencl-nvidia
-spotify-launcher

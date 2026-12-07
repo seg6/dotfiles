@@ -1,0 +1,4 @@
+# No application sees the home folder or the whole file system; files come
+# and go through the portal's file chooser.
+[Context]
+filesystems=!home;!host;

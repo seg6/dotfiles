@@ -1,7 +1,5 @@
 1password
 1password-cli
-anydesk-bin
-beekeeper-studio-bin
 claude-code
 claude-desktop
 docker-rootless-extras

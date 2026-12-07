@@ -1,0 +1,144 @@
+#!/usr/bin/env bash
+# Runs a command that brings in other people's code (a build, an installer, a
+# downloaded tool) with the project and the toolchains, and without the rest
+# of the home folder: keys, tokens, other repositories, the session bus and
+# the screen are not there, and the files that start programs at login are
+# out of reach.
+set -euo pipefail
+
+usage() {
+    cat >&2 <<'EOF'
+usage: jail [options] [--] command [args...]
+
+  --offline           no network
+  --ssh               the 1Password SSH agent (1Password asks before each use)
+  --secret NAME=REF   NAME set to the 1Password item REF (op://vault/item/field)
+  --gui               the screen, sound and the graphics card
+  --write PATH        PATH writable as well
+  --shell             a shell in the jail instead of a command
+
+The project is the git repository around the current folder, or the
+folder itself. Typed outside a jail, `command cargo` skips it.
+EOF
+    exit 2
+}
+
+net=1 ssh=0 gui=0 shell=0
+writes=() secrets=()
+while (($#)); do
+    case $1 in
+        --offline) net=0 ;;
+        --ssh) ssh=1 ;;
+        --gui) gui=1 ;;
+        --shell) shell=1 ;;
+        --write) writes+=("$(realpath -- "${2:?--write needs a path}")"); shift ;;
+        --secret) secrets+=("${2:?--secret needs NAME=op://...}"); shift ;;
+        -h | --help) usage ;;
+        --) shift; break ;;
+        -*) usage ;;
+        *) break ;;
+    esac
+    shift
+done
+if ((shell)); then
+    set -- "${SHELL:-/bin/sh}"
+fi
+(($#)) || usage
+
+if [[ -n ${JAIL:-} ]]; then
+    exec "$@"
+fi
+
+project=$(git rev-parse --show-toplevel 2>/dev/null || pwd)
+case $project in
+    "$HOME") printf 'jail: the project would be the whole home folder; cd into one first\n' >&2; exit 1 ;;
+esac
+runtime=${XDG_RUNTIME_DIR:-/run/user/$(id -u)}
+
+args=(
+    --die-with-parent
+    --unshare-all --hostname jail
+    --ro-bind / /
+    --dev /dev
+    --proc /proc
+    --tmpfs /tmp
+    --tmpfs /home
+    --tmpfs "$runtime"
+    --dir "$HOME"
+    --setenv JAIL "$project"
+)
+((net)) && args+=(--share-net)
+for path in /mnt /media /run/media; do
+    [[ -d $path ]] && args+=(--tmpfs "$path")
+done
+
+# Toolchains are readable, so a build cannot swap out the cargo, go or node
+# that runs next time outside the jail. Caches are writable.
+readable=(
+    ~/.local/bin ~/.cargo/bin ~/.rustup ~/go/bin ~/.local/share/nvm ~/.bun/bin
+    ~/.config/git ~/.config/fish ~/.config/dotfiles
+)
+writable=(
+    ~/.cargo/registry ~/.cargo/git ~/go/pkg ~/.cache/go-build ~/.npm
+    ~/.cache/pnpm ~/.local/share/pnpm ~/.bun/install/cache ~/.cache/sccache
+    ~/.cache/pip ~/.cache/uv ~/.cache/yarn
+)
+for path in "${readable[@]}"; do
+    [[ -e $path ]] && args+=(--ro-bind "$path" "$path")
+done
+for path in "${writable[@]}"; do
+    [[ -e $path ]] && args+=(--bind "$path" "$path")
+done
+
+args+=(--bind "$project" "$project")
+# A hook or a configured command in .git would run outside the jail at the
+# next commit.
+if [[ -d $project/.git ]]; then
+    install -d "$project/.git/hooks"
+    args+=(--ro-bind "$project/.git/hooks" "$project/.git/hooks")
+    args+=(--ro-bind "$project/.git/config" "$project/.git/config")
+fi
+for path in "${writes[@]}"; do
+    args+=(--bind "$path" "$path")
+done
+args+=(--chdir "$PWD")
+
+if ((ssh)); then
+    agent=${SSH_AUTH_SOCK:-$HOME/.1password/agent.sock}
+    args+=(--ro-bind "$agent" "$agent" --setenv SSH_AUTH_SOCK "$agent")
+    for path in ~/.ssh/config ~/.ssh/config.d ~/.ssh/known_hosts ~/.ssh/*.pub ~/.config/rex/ssh_config; do
+        [[ -e $path ]] && args+=(--ro-bind "$path" "$path")
+    done
+fi
+
+if ((gui)); then
+    for path in "$runtime/${WAYLAND_DISPLAY:-wayland-0}" "$runtime/pipewire-0" "$runtime/pulse"; do
+        [[ -e $path ]] && args+=(--ro-bind "$path" "$path")
+    done
+    [[ -e /dev/dri ]] && args+=(--dev-bind /dev/dri /dev/dri)
+    args+=(--ro-bind /sys /sys)
+fi
+
+# Whatever else the environment carries is cleared by name: sockets that lead
+# out, and anything that looks like a credential.
+passed=" ${secrets[*]%%=*} "
+for name in $(compgen -e); do
+    [[ $passed == *" $name "* ]] && continue
+    case $name in
+        SSH_AUTH_SOCK | DBUS_SESSION_BUS_ADDRESS | DOCKER_HOST | DISPLAY | XAUTHORITY | \
+            OP_* | *TOKEN* | *SECRET* | *PASSWORD* | *_KEY | *CREDENTIAL*)
+            args+=(--unsetenv "$name") ;;
+        WAYLAND_DISPLAY) ((gui)) || args+=(--unsetenv "$name") ;;
+    esac
+done
+((ssh)) && args+=(--setenv SSH_AUTH_SOCK "$agent")
+
+# Secrets travel in the environment of bwrap, which only this user can read,
+# never in its arguments, which anyone can.
+for secret in "${secrets[@]}"; do
+    name=${secret%%=*} ref=${secret#*=}
+    value=$(op read "$ref")
+    export "$name=$value"
+done
+
+exec bwrap "${args[@]}" -- "$@"

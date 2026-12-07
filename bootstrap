@@ -61,9 +61,6 @@ linux_system() {
             note "/${file#"$tree"/}"
         done < <(find "$tree" -mindepth 2 -type f -print0)
     done
-    # 1Password reads its list of allowed browsers only when no one but root
-    # can change it.
-    sudo chmod 755 /etc/1password/custom_allowed_browsers
     sudo chmod 755 /usr/local/bin/smart-notify
     if [[ $(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum) != "$presets" ]]; then
         sudo mkinitcpio -P
@@ -136,31 +133,19 @@ linux_browser() {
         xdg-mime default "$desktop" "$type"
     done
 
-    # In its sandbox, ilo's 1Password extension can neither see nor start the
-    # native messaging helper. A bridge inside the sandbox asks Flatpak to
-    # start it on the host instead. Both are copied, not linked: the sandbox
-    # sees nothing of the checkout. The override in ~/.local/share/flatpak
-    # lets the bridge talk to Flatpak; /etc/1password trusts it.
-    local hosts=~/.var/app/app.ilo.browser/config/ilo/NativeMessagingHosts
-    install -d "$hosts"
-    printf '#!/bin/sh\nexec flatpak-spawn --host /opt/1Password/1Password-BrowserSupport "$@"\n' >"$hosts/1password-bridge"
-    chmod 755 "$hosts/1password-bridge"
-    cat >"$hosts/com.1password.1password.json" <<EOF
-{
-  "name": "com.1password.1password",
-  "description": "1Password BrowserSupport",
-  "path": "$hosts/1password-bridge",
-  "type": "stdio",
-  "allowed_origins": [
-    "chrome-extension://hjlinigoblmkhjejkmbegnoaljkphmgo/",
-    "chrome-extension://bkpbhnjcbehoklfkljkkbbmipaphipgl/",
-    "chrome-extension://gejiddohjgogedgjnonbofjigllpkmbf/",
-    "chrome-extension://khgocmkkpikpnmmkgmdnfckapcdkgfaf/",
-    "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/",
-    "chrome-extension://dppgmdbiimibapkepcbdbmkaabgiofem/"
-  ]
-}
-EOF
+    # The 1Password extension now runs on its own, without the desktop app:
+    # reaching the app took a way out of the sandbox.
+    rm -f ~/.var/app/app.ilo.browser/config/ilo/NativeMessagingHosts/{1password-bridge,com.1password.1password.json}
+
+    step "Flatpak applications"
+    flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
+    local apps
+    mapfile -t apps < <(names packages/flatpak.txt)
+    flatpak install --user --noninteractive -y flathub "${apps[@]}"
+    local spotify=~/.local/share/flatpak/app/com.spotify.Client/current/active/files/extra/share/spotify
+    if command -v spicetify >/dev/null 2>&1 && [[ -d $spotify ]]; then
+        spicetify config spotify_path "$spotify" prefs_path ~/.var/app/com.spotify.Client/config/spotify/prefs >/dev/null
+    fi
 }
 
 linux_after() {
