@@ -165,11 +165,15 @@ function lately(recent, now, limit) {
         .slice(0, limit).map(function(p) { return { id: p.id, name: p.name, when: since(p.then, now) }; });
 }
 
-function match(text, token) {
+function match(text, token, named) {
     text = String(text || "").toLowerCase();
     if (text === token) return 0;
     if (text.indexOf(token) === 0) return 10;
-    var words = text.split(/[\s\/._-]+/);
+    var squashed = text.replace(/[\s\/._&-]+/g, "");
+    if (squashed === token) return 5;
+    if (squashed.indexOf(token) === 0) return 12;
+    var words = text.split(/[\s\/._&-]+/).filter(function(w) { return w.length > 0; });
+    if (named && token.length > 1 && words.length > 1 && words.map(function(w) { return w[0]; }).join("").indexOf(token) === 0) return 15;
     for (var w = 0; w < words.length; w++) if (words[w].indexOf(token) === 0) return 20 + w;
     var at = text.indexOf(token);
     if (at !== -1) return 40 + at;
@@ -242,6 +246,54 @@ function sum(query) {
     return { text: text.replace(/\s+/g, " "), value: String(parseFloat(value.toPrecision(12))) };
 }
 
+function memory(value) {
+    if (!value || typeof value !== "object" || Array.isArray(value)) return { used: {}, picked: {} };
+    if (value.used && typeof value.used === "object") return { used: value.used, picked: value.picked || {} };
+    var used = {};
+    Object.keys(value).forEach(function(id) {
+        if (typeof value[id] === "number") used["app:" + id] = { n: 1, last: value[id] };
+    });
+    return { used: used, picked: {} };
+}
+
+function key(row) {
+    if (!row) return "";
+    if (row.kind === "app") return "app:" + row.app.id;
+    if (row.kind === "setting") return "setting:" + row.setting;
+    if (row.kind === "command") return "command:" + row.command;
+    if (row.kind === "project") return "project:" + row.project;
+    return "";
+}
+
+function typed(query) {
+    return String(query || "").trim().toLowerCase().replace(/\s+/g, " ");
+}
+
+function remember(mind, query, row, now) {
+    var k = key(row);
+    if (!k) return mind;
+    var used = Object.assign({}, mind.used), picked = Object.assign({}, mind.picked);
+    var before = used[k] || { n: 0, last: 0 };
+    used[k] = { n: before.n + 1, last: now.getTime() };
+    if (typed(query)) picked[typed(query)] = k;
+    return { used: used, picked: picked };
+}
+
+function standing(mind, k, now) {
+    var u = mind && mind.used && mind.used[k];
+    if (!u) return 0;
+    var weeks = Math.max(0, now.getTime() - u.last) / 604800000;
+    return Math.min(8, 2 + Math.log(1 + u.n) / Math.LN2) * Math.pow(0.5, weeks / 2);
+}
+
+function appRow(a) {
+    return { kind: "app", verb: "Open", name: a.name, detail: a.detail || "", app: a };
+}
+
+function settingRow(s) {
+    return { kind: "setting", verb: "Open", name: s.name, detail: "in System Settings", setting: s.id };
+}
+
 function suggest(sources, now) {
     var rows = [];
     (sources.windows || []).slice(0, 3).forEach(function(w) {
@@ -250,41 +302,52 @@ function suggest(sources, now) {
     lately(sources.recent, now, 3).forEach(function(p) {
         rows.push({ kind: "project", verb: "Resume", name: p.name, detail: "last opened " + p.when, project: p.id });
     });
-    var used = sources.used || {};
-    Object.keys(used).sort(function(a, b) { return used[b] - used[a]; }).map(function(id) {
-        return (sources.apps || []).filter(function(a) { return a.id === id; })[0];
-    }).filter(function(a) { return !!a; }).slice(0, 3).forEach(function(a) {
-        rows.push({ kind: "app", verb: "Open", name: a.name, detail: String(a.genericName || a.comment || "").toLowerCase(), app: a });
-    });
+    var used = (sources.memory || memory(null)).used;
+    var openable = (sources.apps || []).map(appRow).concat((sources.settings || []).map(settingRow));
+    openable.filter(function(r) { return !!used[key(r)]; })
+        .sort(function(a, b) { return used[key(b)].last - used[key(a)].last; })
+        .slice(0, 3).forEach(function(r) { rows.push(r); });
     return rows;
 }
 
 function ask(query, sources, now, limit) {
     var tokens = String(query || "").trim().toLowerCase().split(/\s+/).filter(function(t) { return t.length > 0; });
     if (tokens.length === 0) return suggest(sources, now);
-    function score(fields, second) {
+    function score(fields, second, named) {
         return tokens.reduce(function(sum, token) {
-            return sum + Math.min.apply(null, fields.map(function(f, i) { return match(f, token) + i * (second === undefined ? 60 : second); }));
+            return sum + Math.min.apply(null, fields.map(function(f, i) { return match(f, token, named && i === 0) + i * (second === undefined ? 60 : second); }));
         }, 0);
     }
     var rows = [];
     (sources.windows || []).forEach(function(w) {
         rows.push({ kind: "window", verb: "Go to", name: proper(w.app), detail: (w.title ? w.title + ", " : "") + "on desk " + w.workspace,
-            window: w, score: score([proper(w.app), w.title], 3) });
+            window: w, score: score([proper(w.app), w.title], 3, true) });
     });
     lately(sources.recent, now, 200).forEach(function(p, i) {
         rows.push({ kind: "project", verb: "Resume", name: p.name, detail: "last opened " + p.when, project: p.id,
             score: score([p.name.split(" / ").pop(), p.name]) + 4 + Math.min(i, 20) * 0.1 });
     });
     (sources.apps || []).forEach(function(a) {
-        var detail = String(a.genericName || a.comment || "").toLowerCase();
-        rows.push({ kind: "app", verb: "Open", name: a.name, detail: detail, app: a,
-            score: score([a.name, detail + " " + (a.keywords || []).join(" ")]) + 6 - (sources.used && sources.used[a.id] ? 3 : 0) });
+        var row = appRow(a);
+        row.score = score([a.name, (a.words || "") + " " + (a.detail || "")], undefined, true) + 6;
+        rows.push(row);
+    });
+    (sources.settings || []).forEach(function(s) {
+        var row = settingRow(s);
+        row.score = score([s.name, s.words || ""], undefined, true) + 9;
+        rows.push(row);
     });
     commands.forEach(function(c) {
         if (c.face && sources.face && c.face !== sources.face) return;
         if (c.colour !== undefined && c.colour !== !!sources.colour) return;
         rows.push({ kind: "command", verb: c.verb, name: c.name, detail: "", command: c.id, confirm: !!c.confirm, score: score([c.words]) + 8 });
+    });
+    var mind = sources.memory || memory(null), picked = mind.picked[typed(query)];
+    rows.forEach(function(r) {
+        var k = key(r);
+        if (!k || !isFinite(r.score)) return;
+        r.score -= standing(mind, k, now);
+        if (k === picked) r.score -= 40;
     });
     (sources.schemes || []).forEach(function(s) {
         if (s.name === sources.scheme) return;

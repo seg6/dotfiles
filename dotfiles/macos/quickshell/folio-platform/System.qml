@@ -18,6 +18,9 @@ QtObject {
         Quickshell.execDetached(command);
         return true;
     }
+    function openSetting(id: string): void {
+        Quickshell.execDetached(["/usr/bin/open", "x-apple.systempreferences:" + id]);
+    }
     function copy(text: string): void {
         Quickshell.clipboardText = text;
     }

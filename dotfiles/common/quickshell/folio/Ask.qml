@@ -214,6 +214,7 @@ Surface {
                     window: "open now",
                     project: "project",
                     app: "app",
+                    setting: "setting",
                     command: "do",
                     scheme: "colours",
                     sum: "sum",

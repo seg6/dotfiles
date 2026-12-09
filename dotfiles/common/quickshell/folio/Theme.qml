@@ -40,11 +40,14 @@ QtObject {
     readonly property string stateHome: Quickshell.env("XDG_STATE_HOME") || (Quickshell.env("HOME") + "/.local/state")
     readonly property int tick: 80
     readonly property real step: tick / 1000
+    readonly property int menu: Qt.platform.os === "osx" ? 13 : 0
     function unit(screen): real {
+        if (screen && menu && screen.height < 1300)
+            return menu / 22;
         return screen ? Math.min(1, screen.height / 1440) : 1;
     }
     function small(screen): int {
-        return !screen || screen.height >= 1300 ? 22 : 11;
+        return !screen || screen.height >= 1300 ? 22 : menu || 11;
     }
     property FileView palette: FileView {
         path: root.configHome + "/quickshell/folio/colors.json"

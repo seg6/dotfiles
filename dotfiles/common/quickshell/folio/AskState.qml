@@ -10,7 +10,7 @@ Scope {
     id: ask
     property string query: ""
     readonly property bool clipboard: ShellState.about === "clipboard"
-    property var used: ({})
+    property var memory: Logic.memory(null)
     readonly property var clips: System.clips
     property int chosen: 0
     property string armed: ""
@@ -23,8 +23,9 @@ Scope {
             })) : Logic.ask(ask.query, {
         windows: Desktop.windows,
         recent: Desktop.recent,
-        apps: DesktopEntries.applications.values,
-        used: used,
+        apps: Apps.list,
+        settings: Apps.settings,
+        memory: memory,
         face: ShellState.face,
         schemes: Theme.schemes,
         scheme: Theme.scheme,
@@ -38,6 +39,11 @@ Scope {
             armed = result.command;
             return;
         }
+        const next = Logic.remember(memory, query, result, new Date());
+        if (next !== memory) {
+            memory = next;
+            usedFile.setText(JSON.stringify(next));
+        }
         ShellState.close();
         if (result.kind === "window") {
             Desktop.focus(result.window);
@@ -46,12 +52,9 @@ Scope {
         } else if (result.kind === "clip") {
             System.pickClip(result.clip);
         } else if (result.kind === "app") {
-            if (!System.launch(result.app))
-                return;
-            const next = Object.assign({}, used);
-            next[result.app.id] = Date.now();
-            used = next;
-            usedFile.setText(JSON.stringify(used));
+            System.launch(result.app.entry);
+        } else if (result.kind === "setting") {
+            System.openSetting(result.setting);
         } else if (result.kind === "sum") {
             System.copy(result.value);
         } else if (result.kind === "command" && result.command.startsWith("view-")) {
@@ -96,11 +99,9 @@ Scope {
         atomicWrites: true
         onLoaded: {
             try {
-                const value = JSON.parse(text());
-                if (value && typeof value === "object" && !Array.isArray(value))
-                    ask.used = value;
+                ask.memory = Logic.memory(JSON.parse(text()));
             } catch (_) {
-                ask.used = {};
+                ask.memory = Logic.memory(null);
             }
         }
     }

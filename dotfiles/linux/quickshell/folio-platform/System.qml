@@ -33,6 +33,8 @@ QtObject {
         });
         return true;
     }
+    function openSetting(id: string): void {
+    }
     function copy(text: string): void {
         Quickshell.execDetached(["wl-copy", "--", text]);
     }
