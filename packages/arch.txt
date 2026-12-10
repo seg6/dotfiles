@@ -42,7 +42,6 @@ hyperfine
 hyprland
 hyprland-guiutils
 hyprpicker
-hyprsunset
 imagemagick
 imv
 informant

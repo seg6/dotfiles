@@ -205,7 +205,7 @@ Templates templates
 Videos videos
 EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
-    systemctl --user enable desktop-shell.service hyprsunset.service
+    systemctl --user enable desktop-shell.service
     systemctl --user enable hex.service
     systemctl --user enable --now docker.socket
     if systemctl --user cat opentabletdriver.service >/dev/null 2>&1; then
