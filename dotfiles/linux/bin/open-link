@@ -1,0 +1,16 @@
+#!/bin/sh
+# The handler for web links: Teams meetings and chats open in the Teams app,
+# everything else in ilo.
+for link; do
+    case $link in
+        https://teams.microsoft.com/l/* | https://teams.microsoft.com/meet/* | \
+            https://teams.live.com/l/* | https://teams.live.com/meet/* | \
+            https://teams.cloud.microsoft/l/* | https://teams.cloud.microsoft/meet/*)
+            flatpak run --command=teams-for-linux com.github.IsmaelMartinez.teams_for_linux "msteams:/${link#https://*/}" >/dev/null 2>&1 &
+            ;;
+        *)
+            flatpak run app.ilo.browser "$link" >/dev/null 2>&1 &
+            ;;
+    esac
+done
+[ $# -gt 0 ] || exec flatpak run app.ilo.browser
