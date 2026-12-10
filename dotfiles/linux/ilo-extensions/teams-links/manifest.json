@@ -1,0 +1,18 @@
+{
+  "manifest_version": 3,
+  "name": "Teams links in the app",
+  "version": "1",
+  "description": "Opens Teams meeting and chat links in the Teams app.",
+  "content_scripts": [
+    {
+      "matches": [
+        "https://teams.microsoft.com/meet/*",
+        "https://teams.microsoft.com/l/*",
+        "https://teams.live.com/meet/*",
+        "https://teams.live.com/l/*"
+      ],
+      "js": ["open.js"],
+      "run_at": "document_start"
+    }
+  ]
+}
