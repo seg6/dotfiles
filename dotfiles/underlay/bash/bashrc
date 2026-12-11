@@ -1,0 +1,11 @@
+# Underlay starts the desktop from /etc/profile.d, which fish does not read,
+# so bash stays the login shell there and hands what is typed to fish.
+[[ $- != *i* ]] && return
+
+if command -v fish >/dev/null && [[ $(ps --no-header --pid=$PPID --format=comm) != fish && -z ${BASH_EXECUTION_STRING} ]]; then
+    exec fish
+fi
+
+alias ls='ls --color=auto'
+alias grep='grep --color=auto'
+PS1='[\u@\h \W]\$ '

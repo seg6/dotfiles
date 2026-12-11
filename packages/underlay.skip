@@ -1,0 +1,23 @@
+# From arch.txt, what Linux in Underlay has no use for: the Mac holds the
+# keyboard, the login, the radios and the disks, and nothing runs a virtual
+# machine inside one. What the repositories there do not carry is left out
+# without being named here.
+blueman
+bluez
+bluez-utils
+ddcutil
+fwupd
+informant
+keyd
+libvirt
+ly
+network-manager-applet
+networkmanager-openvpn
+noise-suppression-for-voice
+ntfs-3g
+ntfsprogs
+openvpn
+qemu-desktop
+snap-pac
+v4l2loopback-dkms
+virt-manager

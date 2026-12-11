@@ -4,7 +4,9 @@ set -euo pipefail
 
 DOTFILES=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 export DOTFILES
-HOST=$(hostname -s)
+HOST=$(hostname -s 2>/dev/null || cat /etc/hostname)
+# Linux in Underlay, on a Mac: a machine of its own kind whatever it is named.
+if [[ -d /usr/lib/underlay ]]; then HOST=underlay; fi
 cd "$DOTFILES"
 
 if [[ $(id -u) -eq 0 ]]; then
@@ -42,12 +44,84 @@ linux_packages() {
             exit 1
         fi
     done
+    if [[ $HOST == underlay ]]; then
+        underlay_packages
+        return 0
+    fi
     sudo pacman -Syu --needed --noconfirm base-devel paru "${repo[@]}"
     paru -S --needed --noconfirm "${aur[@]}"
 
     if ! command -v rex >/dev/null 2>&1; then
         curl -fsSL https://pkgs.superlogical.com/rex/install.sh | sh
     fi
+}
+
+# Arch Linux ARM carries neither everything in the lists nor paru, and much
+# of the AUR is built for x86 alone. What it has is installed; the rest is
+# named and left.
+underlay_packages() {
+    local name wanted=() left=()
+    for name in "${repo[@]}"; do
+        if grep -qx -- "$name" <(names packages/underlay.skip); then
+            continue
+        elif pacman -Si "$name" >/dev/null 2>&1; then
+            wanted+=("$name")
+        else
+            left+=("$name")
+        fi
+    done
+    sudo pacman -Syu --needed --noconfirm base-devel "${wanted[@]}"
+    if command -v paru >/dev/null 2>&1; then
+        for name in "${aur[@]}"; do
+            paru -S --needed --noconfirm "$name" || left+=("$name")
+        done
+    else
+        left+=("${aur[@]}")
+    fi
+    command -v dotter >/dev/null 2>&1 || [[ -x ~/.cargo/bin/dotter ]] || {
+        rustup default stable
+        cargo install --locked dotter
+    }
+    [[ ${#left[@]} -eq 0 ]] || note "not installed here: ${left[*]}"
+}
+
+# The Mac is the hardware, so none of the workstation's system files or
+# services belong. The one system setting is how the desktop starts: through
+# uwsm, as hyprland.lua expects.
+underlay_system() {
+    step "System"
+    local session='uwsm start -e -D Hyprland hyprland.desktop'
+    if [[ $(cat /etc/underlay/session 2>/dev/null) != "$session" ]]; then
+        printf '%s\n' "$session" | sudo tee /etc/underlay/session >/dev/null
+        note "/etc/underlay/session"
+    fi
+    local file
+    while IFS= read -r -d '' file; do
+        sudo install -D -m 644 -o root -g root "$file" "/${file#system/underlay/}"
+        note "/${file#system/underlay/}"
+    done < <(find system/underlay -mindepth 2 -type f -print0)
+    # 1Password reads its list of allowed browsers only when no one but root
+    # can change it.
+    sudo chmod 755 /etc/1password/custom_allowed_browsers
+}
+
+# The AUR's 1Password is packaged for x86 alone, but 1Password publishes the
+# same tarball for ARM. The AUR's recipe is pointed at that one; the
+# tarball's signature is still checked, against 1Password's own key.
+underlay_1password() {
+    pacman -Q 1password >/dev/null 2>&1 && return 0
+    step "1Password"
+    local build=~/.cache/aur/1password
+    if [[ ! -d $build/.git ]]; then
+        public_git clone https://aur.archlinux.org/1password.git "$build"
+    else
+        public_git -C "$build" checkout -q PKGBUILD
+        public_git -C "$build" pull --ff-only || note "could not update the recipe; building what is there"
+    fi
+    sed -i "s/\\.x64/.arm64/g; s/^arch=.*/arch=('aarch64')/; /^sha256sums=/,/^)/c sha256sums=('SKIP' 'SKIP')" "$build/PKGBUILD"
+    curl -fsSL https://downloads.1password.com/linux/keys/1password.asc | gpg --import
+    (cd "$build" && makepkg -f -s --noconfirm)
+    sudo pacman -U --needed --noconfirm "$build"/1password-*.pkg.tar.*
 }
 
 linux_system() {
@@ -206,8 +280,19 @@ Videos videos
 EOF
     fc-cache -f ~/.local/share/fonts >/dev/null 2>&1 || true
     systemctl --user enable desktop-shell.service
-    systemctl --user enable hex.service
-    systemctl --user enable --now docker.socket
+    if [[ $HOST == underlay ]]; then
+        # Underlay's own starting desktop brings mako; the shell shows notices here.
+        systemctl --user mask mako.service
+        pkill -x mako || true
+        local type
+        xdg-settings set default-web-browser helium.desktop || true
+        for type in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https; do
+            xdg-mime default helium.desktop "$type"
+        done
+    else
+        systemctl --user enable hex.service
+        systemctl --user enable --now docker.socket
+    fi
     if systemctl --user cat opentabletdriver.service >/dev/null 2>&1; then
         systemctl --user enable --now opentabletdriver.service
     fi
@@ -284,7 +369,7 @@ public_git() {
     GIT_CONFIG_GLOBAL=/dev/null git "$@"
 }
 
-mac_helix() {
+source_helix() {
     step "Helix"
     local source=~/.local/share/helix-source stamp built
     if [[ ! -d $source/.git ]]; then
@@ -453,7 +538,9 @@ home() {
     local fish
     fish=$(command -v fish)
     grep -qxF "$fish" /etc/shells || printf '%s\n' "$fish" | sudo tee -a /etc/shells >/dev/null
-    [[ $(basename "${SHELL:-}") == fish ]] || chsh -s "$fish"
+    # Not in Underlay: the desktop starts from /etc/profile.d, which fish does
+    # not read. The bashrc there hands what is typed to fish instead.
+    [[ $HOST == underlay || $(basename "${SHELL:-}") == fish ]] || chsh -s "$fish"
     if ! fish -lc 'functions -q fisher'; then
         fish -lc 'curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/4.4.8/functions/fisher.fish | source; fisher install jorgebucaran/fisher@4.4.8' </dev/null
     fi
@@ -475,11 +562,18 @@ case $(uname -s) in
             exit 1
         fi
         linux_packages
-        linux_system
-        linux_browser
+        if [[ $HOST == underlay ]]; then
+            underlay_1password
+            underlay_system
+        else
+            linux_system
+            linux_browser
+        fi
         # shellcheck disable=SC2088 # ssh reads the tilde itself.
         write_agent '~/.1password/agent.sock'
         home
+        # helix-git is packaged for x86 alone; here it is built as on the Mac.
+        [[ $HOST != underlay ]] || source_helix
         linux_after
         ;;
     Darwin)
@@ -487,7 +581,7 @@ case $(uname -s) in
         mac_system
         write_agent '"~/Library/Group Containers/2BUA8C4S2C.com.1password/t/agent.sock"'
         home
-        mac_helix
+        source_helix
         mac_quickshell
         mac_after
         ;;

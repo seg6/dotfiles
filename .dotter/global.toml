@@ -62,3 +62,15 @@ depends = ["linux"]
 "dotfiles/workstation/pipewire" = "~/.config/pipewire"
 "dotfiles/workstation/restic" = "~/.config/restic"
 "dotfiles/workstation/wireplumber" = "~/.config/wireplumber"
+
+[underlay]
+depends = ["linux"]
+
+[underlay.files]
+"dotfiles/underlay/hypr/machine.lua" = "~/.config/hypr/machine.lua"
+"dotfiles/underlay/uwsm" = "~/.config/uwsm"
+"dotfiles/underlay/bash/bashrc" = "~/.bashrc"
+"dotfiles/underlay/helium/helium-browser-flags.conf" = "~/.config/helium-browser-flags.conf"
+# 1Password writes this for the browsers it knows by name; Helium is not one.
+"dotfiles/underlay/helium/com.1password.1password.json" = "~/.config/net.imput.helium/NativeMessagingHosts/com.1password.1password.json"
+"dotfiles/underlay/kitty/machine.conf" = "~/.config/kitty/machine.conf"
