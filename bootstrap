@@ -209,7 +209,6 @@ linux_browser() {
         x-scheme-handler/about x-scheme-handler/unknown; do
         xdg-mime default "$desktop" "$type"
     done
-    xdg-mime default open-link.desktop x-scheme-handler/http x-scheme-handler/https
 
     # In its sandbox, ilo's 1Password extension can neither see nor start the
     # native messaging helper. A bridge inside the sandbox asks Flatpak to

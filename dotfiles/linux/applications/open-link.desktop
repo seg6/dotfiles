@@ -1,6 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=Open link
-Exec=open-link %U
-NoDisplay=true
-MimeType=x-scheme-handler/http;x-scheme-handler/https;
