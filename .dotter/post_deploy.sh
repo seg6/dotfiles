@@ -9,10 +9,6 @@ done
 DOTFILES=$PWD "$HOME/.local/bin/schemes"
 
 if [[ $(uname -s) == Linux ]]; then
+    tools/1password-browser --check
     systemctl --user daemon-reload || true
-fi
-
-work=${DOTFILES_WORK:-$HOME/workspace/personal/dotfiles-work}
-if [[ -x $work/install ]]; then
-    "$work/install"
 fi

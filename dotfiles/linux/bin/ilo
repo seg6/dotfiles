@@ -1,2 +1,0 @@
-#!/bin/sh
-exec flatpak run --command=/app/ilo/ilo-command app.ilo.browser "$@"

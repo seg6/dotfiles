@@ -32,7 +32,7 @@ function styled(text) {
 
 function count(n) { return numbers[n] || String(n); }
 
-var names = { "app.ilo.browser": "ilo", "kitty": "Kitty", "com.anthropic.claude": "Claude", "org.gnome.nautilus": "Files", "thunar": "Thunar", "teams-for-linux": "Teams", "com.github.IsmaelMartinez.teams_for_linux": "Teams" };
+var names = { "helium": "Helium", "kitty": "Kitty", "com.anthropic.claude": "Claude", "org.gnome.nautilus": "Files", "thunar": "Thunar" };
 
 function proper(app) {
     var key = String(app || "").toLowerCase();

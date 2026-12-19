@@ -5,9 +5,6 @@
 [includeIf "gitdir:~/workspace/personal/"]
 	path = ~/.config/git/personal
 
-[include]
-	path = ~/.config/git/local
-
 [gpg "ssh"]
 	program = ~/.local/bin/op-ssh-sign
 

@@ -1,4 +1,5 @@
 amd-ucode
+helium-browser-bin
 lib32-nvidia-utils
 lib32-opencl-nvidia
 libva-nvidia-driver

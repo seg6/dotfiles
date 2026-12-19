@@ -14,6 +14,3 @@ hl.config({
 })
 
 hl.gesture({ fingers = 3, direction = "horizontal", action = "workspace" })
-
--- ilo has no ARM build; the browser here is Helium, on the same key.
-hl.bind("SUPER + SHIFT + f", hl.dsp.exec_cmd("uwsm app -- helium-browser"))

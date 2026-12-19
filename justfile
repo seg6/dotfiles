@@ -20,6 +20,13 @@ watch:
 [group('machine')]
 diff:
     dotter deploy --dry-run
+    @tools/1password-browser --check
+
+# Apply the Linux 1Password browser allowlist without a full bootstrap.
+[linux]
+[group('machine')]
+browser:
+    @tools/1password-browser --apply
 
 # Packages, services and system files: what `switch` does not cover.
 [group('machine')]
@@ -165,5 +172,5 @@ search +query:
 [group('repo')]
 check:
     cd tools/cli && CGO_ENABLED=0 go vet ./... && CGO_ENABLED=0 go test ./...
-    shellcheck bootstrap .dotter/post_deploy.sh tools/macos-defaults tools/install-rex dotfiles/common/bin/* dotfiles/linux/bin/*
+    shellcheck bootstrap tools/1password-browser .dotter/post_deploy.sh tools/macos-defaults tools/install-rex dotfiles/common/bin/* dotfiles/linux/bin/*
     dotter deploy --dry-run -q

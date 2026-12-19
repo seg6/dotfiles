@@ -118,7 +118,7 @@ func ConfigFromEnv() (Config, error) {
 func defaultConfig(home, configPath, stateDir string) Config {
 	return Config{
 		Workspace: WorkspaceConfig{
-			Root:     filepath.Join(home, "workspace"),
+			Root:     filepath.Join(home, "workspace", "personal"),
 			MaxDepth: 4,
 			Ignore:   []string{"node_modules", "target", "vendor"},
 		},

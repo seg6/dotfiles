@@ -95,14 +95,6 @@ underlay_system() {
         printf '%s\n' "$session" | sudo tee /etc/underlay/session >/dev/null
         note "/etc/underlay/session"
     fi
-    local file
-    while IFS= read -r -d '' file; do
-        sudo install -D -m 644 -o root -g root "$file" "/${file#system/underlay/}"
-        note "/${file#system/underlay/}"
-    done < <(find system/underlay -mindepth 2 -type f -print0)
-    # 1Password reads its list of allowed browsers only when no one but root
-    # can change it.
-    sudo chmod 755 /etc/1password/custom_allowed_browsers
 }
 
 # The AUR's 1Password is packaged for x86 alone, but 1Password publishes the
@@ -131,13 +123,11 @@ linux_system() {
     for tree in system/linux "system/$HOST"; do
         [[ -d $tree ]] || continue
         while IFS= read -r -d '' file; do
+            [[ $file != system/linux/etc/1password/custom_allowed_browsers ]] || continue
             sudo install -D -m 644 -o root -g root "$file" "/${file#"$tree"/}"
             note "/${file#"$tree"/}"
         done < <(find "$tree" -mindepth 2 -type f -print0)
     done
-    # 1Password reads its list of allowed browsers only when no one but root
-    # can change it.
-    sudo chmod 755 /etc/1password/custom_allowed_browsers
     sudo chmod 755 /usr/local/bin/smart-notify
     if [[ $(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum) != "$presets" ]]; then
         sudo mkinitcpio -P
@@ -195,46 +185,13 @@ linux_system() {
 }
 
 linux_browser() {
-    step "ilo"
-    sudo flatpak remote-add --system --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
-    sudo flatpak remote-add --system --if-not-exists --no-enumerate --title=ilo \
-        --gpg-import=system/linux/ilo.gpg ilo https://flatpak.ilobrowser.com/
-    if ! flatpak info app.ilo.browser >/dev/null 2>&1; then
-        sudo flatpak install --system --noninteractive ilo app.ilo.browser
-    fi
-
-    local desktop=app.ilo.browser.desktop type
+    step "Helium"
+    local desktop=helium.desktop type
     xdg-settings set default-web-browser "$desktop" || true
     for type in text/html application/xhtml+xml x-scheme-handler/http x-scheme-handler/https \
         x-scheme-handler/about x-scheme-handler/unknown; do
         xdg-mime default "$desktop" "$type"
     done
-
-    # In its sandbox, ilo's 1Password extension can neither see nor start the
-    # native messaging helper. A bridge inside the sandbox asks Flatpak to
-    # start it on the host instead. Both are copied, not linked: the sandbox
-    # sees nothing of the checkout. The override in ~/.local/share/flatpak
-    # lets the bridge talk to Flatpak; /etc/1password trusts it.
-    local hosts=~/.var/app/app.ilo.browser/config/ilo/NativeMessagingHosts
-    install -d "$hosts"
-    printf '#!/bin/sh\nexec flatpak-spawn --host /opt/1Password/1Password-BrowserSupport "$@"\n' >"$hosts/1password-bridge"
-    chmod 755 "$hosts/1password-bridge"
-    cat >"$hosts/com.1password.1password.json" <<EOF
-{
-  "name": "com.1password.1password",
-  "description": "1Password BrowserSupport",
-  "path": "$hosts/1password-bridge",
-  "type": "stdio",
-  "allowed_origins": [
-    "chrome-extension://hjlinigoblmkhjejkmbegnoaljkphmgo/",
-    "chrome-extension://bkpbhnjcbehoklfkljkkbbmipaphipgl/",
-    "chrome-extension://gejiddohjgogedgjnonbofjigllpkmbf/",
-    "chrome-extension://khgocmkkpikpnmmkgmdnfckapcdkgfaf/",
-    "chrome-extension://aeblfdkhhhdcdjpifhhbdiojplfjncoa/",
-    "chrome-extension://dppgmdbiimibapkepcbdbmkaabgiofem/"
-  ]
-}
-EOF
 
     step "Flatpak applications"
     flatpak remote-add --user --if-not-exists flathub https://dl.flathub.org/repo/flathub.flatpakrepo
@@ -520,19 +477,6 @@ home() {
     done < <(dotter deploy --dry-run -v 2>&1 | sed -n 's/.*symlink "[^"]*" -> "\([^"]*\)".*/\1/p')
     dotter deploy -y
 
-    # The private work checkout goes beside this one. It is cloned through the
-    # `seg6` SSH host, which exists only once the deploy above has linked
-    # ~/.ssh/config; every later deploy installs it again (post_deploy.sh).
-    step "Work"
-    local work=${DOTFILES_WORK:-$HOME/workspace/personal/dotfiles-work}
-    if [[ ! -d $work/.git ]]; then
-        git clone seg6:seg6/dotfiles-work "$work" || note "could not clone the work checkout; it was left out"
-    fi
-    if [[ -x $work/install ]]; then
-        "$work/install"
-        note "installed $work"
-    fi
-
     step "Shell"
     local fish
     fish=$(command -v fish)
@@ -568,6 +512,7 @@ case $(uname -s) in
             linux_system
             linux_browser
         fi
+        tools/1password-browser --apply
         # shellcheck disable=SC2088 # ssh reads the tilde itself.
         write_agent '~/.1password/agent.sock'
         home
@@ -596,5 +541,5 @@ if [[ $(uname -s) == Darwin ]]; then
     note "allow Rift and Quickshell under Privacy & Security, Accessibility"
     tailscale status >/dev/null 2>&1 || note "join the tailnet: sudo tailscale up --ssh"
     [[ -S ~/Library/Group\ Containers/2BUA8C4S2C.com.1password/t/agent.sock ]] ||
-        note "turn on 1Password's SSH agent and CLI integration, then run this again for the work checkout"
+        note "turn on 1Password's SSH agent and CLI integration"
 fi

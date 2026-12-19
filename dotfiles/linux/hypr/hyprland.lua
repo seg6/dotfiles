@@ -1,7 +1,7 @@
 local mod = "SUPER"
 local term = "kitty"
 local menu = "desktop-menu"
-local browser = "flatpak run app.ilo.browser"
+local browser = "helium-browser"
 
 local function app(command)
     return "uwsm app -- " .. command
