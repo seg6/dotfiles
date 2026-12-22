@@ -93,7 +93,7 @@ DotView {
         property real now: dial.back === 0 ? Logic.dayPart(dial.now) : -1
         property real played: dial.player ? dial.played : -1
         property color ink: Theme.fg
-        property color paper: Theme.bg
+        property color paper: "transparent"
         property color low: Theme.hue("blue")
         property color high: Theme.hue("yellow")
         property real colour: Theme.colour ? 1 : 0

@@ -3,6 +3,13 @@ local term = "kitty"
 local menu = "desktop-menu"
 local browser = "helium-browser"
 
+local startup_apps = {
+    { command = browser, workspace = 1, classes = { "helium" } },
+    { command = term, workspace = 2, classes = { "kitty" } },
+    { command = "flatpak run com.discordapp.Discord", workspace = 8, classes = { "discord", "com.discordapp.discord" } },
+    { command = "flatpak run com.spotify.Client", workspace = 9, classes = { "spotify", "com.spotify.client" } },
+}
+
 local function app(command)
     return "uwsm app -- " .. command
 end
@@ -12,6 +19,9 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(app("wl-paste --watch cliphist store"))
     hl.exec_cmd(app("wl-clip-persist --clipboard regular"))
     hl.exec_cmd(app("polkit-agent"))
+    for _, entry in ipairs(startup_apps) do
+        hl.exec_cmd(app(entry.command))
+    end
 end)
 
 hl.monitor({ output = "", mode = "preferred", position = "auto", scale = 1 })
@@ -178,6 +188,7 @@ exec(mod .. " + SHIFT + grave", "desktop-menu view prev")
 exec(mod .. " + slash", "desktop-menu keys")
 exec(mod .. " + t", "scheme next")
 exec(mod .. " + SHIFT + t", "desktop-menu colour")
+exec(mod .. " + w", "desktop-menu wallpaper")
 
 local shots = "$HOME/pictures/screenshots"
 exec(mod .. " + s", "sh -c 'mkdir -p \"" .. shots .. "\" && grim -g \"$(slurp)\" \"" .. shots .. "/$(date +%Y%m%d_%H%M%S).png\"'")
@@ -205,6 +216,16 @@ exec("XF86MonBrightnessUp", "brightness up", { locked = true, repeating = true }
 exec("XF86MonBrightnessDown", "brightness down", { locked = true, repeating = true })
 exec(mod .. " + bracketright", "brightness up", { repeating = true })
 exec(mod .. " + bracketleft", "brightness down", { repeating = true })
+
+for _, entry in ipairs(startup_apps) do
+    for _, class in ipairs(entry.classes) do
+        hl.window_rule({
+            name = "workspace-" .. class,
+            match = { class = "(?i)^" .. class:gsub("%.", "\\.") .. "$" },
+            workspace = entry.workspace .. " silent",
+        })
+    end
+end
 
 local floating = {
     { class = "^pavucontrol$" },

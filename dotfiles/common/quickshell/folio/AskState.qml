@@ -29,6 +29,7 @@ Scope {
         face: ShellState.face,
         schemes: Theme.schemes,
         scheme: Theme.scheme,
+        wallpaper: ShellState.wallpaperEnabled,
         colour: Theme.colour
     }, new Date(), 7)
     readonly property var first: results[chosen] ?? null
@@ -66,6 +67,9 @@ Scope {
         } else if (result.kind === "command") {
             const player = Media.player;
             switch (result.command) {
+            case "toggle-wallpaper":
+                ShellState.setWallpaper("toggle");
+                break;
             case "lock":
                 ShellState.menuItem = null;
                 ShellState.locked = true;

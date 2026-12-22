@@ -205,6 +205,9 @@ var commands = [
     { id: "view-numeral", verb: "Show", name: "the numeral", words: "view numeral number", face: "folio" },
     { id: "view-plate", verb: "Show", name: "the plate", words: "view plate rings", face: "folio" },
     { id: "view-words", verb: "Show", name: "the words", words: "view words lyrics sentence", face: "folio" },
+    { id: "toggle-wallpaper", verb: "Toggle", name: "the wallpaper", words: "toggle wallpaper photo background image on off", face: "folio" },
+    { id: "view-wallpaper", verb: "Show", name: "the wallpaper alone", words: "view wallpaper only", face: "folio", wallpaper: true },
+    { id: "view-wallpaper", verb: "Show", name: "the plain desktop", words: "view plain empty", face: "folio", wallpaper: false },
     { id: "colour-on", verb: "Colour", name: "the pictures", words: "colour color pictures shaders hues", colour: false },
     { id: "colour-off", verb: "Draw", name: "the pictures plain", words: "plain mono colour color pictures shaders", colour: true }
 ];
@@ -339,6 +342,7 @@ function ask(query, sources, now, limit) {
     });
     commands.forEach(function(c) {
         if (c.face && sources.face && c.face !== sources.face) return;
+        if (c.wallpaper !== undefined && c.wallpaper !== sources.wallpaper) return;
         if (c.colour !== undefined && c.colour !== !!sources.colour) return;
         rows.push({ kind: "command", verb: c.verb, name: c.name, detail: "", command: c.id, confirm: !!c.confirm, score: score([c.words]) + 8 });
     });

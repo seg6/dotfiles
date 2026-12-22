@@ -42,6 +42,9 @@ Rectangle {
                 MultiEffect {
                     anchors.fill: picture
                     source: picture
+                    // Qt caches named panel icons across palette changes.
+                    // Keep their detail while lifting or darkening them against the new background.
+                    brightness: picture.source.toString().startsWith("image://icon/") ? (Theme.bg.hslLightness < 0.5 ? 0.56 : -0.56) : 0
                     saturation: over.containsMouse || tray.open ? 0 : -1
                     opacity: over.containsMouse || tray.open ? 1 : 0.8
                 }

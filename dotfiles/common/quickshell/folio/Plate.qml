@@ -39,7 +39,7 @@ DotView {
         property vector3d rates: Qt.vector3d(plate.rates[0], plate.rates[1], plate.rates[2])
         property size size: plate.dots
         property color ink: Theme.fg
-        property color paper: Theme.bg
+        property color paper: "transparent"
         property color low: Theme.hue("blue")
         property color high: Theme.hue("magenta")
         property real colour: Theme.colour ? 1 : 0

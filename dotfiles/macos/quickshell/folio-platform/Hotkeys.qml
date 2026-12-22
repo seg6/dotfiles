@@ -33,6 +33,10 @@ Scope {
         onPressed: Theme.paint("toggle")
     }
     GlobalShortcut {
+        shortcut: "alt+w"
+        onPressed: ShellState.setWallpaper("toggle")
+    }
+    GlobalShortcut {
         shortcut: "alt+/"
         onPressed: {
             ShellState.asking = false;

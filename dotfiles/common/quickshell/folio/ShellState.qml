@@ -20,7 +20,20 @@ QtObject {
         menuX = x;
         menuItem = item;
     }
-    readonly property var views: ["orbit", "dial", "numeral", "plate", "words"]
+    readonly property var views: ["orbit", "dial", "numeral", "plate", "words", "wallpaper"]
+    property bool wallpaperEnabled: true
+    function setWallpaper(mode: string): void {
+        if (mode !== "on" && mode !== "off" && mode !== "toggle")
+            return;
+        wallpaperEnabled = mode === "toggle" ? !wallpaperEnabled : mode === "on";
+        wallpaperFile.setText(wallpaperEnabled ? "on" : "off");
+    }
+    property FileView wallpaperFile: FileView {
+        path: Quickshell.statePath("wallpaper")
+        printErrors: false
+        atomicWrites: true
+        onLoaded: root.wallpaperEnabled = text().trim() !== "off"
+    }
     property string view: "orbit"
     function show(name: string): void {
         let at = views.indexOf(view);
@@ -114,6 +127,9 @@ QtObject {
         function scheme(name: string): void {
             Theme.reread(name);
             Dress.wear(root.face);
+        }
+        function wallpaper(mode: string): void {
+            root.setWallpaper(mode);
         }
         function colour(mode: string): void {
             Theme.paint(mode);

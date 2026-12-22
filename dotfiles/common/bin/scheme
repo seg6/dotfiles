@@ -50,7 +50,6 @@ if [ ! -f "$schemes/$name/mode" ]; then
     exit 1
 fi
 mode=$(cat "$schemes/$name/mode")
-was=$(cat "$here/current/mode" 2>/dev/null || true)
 
 ln -sfn "schemes/$name" "$here/current"
 
@@ -88,13 +87,6 @@ case $(uname) in
             # when the icon theme's name changes.
             gsettings set org.gnome.desktop.interface icon-theme Papirus 2>/dev/null || true
             gsettings set org.gnome.desktop.interface icon-theme Folio 2>/dev/null || true
-        fi
-        # Light and dark have tray icons of their own: the shell keeps the ones
-        # it looked up until it starts again, and Hex draws its own once, at
-        # start, from light or dark.
-        if [ "$mode" != "$was" ]; then
-            systemctl --user reset-failed desktop-shell.service hex.service 2>/dev/null || true
-            systemctl --user try-restart desktop-shell.service hex.service 2>/dev/null || true
         fi
         if command -v spicetify >/dev/null 2>&1 && [ -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/spicetify/config-xpui.ini" ]; then
             spicetify -q refresh >/dev/null 2>&1 || true

@@ -32,7 +32,7 @@ Surface {
         else if (link === "missed")
             ShellState.showMissed(screen);
     }
-    readonly property string view: wind.GraphicsInfo.api === GraphicsInfo.Software ? "words" : ShellState.view
+    readonly property string view: wind.GraphicsInfo.api === GraphicsInfo.Software && ShellState.view !== "wallpaper" ? "words" : ShellState.view
     readonly property bool worded: bare && view === "words"
     readonly property bool sung: Lyrics.lines.length > 0 && Media.player !== null
     anchors {
@@ -48,7 +48,18 @@ Surface {
         precision: SystemClock.Minutes
     }
     readonly property date pictured: Quickshell.env("FOLIO_NOW") ? new Date(Quickshell.env("FOLIO_NOW")) : clock.date
+    // The views draw only their ink over the full-strength wallpaper.
+    Image {
+        id: backdrop
+        anchors.fill: parent
+        source: ShellState.wallpaperEnabled ? Qt.resolvedUrl("wallpaper.jpeg") : ""
+        sourceSize.width: Math.ceil(width * (page.screen?.devicePixelRatio ?? 1))
+        fillMode: Image.PreserveAspectCrop
+        clip: true
+        asynchronous: true
+    }
     Picture {
+        paper: "transparent"
         id: wind
         anchors.fill: parent
         now: page.pictured
@@ -284,7 +295,7 @@ Surface {
         }
     }
     Rectangle {
-        visible: turner.visible
+        visible: turner.visible && backdrop.status !== Image.Ready
         opacity: turner.opacity
         anchors.centerIn: turner
         width: turner.width + 36 * page.u
@@ -311,7 +322,7 @@ Surface {
                 link: true
                 lit: modelData === page.view
                 mark: modelData === page.view ? "purple" : ""
-                text: modelData
+                text: modelData === "wallpaper" && !ShellState.wallpaperEnabled ? "plain" : modelData
                 onPressed: ShellState.show(modelData)
             }
         }

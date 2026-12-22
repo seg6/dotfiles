@@ -12,6 +12,10 @@ Scope {
     }
     WlSessionLock {
         locked: ShellState.locked
+        onLockStateChanged: {
+            if (locked)
+                Quickshell.execDetached(["dbus-send", "--session", "--type=signal", "/org/vaultd/Desktop", "org.vaultd.Desktop.ScreenLocked"]);
+        }
         WlSessionLockSurface {
             id: surface
             color: Theme.bg

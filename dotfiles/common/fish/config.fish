@@ -88,3 +88,7 @@ if test -d "$ZVM_INSTALL"
     set -gx PATH $PATH "$HOME/.zvm/bin"
     set -gx PATH $PATH "$ZVM_INSTALL"
 end
+
+
+# Added by Antigravity CLI installer
+set -gx PATH "/home/null/.local/bin" $PATH

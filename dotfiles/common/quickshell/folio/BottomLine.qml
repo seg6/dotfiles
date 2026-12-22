@@ -50,24 +50,6 @@ Surface {
         }
     }
 
-    component Plate: Rectangle {
-        required property Item around
-        visible: around.visible
-        x: around.x - 14 * line.u
-        y: around.y - 10 * line.u
-        width: around.width + 28 * line.u
-        height: around.height + 20 * line.u
-        color: Theme.bg
-    }
-    Plate {
-        around: where
-    }
-    Plate {
-        around: arrived
-    }
-    Plate {
-        around: standing
-    }
     Row {
         id: where
         x: 36 * line.u
