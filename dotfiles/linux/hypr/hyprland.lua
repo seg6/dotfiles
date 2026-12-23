@@ -19,6 +19,7 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(app("wl-paste --watch cliphist store"))
     hl.exec_cmd(app("wl-clip-persist --clipboard regular"))
     hl.exec_cmd(app("polkit-agent"))
+    hl.exec_cmd(app("vaultctl unlock --key --if-locked"))
     for _, entry in ipairs(startup_apps) do
         hl.exec_cmd(app(entry.command))
     end
