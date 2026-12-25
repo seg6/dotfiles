@@ -1,3 +1,10 @@
+# greetd can supply a login PATH that replaces the systemd user default.
+# Make the same desktop helpers available to Hyprland and UWSM apps.
+case ":${PATH}:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$HOME/.local/bin:$PATH" ;;
+esac
+
 export XCURSOR_THEME=Adwaita
 export XCURSOR_SIZE=24
 # GTK opens files through the portal too, so its picker is the terminal's.

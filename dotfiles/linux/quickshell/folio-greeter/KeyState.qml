@@ -1,0 +1,1 @@
+../../../common/quickshell/folio/KeyState.qml

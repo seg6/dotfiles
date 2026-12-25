@@ -1,12 +1,20 @@
-# Mounted on first use by mnt-sata.automount, so a missing disk cannot hold
-# up the boot, once ntfs-clean@ has cleared the dirty flag Windows may leave.
+# Mounted automatically at boot once ntfs-clean@ has cleared any dirty flag
+# Windows may leave. DefaultDependencies=no keeps a missing disk from blocking
+# local-fs.target.
 [Unit]
-Requires=ntfs-clean@1AB26D57B26D3881.service
-After=ntfs-clean@1AB26D57B26D3881.service
 Description=sata backup (NTFS)
+DefaultDependencies=no
+After=local-fs-pre.target -.mount ntfs-clean@1AB26D57B26D3881.service
+Requires=ntfs-clean@1AB26D57B26D3881.service
+Conflicts=umount.target
+Before=umount.target
+JobTimeoutSec=15s
 
 [Mount]
 What=/dev/disk/by-uuid/1AB26D57B26D3881
 Where=/mnt/sata
 Type=ntfs3
 Options=uid=1000,gid=1000,umask=022,noatime,windows_names
+
+[Install]
+WantedBy=multi-user.target

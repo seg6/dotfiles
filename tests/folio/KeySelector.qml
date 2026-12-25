@@ -1,0 +1,1 @@
+../../dotfiles/common/quickshell/folio/KeySelector.qml

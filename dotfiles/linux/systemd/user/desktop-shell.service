@@ -1,11 +1,15 @@
 [Unit]
 Description=Desktop shell
 PartOf=graphical-session.target
-After=graphical-session.target
+# The shell can paint while UWSM finishes the rest of the session.
+After=graphical-session-pre.target wayland-wm@hyprland.desktop.service
 StartLimitIntervalSec=30
 StartLimitBurst=5
 
 [Service]
+# If the compositor notified systemd before exporting its display, wait for
+# the same variables as UWSM. ExecStart gets the updated environment.
+ExecStartPre=/bin/sh -c 'test -n "$$WAYLAND_DISPLAY" && test -n "$$HYPRLAND_INSTANCE_SIGNATURE" || exec /usr/bin/uwsm aux waitenv'
 ExecStart=/usr/bin/qs -c folio --no-duplicate
 # Qt outside a full desktop has none to ask which icon theme is in use.
 Environment=QS_ICON_THEME=Folio

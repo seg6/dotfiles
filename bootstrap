@@ -118,17 +118,48 @@ underlay_1password() {
 
 linux_system() {
     step "System files"
+    if [[ $HOST == workstation ]]; then
+        rustup default stable
+        tools/workstation-login --install
+        if [[ ! -S /run/vaultd/$(id -u).sock ]]; then
+            note "Use the account password until vaultd system mode and key enrollment are set up."
+        fi
+    fi
     local tree file presets
+    # A bad greeter config leaves the login VT without a usable prompt.
+    # Check the base file and any host override before installing either.
+    for file in system/{linux,"$HOST"}/etc/greetd/hyprland.lua; do
+        [[ -f $file ]] || continue
+        start-hyprland -- --verify-config --config "$PWD/$file"
+    done
     presets=$(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum)
     for tree in system/linux "system/$HOST"; do
         [[ -d $tree ]] || continue
         while IFS= read -r -d '' file; do
             [[ $file != system/linux/etc/1password/custom_allowed_browsers ]] || continue
+            # These conversations need the matching greeter and home files first.
+            case $file in
+                system/workstation/etc/pam.d/folio-lock|system/workstation/etc/pam.d/greetd) continue ;;
+            esac
             sudo install -D -m 644 -o root -g root "$file" "/${file#"$tree"/}"
             note "/${file#"$tree"/}"
         done < <(find "$tree" -mindepth 2 -type f -print0)
     done
     sudo chmod 755 /usr/local/bin/smart-notify
+    if [[ -d dotfiles/linux/quickshell/folio-greeter ]]; then
+        sudo install -d -m 755 /usr/local/share/folio-greeter
+        sudo install -m 644 -o root -g root dotfiles/linux/quickshell/folio-greeter/* /usr/local/share/folio-greeter/
+        note "/usr/local/share/folio-greeter"
+    fi
+    if [[ -d dotfiles/common/fonts ]]; then
+        sudo install -d -m 755 /usr/local/share/fonts/folio
+        sudo install -m 644 -o root -g root dotfiles/common/fonts/*.ttf dotfiles/common/fonts/*.otf /usr/local/share/fonts/folio/
+        sudo fc-cache -f /usr/local/share/fonts/folio >/dev/null 2>&1 || true
+        note "/usr/local/share/fonts/folio"
+    fi
+    if [[ -f /etc/tmpfiles.d/folio-greeter.conf ]]; then
+        sudo systemd-tmpfiles --create /etc/tmpfiles.d/folio-greeter.conf >/dev/null 2>&1 || true
+    fi
     if [[ $(cat /etc/mkinitcpio.d/*.preset 2>/dev/null | sha256sum) != "$presets" ]]; then
         sudo mkinitcpio -P
     fi
@@ -139,8 +170,9 @@ linux_system() {
 
     sudo systemctl daemon-reload
     local unit
-    for unit in system/linux/etc/systemd/system/*.automount "system/$HOST"/etc/systemd/system/*.automount; do
+    for unit in system/linux/etc/systemd/system/*.automount "system/$HOST"/etc/systemd/system/*.automount system/linux/etc/systemd/system/*.mount "system/$HOST"/etc/systemd/system/*.mount; do
         [[ -e $unit ]] || continue
+        grep -q '^\[Install\]' "$unit" || continue
         sudo systemctl enable --now "${unit##*/}"
         note "${unit##*/}"
     done
@@ -149,10 +181,10 @@ linux_system() {
     local units=(sshd tailscaled libvirtd bluetooth NetworkManager fwupd-refresh.timer keyd smartd scx_loader)
     sudo systemctl enable --now "${units[@]}"
     if systemctl is-enabled display-manager.service >/dev/null 2>&1; then
-        note "a display manager is already enabled; ly was left off"
+        note "a display manager is already enabled; greetd was left off"
     else
-        sudo systemctl disable getty@tty2.service >/dev/null 2>&1 || true
-        sudo systemctl enable ly@tty2.service
+        sudo systemctl disable ly@tty2.service >/dev/null 2>&1 || true
+        sudo systemctl enable greetd.service
     fi
 
     local group
@@ -476,6 +508,9 @@ home() {
         fi
     done < <(dotter deploy --dry-run -v 2>&1 | sed -n 's/.*symlink "[^"]*" -> "\([^"]*\)".*/\1/p')
     dotter deploy -y
+    if [[ $(uname -s) == Linux && $HOST == workstation ]]; then
+        sudo install -m 644 -o root -g root system/workstation/etc/pam.d/{folio-lock,greetd} /etc/pam.d/
+    fi
 
     step "Shell"
     local fish
@@ -496,6 +531,15 @@ home() {
     fi
 
     write_who
+    # Seed the login palette on first install too, before any scheme change.
+    if [[ $(uname -s) == Linux && -w /var/lib/folio-greeter ]]; then
+        local file
+        for file in colors.json who.json; do
+            if [[ -f ~/.config/quickshell/folio/$file ]]; then
+                install -m644 "$HOME/.config/quickshell/folio/$file" "/var/lib/folio-greeter/$file"
+            fi
+        done
+    fi
 }
 
 case $(uname -s) in

@@ -1,0 +1,128 @@
+#!/usr/bin/env bash
+# Install the fixed FIDO adapter from the same checkout as the user daemon.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+nod=${NOD_SOURCE:-"$PWD/../nod"}
+vaultd=${VAULTD_SOURCE:-"$PWD/../vaultd"}
+uid=$(id -u)
+method=face
+dropin="$HOME/.config/systemd/user/nod.service.d/boot-key.conf"
+adapter=/usr/local/lib/nod/nod-uhid
+units=/etc/systemd/system
+templates=$nod/dist/login
+hint=system/workstation/etc/tmpfiles.d/nod-greeter.conf
+
+# Only populate missing default paths. Never update a developer checkout.
+clone_source() {
+    local repo=$1 revision=$2 dest=$3
+    [[ ! -e $dest && ! -L $dest ]] || return 0
+    GIT_CONFIG_GLOBAL=/dev/null git -c advice.detachedHead=false clone --revision="$revision" \
+        "https://github.com/seg6/$repo.git" "$dest"
+}
+
+render() {
+    sed -e "s/@uid@/$uid/g" -e "s/@method@/$method/g" "$templates/$1"
+}
+
+vaultd_ready() {
+    [[ -r /usr/lib/security/pam_vaultd.so && -x /usr/bin/vault-polkit-agent ]] &&
+        /usr/bin/vaultctl key verify --help >/dev/null 2>&1 &&
+        /usr/bin/vaultctl key auth --picker --help >/dev/null 2>&1
+}
+
+check_login() {
+    vaultd_ready
+    cmp <(render nod-key.socket) "$units/nod-key.socket"
+    cmp <(render nod-key@.service) "$units/nod-key@.service"
+    cmp <(render boot-key.conf) "$dropin"
+    cmp system/workstation/etc/modules-load.d/nod.conf /etc/modules-load.d/nod.conf
+    cmp "$hint" /etc/tmpfiles.d/nod-greeter.conf
+    [[ $(stat -c '%u:%G:%a' /run/nod/greeter) == "$uid:greeter:640" ]]
+    [[ $(stat -c '%u:%a' "$adapter") == 0:755 ]]
+    [[ $(stat -c '%u:%a' "/run/nod/$method.sock") == "$uid:600" ]]
+    [[ $(loginctl show-user "$uid" -p Linger --value) == yes ]]
+    systemctl is-enabled --quiet nod-key.socket
+    systemctl is-active --quiet nod-key.socket
+    systemctl --user is-enabled --quiet nod.service
+    systemctl --user is-active --quiet nod.service
+    echo "vaultd and the nod login adapter are configured for $(id -un)."
+}
+
+check_folio() {
+    local file
+    cmp system/linux/etc/greetd/config.toml /etc/greetd/config.toml
+    cmp system/workstation/etc/greetd/hyprland.lua /etc/greetd/hyprland.lua
+    for file in system/linux/etc/systemd/user/xdg-desktop-portal-hyprland.service.d/folio.conf \
+                system/workstation/etc/pam.d/{greetd,folio-lock,sudo,polkit-1}; do
+        cmp "$file" "/etc/${file#*/etc/}"
+    done
+    diff -qr dotfiles/linux/quickshell/folio-greeter /usr/local/share/folio-greeter
+    for file in KeySelector.qml KeyState.qml LockAuth.qml LockFace.qml TouchMark.qml qmldir; do
+        cmp "dotfiles/common/quickshell/folio/$file" "$HOME/.config/quickshell/folio/$file"
+    done
+    cmp dotfiles/linux/systemd/user/desktop-shell.service "$HOME/.config/systemd/user/desktop-shell.service"
+    cmp dotfiles/linux/hypr/hyprland.lua "$HOME/.config/hypr/hyprland.lua"
+    systemctl is-enabled --quiet greetd.service
+    systemctl --user is-enabled --quiet desktop-shell.service
+    echo "The installed greeter, PAM and Folio files match the workstation profile."
+}
+
+case ${1:---check} in
+    --check) check_login; check_folio; exit ;;
+    --install) ;;
+    *) echo "Usage: tools/workstation-login [--check|--install]" >&2; exit 2 ;;
+esac
+[[ $uid != 0 && $(hostname -s) == workstation ]] || {
+    echo 'Run as the workstation user. sudo is requested only for system changes.' >&2
+    exit 1
+}
+if [[ -f $units/nod-key.socket ]] && ! grep -Fxq "SocketUser=$uid" "$units/nod-key.socket"; then
+    echo 'The system adapter is already assigned to another account.' >&2
+    exit 1
+fi
+if [[ -z ${NOD_SOURCE:-} ]]; then
+    clone_source nod 688dd994c5d491c143bc9134c7a72b9021368c23 "$nod"
+fi
+[[ -x $nod/scripts/linux && -r $templates/nod-key.socket ]] || {
+    echo 'Set NOD_SOURCE to the nod checkout with login support.' >&2
+    exit 1
+}
+if ! vaultd_ready; then
+    if [[ -z ${VAULTD_SOURCE:-} ]]; then
+        # vaultd v0.5.0
+        clone_source vaultd 6e963c1aa02df57bc8aee7f97cf89de6b72a4746 "$vaultd"
+    fi
+    [[ -f $vaultd/dist/arch/git/PKGBUILD ]] || {
+        echo 'Set VAULTD_SOURCE to the vaultd checkout with picker support.' >&2
+        exit 1
+    }
+    # makepkg rewrites pkgver in the recipe. Build from a temporary copy
+    # inside dist/arch so the recipe can still find the checkout root.
+    (
+        cd "$vaultd/dist/arch"
+        build=$(mktemp -d "$PWD/.login.XXXXXXXX")
+        trap 'rm -rf -- "$build"' EXIT
+        cp -L git/{PKGBUILD,vaultd.install} "$build/"
+        cd "$build"
+        makepkg -fsi
+    )
+    vaultd_ready
+fi
+
+"$nod/scripts/linux" install
+sudo install -Dm755 -o root -g root "$nod/target/release/nod-uhid" "$adapter"
+for unit in nod-key.socket nod-key@.service; do
+    render "$unit" | sudo install -Dm644 -o root -g root /dev/stdin "$units/$unit"
+done
+sudo install -Dm644 system/workstation/etc/modules-load.d/nod.conf /etc/modules-load.d/nod.conf
+sudo install -Dm644 "$hint" /etc/tmpfiles.d/nod-greeter.conf
+sudo systemd-tmpfiles --create /etc/tmpfiles.d/nod-greeter.conf
+sudo modprobe uhid
+sudo systemctl daemon-reload
+sudo systemctl enable --now nod-key.socket
+sudo loginctl enable-linger "$uid"
+render boot-key.conf | install -Dm644 /dev/stdin "$dropin"
+systemctl --user daemon-reload
+systemctl --user enable nod.service
+systemctl --user restart nod.service
+check_login

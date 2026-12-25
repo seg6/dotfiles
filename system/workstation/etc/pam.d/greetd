@@ -1,0 +1,10 @@
+#%PAM-1.0
+
+auth       sufficient   pam_vaultd.so key picker
+auth       include      login
+
+account    include      login
+
+password   include      login
+
+session    include      login

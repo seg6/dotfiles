@@ -53,6 +53,13 @@ mode=$(cat "$schemes/$name/mode")
 
 ln -sfn "schemes/$name" "$here/current"
 
+if [ -d /var/lib/folio-greeter ] && [ -w /var/lib/folio-greeter ]; then
+    cp -f "$here/current/colors.json" /var/lib/folio-greeter/colors.json 2>/dev/null || true
+    if [ -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/quickshell/folio/who.json" ]; then
+        cp -f "${XDG_CONFIG_HOME:-"$HOME/.config"}/quickshell/folio/who.json" /var/lib/folio-greeter/who.json 2>/dev/null || true
+    fi
+fi
+
 pkill -USR1 -x 'kitty|\.kitty-wrapped' 2>/dev/null || true
 pkill -USR1 -x hx 2>/dev/null || true
 if command -v fish >/dev/null 2>&1; then
