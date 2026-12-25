@@ -1,0 +1,8 @@
+singleton GreeterTheme 1.0 GreeterTheme.qml
+GreeterSmall 1.0 GreeterSmall.qml
+GreeterPicture 1.0 GreeterPicture.qml
+GreeterAuth 1.0 GreeterAuth.qml
+GreeterFace 1.0 GreeterFace.qml
+TouchMark 1.0 TouchMark.qml
+KeyState 1.0 KeyState.qml
+KeySelector 1.0 KeySelector.qml

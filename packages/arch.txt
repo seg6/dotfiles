@@ -35,6 +35,7 @@ glib2
 go
 go-yq
 gopls
+greetd
 grim
 gsettings-desktop-schemas
 gvfs
@@ -55,7 +56,6 @@ less
 lib32-gamemode
 libnotify
 libvirt
-ly
 marksman
 mpv
 ncdu

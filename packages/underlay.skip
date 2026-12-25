@@ -7,10 +7,10 @@ bluez
 bluez-utils
 ddcutil
 fwupd
+greetd
 informant
 keyd
 libvirt
-ly
 network-manager-applet
 networkmanager-openvpn
 noise-suppression-for-voice

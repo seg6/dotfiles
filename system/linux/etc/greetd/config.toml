@@ -1,0 +1,7 @@
+[terminal]
+vt = 1
+
+[default_session]
+# Keep the greeter out of the user's graphical-session startup path.
+command = "env HYPRLAND_NO_SD_TARGET=1 HYPRLAND_NO_SD_VARS=1 QT_NO_XDG_DESKTOP_PORTAL=1 start-hyprland -- --config /etc/greetd/hyprland.lua"
+user = "greeter"

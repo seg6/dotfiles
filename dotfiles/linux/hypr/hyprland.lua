@@ -19,7 +19,6 @@ hl.on("hyprland.start", function()
     hl.exec_cmd(app("wl-paste --watch cliphist store"))
     hl.exec_cmd(app("wl-clip-persist --clipboard regular"))
     hl.exec_cmd(app("polkit-agent"))
-    hl.exec_cmd(app("vaultctl unlock --key --if-locked"))
     for _, entry in ipairs(startup_apps) do
         hl.exec_cmd(app(entry.command))
     end
@@ -33,6 +32,16 @@ for _, binary in ipairs({ "/usr/bin/grim", "/usr/bin/hyprpicker", "/usr/bin/wf-r
     hl.permission({ binary = "^" .. binary .. "$", type = "screencopy", mode = "allow" })
 end
 hl.permission({ binary = ".*", type = "plugin", mode = "deny" })
+
+-- Paint Folio's paper before the first shell surface arrives.
+local function paper()
+    local file = io.open((os.getenv("XDG_CONFIG_HOME") or os.getenv("HOME") .. "/.config") .. "/quickshell/folio/colors.json", "r")
+    if not file then return "rgb(1e1b18)" end
+    local colors = file:read(4096) or ""
+    file:close()
+    local hex = colors:match('"bg"%s*:%s*"#(%x%x%x%x%x%x)"')
+    return "rgb(" .. (hex or "1e1b18") .. ")"
+end
 
 hl.config({
     general = {
@@ -67,6 +76,7 @@ hl.config({
         disable_hyprland_logo = true,
         disable_splash_rendering = true,
         force_default_wallpaper = 0,
+        background_color = paper(),
         -- The driver reports DP-1 as not VRR-capable: Adaptive-Sync is off in
         -- the monitor's own menu.
         vrr = 0,

@@ -8,7 +8,7 @@ import ".."
 Scope {
     LockAuth {
         id: checker
-        config: "swaylock"
+        config: "folio-lock"
     }
     WlSessionLock {
         locked: ShellState.locked
